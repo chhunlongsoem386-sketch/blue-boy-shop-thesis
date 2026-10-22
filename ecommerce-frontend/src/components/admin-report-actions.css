@@ -1,0 +1,47 @@
+.reports-cleanup .admin-reports-table-head > div:first-child { flex: 1 1 200px; }
+.reports-cleanup .admin-report-actions { margin-inline-start: auto; }
+.admin-report-action-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-report-action-buttons .btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.admin-report-feedback { display: block; margin-top: 4px; font-size: 12px; color: var(--bbs-text-secondary, #475569); }
+.bbs-report-print { display: none; }
+@media (max-width: 575px) {
+  .reports-cleanup .admin-report-actions { margin-inline-start: 0; flex-basis: 100%; }
+}
+/* Named page prevents changing invoice/other page print settings. */
+@page bbs-report {
+  size: A4 landscape;
+  margin: 12mm;
+}
+@media print {
+  body:has(> .bbs-report-print) > :not(.bbs-report-print) { display: none !important; }
+  body:has(> .bbs-report-print) { margin: 0 !important; padding: 0 !important; overflow: visible !important; }
+  body > .bbs-report-print {
+    display: block !important;
+    page: bbs-report;
+    color: #111 !important;
+    background: #fff !important;
+    font-size: 10pt;
+    line-height: 1.4;
+    width: 100%;
+  }
+  .bbs-report-print h1 { font-size: 17pt; margin: 3mm 0; color: #111; }
+  .bbs-report-print header { margin-bottom: 4mm; }
+  .bbs-report-print-kpis, .bbs-report-print-filters { display: flex; flex-wrap: wrap; gap: 2mm 7mm; margin: 2mm 0; }
+  .bbs-report-print dt, .bbs-report-print dd { display: inline; margin: 0; }
+  .bbs-report-print dt::after { content: ": "; }
+  .bbs-report-print-kpis { padding: 3mm 0; border-block: 1px solid #aaa; }
+  .bbs-report-print-note { font-size: 9pt; margin: 2mm 0 3mm; }
+  .bbs-report-print table { table-layout: fixed; width: 100%; border-collapse: collapse; font-size: 9pt; }
+  .bbs-report-print th, .bbs-report-print td {
+    border: 0.2mm solid #aaa;
+    padding: 1.5mm;
+    text-align: left;
+    vertical-align: top;
+    color: #111;
+    background: #fff;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .bbs-report-print thead { display: table-header-group; }
+  .bbs-report-print tr { break-inside: avoid; page-break-inside: avoid; }
+}

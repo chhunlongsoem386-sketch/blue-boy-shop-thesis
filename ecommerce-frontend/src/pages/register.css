@@ -1,0 +1,159 @@
+/* Register-only styling: keep the shared navbar and other auth screens intact. */
+.bbs-register-page {
+  padding: clamp(24px, 4vw, 56px) 16px;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.bbs-register-card {
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 40px);
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06);
+}
+
+.bbs-register-header { text-align: center; margin-bottom: 28px; }
+.bbs-register-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 14px;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border-radius: 14px;
+  font-size: 26px;
+}
+.bbs-register-header h1 {
+  margin: 0 0 8px;
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 800;
+  line-height: 1.6;
+  color: #0f172a;
+}
+.bbs-register-header p { margin: 0; color: #64748b; font-size: 15px; line-height: 1.8; }
+.bbs-register-form { display: grid; gap: 20px; }
+.bbs-register-field { min-width: 0; }
+.bbs-register-field label {
+  display: block;
+  margin-bottom: 8px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.8;
+}
+.bbs-register-input {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 54px;
+  border: 1px solid #cbd5e1;
+  border-radius: 11px;
+  background: #fff;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.bbs-register-input:hover { border-color: #94a3b8; }
+.bbs-register-input:focus-within { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.13); }
+.bbs-register-input input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: inherit;
+  outline: none;
+  color: #0f172a;
+  background: transparent;
+  font-size: 16px;
+  line-height: 1.8;
+}
+.bbs-register-input input::placeholder { color: #64748b; opacity: 1; }
+.bbs-register-input input:disabled { color: #64748b; cursor: wait; }
+.bbs-register-visibility {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  color: #64748b;
+  background: transparent;
+  font-size: 19px;
+}
+.bbs-register-visibility:hover { color: #1d4ed8; background: #eff6ff; }
+.bbs-register-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 4px;
+  padding: 12px 16px;
+  border: 1px solid #2563eb;
+  border-radius: 11px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.8;
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.16);
+  transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+.bbs-register-submit:hover:not(:disabled) { background: #1d4ed8; border-color: #1d4ed8; box-shadow: 0 5px 14px rgba(37, 99, 235, 0.23); }
+.bbs-register-submit:active:not(:disabled) { background: #1e40af; transform: translateY(1px); box-shadow: none; }
+.bbs-register-submit:disabled { opacity: 0.65; cursor: wait; box-shadow: none; }
+.bbs-register-submit .spinner-border { flex-shrink: 0; }
+.bbs-register-login {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 8px;
+  margin: 28px 0 0;
+  padding-top: 24px;
+  border-top: 1px solid #edf2f7;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.9;
+  text-align: center;
+}
+.bbs-register-login a { color: #1d4ed8; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.bbs-register-login a:hover { color: #1e40af; }
+.bbs-register-card button:focus-visible,
+.bbs-register-login a:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.bbs-register-input--invalid { border-color: #dc2626; }
+.bbs-register-field-error { margin: 7px 0 0; color: #b91c1c; font-size: 13px; line-height: 1.8; }
+.bbs-register-alert { margin-bottom: 24px; padding: 12px 14px; border: 1px solid #fecaca; border-radius: 10px; background: #fef2f2; color: #991b1b; font-size: 14px; line-height: 1.8; }
+.bbs-register-header, .bbs-register-field-error, .bbs-register-alert, .bbs-register-login { overflow-wrap: anywhere; }
+
+@media (max-width: 375px) {
+  .bbs-register-page { padding: 24px 12px; }
+  .bbs-register-card { padding: 24px 18px; border-radius: 16px; }
+  .bbs-register-input input { padding-inline: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bbs-register-card *, .bbs-register-input { transition: none; }
+  .bbs-register-submit .spinner-border { animation: none; }
+}
+
+/* Use the shared Login shell; retain Register's validation and field behavior. */
+.login-compact .bbs-register-card { border: 0; border-radius: 0; box-shadow: none; }
+.login-compact .bbs-register-form { gap: 12px; }
+.login-compact .bbs-register-field label { margin-bottom: 5px; font-size: 14px; font-weight: 600; line-height: 1.6; }
+.login-compact .bbs-register-input { min-height: 46px; border-radius: 8px; background: #f8fafc; }
+.login-compact .bbs-register-input input { min-height: 44px; padding: 8px 12px; line-height: 1.6; }
+.login-compact .bbs-register-visibility { margin-right: 0; font-size: 16px; }
+.login-compact .bbs-register-submit { min-height: 46px; padding: 8px 12px; border-radius: 8px; font-size: 15px; margin-top: 0; }
+.login-compact .bbs-register-login { margin: 12px 0 0; padding: 0; border: 0; font-size: 13px; line-height: 1.7; }
+.login-compact .bbs-register-login a { font-weight: 600; text-decoration: none; }
+.login-compact .bbs-register-alert { margin-bottom: 12px; padding: 8px 10px; font-size: 13px; }
+.login-compact .bbs-register-field-error { margin: 4px 0 0; font-size: 12px; line-height: 1.6; }

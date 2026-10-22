@@ -1,0 +1,252 @@
+// @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { afterEach, expect, it, vi } from 'vitest';
+import axios from 'axios';
+import { toast } from 'react-toastify';
+import Checkout from './Checkout';
+import langData from '../lang';
+import { CHECKOUT_DRAFT_KEY } from '../utils/checkout';
+const { toastMock } = vi.hoisted(() => ({ toastMock: { error: vi.fn(), success: vi.fn(), warning: vi.fn(), info: vi.fn() } }));
+vi.mock('axios', () => ({ default: { defaults: { baseURL: '/api' }, get: vi.fn(), post: vi.fn(), delete: vi.fn() } }));
+vi.mock('react-toastify', () => ({ toast: toastMock }));
+vi.mock('../utils/sounds', () => ({ playError: vi.fn(), playPlaceOrderSuccess: vi.fn(), playSelection: vi.fn() }));
+afterEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); vi.clearAllMocks(); });
+const home = { id: 1, label: 'Home', recipient_name: 'Recipient', phone: '+85512345678', province_code: '01', district_code: '0102', commune_code: '010201', village_code: '01020101', is_default: true };
+it.each([['EN', true, true], ['KH', true, true], ['CN', true, true], ['EN', false, true], ['EN', true, false]])('website checkout %s keeps offer and shipping preview (%s, address %s)', async (lang, shoes, address) => {
+  localStorage.setItem('token', 'test-token');
+  axios.get.mockImplementation(url => Promise.resolve({ data: url === '/me' ? { id: 1, role: 'customer', email: 'fixture@example.test' }
+    : url === '/me/addresses' ? { addresses: address ? [home] : [] }
+      : url === '/orders' ? Array.from({ length: 3 }, () => ({ status: 'completed' }))
+        : [{ id: 1, quantity: 2, product: { id: 7, name: 'Snapshot item', selling_price: 61, category: { name: shoes ? 'Shoes' : 'Hat' } } }] }));
+  const { container } = render(<MemoryRouter><Checkout lang={lang} /></MemoryRouter>);
+  const t = langData[lang];
+  await screen.findByText('-$4.00');
+  expect(screen.getByText(t.repeatCustomerOffer)).toBeInTheDocument();
+  const shipping = [...container.querySelectorAll('.order-review-line')].find(row => row.textContent.includes(t.shipping));
+  await waitFor(() => expect(shipping.querySelector('strong')).toHaveTextContent(!address ? t.calculatedAtCheckout : shoes ? t.telegramCheckoutFreeShipping : '$2.00'));
+  expect(container.querySelector('.order-review-total')).toHaveTextContent(shoes ? '$118.00' : '$120.00');
+  expect(axios.get.mock.calls.every(([url]) => ['/me', '/orders', '/cart', '/me/addresses'].includes(url))).toBe(true);
+});
+
+it('ignores an in-flight checkout cart failure after the customer leaves during logout', async () => {
+  localStorage.setItem('token', 'customer-token');
+  let rejectCartRequest;
+  axios.get.mockImplementation(url => {
+    if (url === '/cart') return new Promise((resolve, reject) => { rejectCartRequest = reject; });
+    if (url === '/me') return Promise.resolve({ data: { id: 1, role: 'customer', email: 'fixture@example.test' } });
+    if (url === '/me/addresses') return Promise.resolve({ data: { addresses: [] } });
+    return Promise.resolve({ data: [] });
+  });
+
+  const { unmount } = render(<MemoryRouter><Checkout lang="EN" /></MemoryRouter>);
+  await waitFor(() => expect(rejectCartRequest).toBeDefined());
+  unmount();
+
+  await act(async () => rejectCartRequest({ response: { status: 401 } }));
+  expect(toast.error).not.toHaveBeenCalled();
+});
+
+async function setupShipping({ method = 'VET', location = '', lang = 'EN' } = {}) {
+  localStorage.setItem('token', 'test-token');
+  localStorage.setItem(CHECKOUT_DRAFT_KEY, JSON.stringify({ shipping_method: method, delivery_location: location }));
+  axios.get.mockImplementation(async url => ({ data: url === '/me' ? { id: 1, role: 'customer', email: 'fixture@example.test' }
+    : url === '/me/addresses' ? { addresses: [home] }
+      : url === '/orders' ? []
+        : [{ id: 1, quantity: 1, product: { id: 7, name: 'Snapshot item', selling_price: 61, category: { name: 'Hat' } } }] }));
+  const view = render(<MemoryRouter><Checkout lang={lang} /></MemoryRouter>);
+  await screen.findByText('Snapshot item');
+  await waitFor(() => expect(JSON.parse(localStorage.getItem(CHECKOUT_DRAFT_KEY)).customer_email).toBe('fixture@example.test'));
+  return { ...view, locationInput: view.container.querySelector('.checkout-shipping-choices').parentElement.nextElementSibling.querySelector('input') };
+}
+
+it.each(['VET', 'J&T Express'])('does not autofocus a restored %s method or location', async method => {
+  const { locationInput } = await setupShipping({ method, location: 'Saved branch' });
+  expect(locationInput).not.toHaveFocus();
+  expect(locationInput).toHaveValue('Saved branch');
+  expect(axios.post).not.toHaveBeenCalled();
+});
+
+it.each(['EN', 'KH', 'CN'])('focuses each explicitly selected carrier after its localized UI commits in %s', async lang => {
+  const { locationInput } = await setupShipping({ lang });
+  const initialRequests = axios.get.mock.calls.length;
+  const [vet, jnt] = document.querySelectorAll('input[name="shipping_method"]');
+  const originalPlaceholder = locationInput.placeholder;
+  expect(vet).toBeChecked();
+  fireEvent.click(vet);
+  expect(locationInput).toHaveFocus();
+  fireEvent.change(locationInput, { target: { value: 'Existing branch' } });
+  locationInput.setSelectionRange(4, 4);
+  vet.focus();
+  fireEvent.click(vet);
+  expect(locationInput).toHaveFocus();
+  expect(locationInput).toHaveValue('Existing branch');
+  expect(locationInput.selectionStart).toBe(4);
+  expect(locationInput.selectionEnd).toBe(4);
+  // Native radio activation uses the same onChange path for mouse/touch/keyboard.
+  jnt.focus();
+  fireEvent.click(jnt);
+  expect(jnt).toBeChecked();
+  expect(locationInput).toHaveFocus();
+  expect(locationInput.placeholder).not.toBe(originalPlaceholder);
+  expect(locationInput).toHaveValue(''); // Existing carrier-switch clearing rule.
+  fireEvent.change(locationInput, { target: { value: 'J&T branch' } });
+  fireEvent.click(jnt);
+  expect(locationInput).toHaveValue('J&T branch');
+  fireEvent.click(vet);
+  expect(vet).toBeChecked();
+  expect(locationInput).toHaveFocus();
+  expect(locationInput).toHaveValue('');
+  expect(locationInput).toHaveAttribute('placeholder', originalPlaceholder);
+  expect(locationInput).not.toHaveAttribute('aria-invalid', 'true');
+  expect(axios.get).toHaveBeenCalledTimes(initialRequests);
+  expect(axios.post).not.toHaveBeenCalled();
+});
+
+it.each(['VET', 'J&T Express'])('preserves shipping fee and checkout payload after focusing %s', async method => {
+  const { locationInput, container } = await setupShipping();
+  const radio = container.querySelectorAll('input[name="shipping_method"]')[method === 'VET' ? 0 : 1];
+  const totalBefore = container.querySelector('.order-review-total').textContent;
+  fireEvent.click(radio);
+  expect(locationInput).toHaveFocus();
+  fireEvent.change(locationInput, { target: { value: 'Customer branch' } });
+  expect(container.querySelector('.order-review-total').textContent).toBe(totalBefore);
+  axios.post.mockResolvedValue({ data: { order: { id: 123 } } });
+  axios.delete.mockResolvedValue({});
+  fireEvent.click(screen.getByRole('button', { name: 'Place Order', exact: true }));
+  await waitFor(() => expect(axios.post).toHaveBeenCalledTimes(1));
+  expect(axios.post).toHaveBeenCalledWith('/checkout', {
+    customer_name: 'Recipient', customer_phone: '012345678', customer_email: 'fixture@example.test',
+    delivery_location: 'Customer branch', shipping_method: method, shipping_fee: 2,
+    payment_method: 'KHQR', locale: 'EN',
+    address_detail: '', delivery_note: '', telegram_number: '',
+    province: 'Banteay Meanchey Province', district_khan: 'Mongkol Borei District',
+    commune_sangkat: 'Banteay Neang Commune', village: 'Ou Thum',
+    cart: [{ id: 7, product_variant_id: null, quantity: 1, options: { color: '', size: '', sizeType: '' } }],
+  });
+  await waitFor(() => expect(axios.delete).toHaveBeenCalledWith('/cart'));
+});
+
+it('routes a committed PayWay QR failure to retry the same payment and clears the submitted cart', async () => {
+  localStorage.setItem('token', 'test-token');
+  localStorage.setItem('cart', JSON.stringify([{ id: 7, quantity: 1 }]));
+  localStorage.setItem(CHECKOUT_DRAFT_KEY, JSON.stringify({ shipping_method: 'VET', delivery_location: 'Saved branch' }));
+  axios.get.mockImplementation(async url => ({ data: url === '/me' ? { id: 1, role: 'customer', email: 'fixture@example.test' }
+    : url === '/me/addresses' ? { addresses: [home] }
+      : url === '/orders' ? []
+        : [{ id: 7, quantity: 1, product: { id: 7, name: 'Snapshot item', selling_price: 61, category: { name: 'Hat' } } }] }));
+  axios.delete.mockResolvedValue({});
+  const committedOrder = { id: 165, status: 'pending', payment_method: 'ABA' };
+  const failedAttempt = { id: 801, order_id: 165, merchant_tran_id: 'BBS-QR-FAILED-165', status: 'failed', can_retry: true };
+  axios.post.mockRejectedValue({ response: { status: 422, data: {
+    error_code: 'payway_qr_failed', order: committedOrder, payment_transaction: failedAttempt,
+  } } });
+  function LocationProbe() {
+    const location = useLocation();
+    return <output data-testid="current-route">{location.pathname}|{JSON.stringify(location.state || {})}</output>;
+  }
+  render(<MemoryRouter initialEntries={['/checkout']}><Routes>
+    <Route path="/checkout" element={<><LocationProbe /><Checkout lang="EN" /></>} />
+    <Route path="/aba-payment/:merchantTranId" element={<LocationProbe />} />
+  </Routes></MemoryRouter>);
+
+  await screen.findByText('Snapshot item');
+  await waitFor(() => expect(JSON.parse(localStorage.getItem(CHECKOUT_DRAFT_KEY)).customer_email).toBe('fixture@example.test'));
+  fireEvent.click(screen.getByText(langData.EN.paymentAba).closest('label'));
+  fireEvent.click(screen.getByRole('button', { name: 'Place Order', exact: true }));
+
+  await waitFor(() => expect(screen.getByTestId('current-route')).toHaveTextContent('/aba-payment/BBS-QR-FAILED-165'));
+  const route = JSON.parse(screen.getByTestId('current-route').textContent.split('|')[1]);
+  expect(route.order).toEqual(committedOrder);
+  expect(route.paymentTransaction).toEqual(failedAttempt);
+  expect(route.paywayQrInitializationFailed).toBe(true);
+  expect(axios.post).toHaveBeenCalledTimes(1);
+  expect(axios.post.mock.calls[0][0]).toBe('/checkout');
+  expect(axios.delete).toHaveBeenCalledWith('/cart');
+  expect(localStorage.getItem('cart')).toBeNull();
+  expect(localStorage.getItem(CHECKOUT_DRAFT_KEY)).toBeNull();
+  expect(toast.error).toHaveBeenCalledWith(langData.EN.orderQrFailed);
+});
+
+it.each(['EN', 'KH', 'CN'])('%s shows localized product codes and customer variant details without technical size type', async lang => {
+  localStorage.setItem('token', 'test-token');
+  axios.get.mockImplementation(async url => ({ data: url === '/me' ? { id: 1, role: 'customer', email: 'fixture@example.test' }
+    : url === '/me/addresses' ? { addresses: [home] }
+      : url === '/orders' ? []
+        : [{ id: 31, product_variant_id: 51, quantity: 2, selected_color: 'Brown', selected_size: '44',
+          variant: { id: 51, variant_sku: 'BBS-SHOE-BRN-44', color: 'Brown', size: '44', size_type: 'shoe', selling_price: 22 },
+          product: { id: 7, name: 'Leather Shoe', product_code: 'BBS-SH-007', selling_price: 24, category: { name: 'Shoes' } } }] }));
+  const t = langData[lang];
+  const productCodeLabel = { EN: 'Product Code', KH: 'កូដផលិតផល', CN: '产品代码' }[lang];
+  render(<MemoryRouter><Checkout lang={lang} /></MemoryRouter>);
+
+  expect(await screen.findByText('Leather Shoe')).toBeInTheDocument();
+  expect(screen.getByText(`${productCodeLabel}: BBS-SH-007`)).toBeInTheDocument();
+  expect(screen.getByText('BBS-SHOE-BRN-44')).toBeInTheDocument();
+  expect(screen.getByText(`Brown · ${t.variantSize} 44`)).toBeInTheDocument();
+  expect(screen.queryByText(/^shoe$/i)).not.toBeInTheDocument();
+  expect(screen.getByText('x 2')).toBeInTheDocument();
+  expect(document.querySelector('.order-variant-row em')).toHaveTextContent('$44.00');
+  expect(document.querySelector('input[name="payment_method"]:checked')).toBeInTheDocument();
+  expect(document.querySelector('input[name="shipping_method"]:checked')).toBeInTheDocument();
+  expect(screen.getByText(t.paymentKhqrDescription)).toBeInTheDocument();
+});
+
+it('shows the calculated purchase tier and actual free-shipping rule explanation', async () => {
+  localStorage.setItem('token', 'test-token');
+  axios.get.mockImplementation(async url => ({ data: url === '/me' ? { id: 1, role: 'customer', email: 'fixture@example.test' }
+    : url === '/me/addresses' ? { addresses: [home] }
+      : url === '/orders' ? Array.from({ length: 4 }, () => ({ status: 'completed' }))
+        : [{ id: 31, quantity: 2, product: { id: 7, name: 'Leather Shoe', selling_price: 22, category: { name: 'Shoes' } } }] }));
+  render(<MemoryRouter><Checkout lang="EN" /></MemoryRouter>);
+
+  expect(await screen.findByText('5th+ purchase benefit')).toBeInTheDocument();
+  expect(screen.getByText(langData.EN.freeDeliveryTwoPairsShoes)).toBeInTheDocument();
+  expect(screen.getByText(`${langData.EN.shoePairsInCart}: 2`)).toBeInTheDocument();
+  expect(screen.getAllByText('FREE').length).toBeGreaterThan(0);
+});
+
+it('marks the repeat-offer preview as loading until completed orders are available', async () => {
+  localStorage.setItem('token', 'test-token');
+  let resolveOrders;
+  axios.get.mockImplementation(url => {
+    if (url === '/me') return Promise.resolve({ data: { id: 1, role: 'customer', email: 'fixture@example.test' } });
+    if (url === '/me/addresses') return Promise.resolve({ data: { addresses: [home] } });
+    if (url === '/orders') return new Promise(resolve => { resolveOrders = resolve; });
+    return Promise.resolve({ data: [{ id: 31, quantity: 1, product: { id: 7, name: 'Bag', selling_price: 25, category: { name: 'Bags' } } }] });
+  });
+  render(<MemoryRouter><Checkout lang="EN" /></MemoryRouter>);
+
+  expect(await screen.findByText('Bag')).toBeInTheDocument();
+  await waitFor(() => expect(resolveOrders).toBeDefined());
+  expect(screen.getByRole('status')).toHaveTextContent(langData.EN.loading);
+  expect(screen.queryByText(langData.EN.calculatedAtCheckout)).not.toBeInTheDocument();
+
+  await act(async () => resolveOrders({ data: [] }));
+  expect(await screen.findByText('First purchase')).toBeInTheDocument();
+  expect(screen.getByText('$0.00')).toBeInTheDocument();
+});
+
+it('shows a cart loading state instead of an empty order summary until the request resolves', async () => {
+  localStorage.setItem('token', 'test-token');
+  let resolveCart;
+  axios.get.mockImplementation(url => {
+    if (url === '/cart') return new Promise(resolve => { resolveCart = resolve; });
+    if (url === '/me') return Promise.resolve({ data: { id: 1, role: 'customer', email: 'fixture@example.test' } });
+    if (url === '/me/addresses') return Promise.resolve({ data: { addresses: [home] } });
+    if (url === '/orders') return Promise.resolve({ data: [] });
+    return Promise.resolve({ data: [] });
+  });
+  render(<MemoryRouter><Checkout lang="EN" /></MemoryRouter>);
+  await waitFor(() => expect(resolveCart).toBeDefined());
+
+  expect(screen.getByRole('status')).toHaveTextContent(langData.EN.loadingCart);
+  expect(screen.queryByText(langData.EN.cartEmpty)).not.toBeInTheDocument();
+  expect(screen.queryByText('Subtotal')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Place Order' })).toBeDisabled();
+
+  await act(async () => resolveCart({ data: [] }));
+  expect(await screen.findByText('Your cart is empty')).toBeInTheDocument();
+  expect(screen.queryByText(langData.EN.loadingCart)).not.toBeInTheDocument();
+});

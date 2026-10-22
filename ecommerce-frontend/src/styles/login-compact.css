@@ -1,0 +1,46 @@
+/* Login only: the shared Google component and other account pages retain their styles. */
+.login-page.login-compact { min-height: 100svh; padding: 24px 16px max(24px, env(safe-area-inset-bottom)); }
+.login-compact .login-shell { width: min(460px, 100%); min-height: 0; border-radius: 16px; }
+.login-compact .login-card { min-height: 0; padding: 28px; }
+.login-compact .login-card-header { display: grid; gap: 16px; margin-bottom: 18px; text-align: center; }
+.login-compact .login-brand-mark { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--bbs-text); font-size: 17px; font-weight: 700; }
+.login-compact .login-brand-mark img { border-radius: 50%; object-fit: cover; }
+.login-compact .login-card-header h2 { font-size: 26px; line-height: 1.5; margin: 0 0 4px; overflow-wrap: anywhere; }
+.login-compact .login-card-header p { font-size: 14px; font-weight: 400; line-height: 1.7; }
+.login-compact .bbs-google-signin { margin-bottom: 14px; }
+.login-compact .bbs-google-button { min-height: 46px; padding: 8px 12px; font-size: 14px; }
+.login-compact .bbs-google-hint { margin: 6px 0 10px; font-size: 12px; }
+.login-compact .bbs-google-divider { font-size: 12px; }
+.login-compact .login-form { gap: 12px; }
+.login-compact .login-field { gap: 5px; }
+.login-compact .login-field label { font-size: 14px; font-weight: 600; line-height: 1.6; }
+.login-compact .login-input-wrap { min-height: 46px; grid-template-columns: 38px minmax(0, 1fr); }
+.login-compact .login-password-wrap { grid-template-columns: 38px minmax(0, 1fr) 44px; }
+.login-compact .login-input-wrap input { font-size: 16px; font-weight: 400; padding: 8px 0; }
+.login-compact .login-visibility-btn { width: 44px; height: 44px; }
+.login-compact .login-form-row { flex-direction: row; justify-content: flex-end; font-size: 13px; margin-top: -2px; }
+.login-compact .login-submit { min-height: 46px; width: 100%; font-size: 15px; background: #2563eb; box-shadow: 0 5px 14px #2563eb26; }
+.login-compact .login-register { font-size: 13px; font-weight: 400; line-height: 1.7; margin-top: 2px; }
+.login-compact .login-register a { font-weight: 600; }
+.login-compact .login-brand-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.login-compact .login-theme-toggle { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--bbs-border); border-radius: 10px; background: var(--bbs-surface); color: var(--bbs-text); font-size: 13px; line-height: 1.6; cursor: pointer; }
+.login-compact .login-theme-toggle i { font-size: 18px; }
+.login-compact .login-theme-toggle:hover { border-color: var(--bbs-primary); }
+.login-compact .login-theme-toggle:focus-visible { outline: 2px solid var(--bbs-primary); outline-offset: 3px; }
+.login-compact .login-utilities { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.login-compact .login-utilities .login-theme-toggle { width: 44px; height: 44px; padding: 0; }
+.login-compact .login-utilities .login-theme-toggle span { display: none; }
+.login-compact .login-language-control { display: flex; align-items: center; border: 1px solid var(--bbs-border); border-radius: 10px; background: var(--bbs-surface); color: var(--bbs-text); }
+.login-compact .login-language-control select { width: 88px; height: 42px; padding: 6px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.login-compact .login-language-control option { background: var(--bbs-surface); color: var(--bbs-text); }
+.login-compact .login-language-control:focus-within { outline: 2px solid var(--bbs-primary); outline-offset: 3px; }
+@media (max-width: 575.98px) {
+  .login-page.login-compact { padding: 16px 12px max(20px, env(safe-area-inset-bottom)); }
+  .login-compact .login-theme-toggle { padding: 8px; }
+  .login-compact .login-theme-toggle span { display: none; }
+  .login-compact .login-brand-mark { font-size: 15px; gap: 8px; }
+  .login-compact .login-brand-mark img { width: 36px; height: 36px; }
+  .login-compact .login-card { padding: 20px 18px; }
+  .login-compact .login-card-header { gap: 12px; margin-bottom: 14px; }
+  .login-compact .login-card-header h2 { font-size: 24px; }
+}

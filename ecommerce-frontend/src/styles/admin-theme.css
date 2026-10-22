@@ -1,0 +1,920 @@
+/* Phase 4B: shell and preference control only. Page surfaces stay unchanged. */
+@media screen {
+  /* Theme-aware Admin sidebar colors. Structural and responsive behavior stays in index.css. */
+  .admin-shell .admin-sidebar-brand {
+    box-sizing: border-box;
+    min-height: 68px;
+    padding: 8px 10px;
+    border: 1px solid var(--bbs-border);
+    border-radius: 14px;
+  }
+  .admin-shell .admin-sidebar-nav { gap: 12px; }
+  .admin-shell .admin-sidebar-section {
+    padding: 8px 7px;
+    border: 1px solid var(--bbs-border);
+    border-radius: 14px;
+  }
+  .admin-shell .admin-sidebar-section p { margin: 0 0 3px 5px; }
+  @media (max-width: 1279px) {
+    .admin-shell .admin-sidebar.is-collapsed .admin-sidebar-section:not(:first-child) {
+      padding-top: 8px;
+      border-top: 1px solid var(--bbs-border);
+    }
+  }
+
+  html[data-theme="light"] .admin-shell .admin-sidebar {
+    background: var(--bbs-surface);
+    color: var(--bbs-text);
+    border-right-color: var(--bbs-border);
+    box-shadow: 8px 0 24px rgba(15, 23, 42, .035);
+    scrollbar-color: var(--bbs-border-strong) transparent;
+  }
+  html[data-theme="light"] .admin-shell .admin-sidebar-brand,
+  html[data-theme="light"] .admin-shell .admin-sidebar-section {
+    background: var(--bbs-surface);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .035);
+  }
+  html[data-theme="light"] .admin-shell .admin-sidebar-brand strong { color: var(--bbs-text); }
+  html[data-theme="light"] .admin-shell .admin-sidebar-logo {
+    border-color: var(--bbs-border-strong);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, .08);
+  }
+  html[data-theme="light"] .admin-shell .admin-sidebar-profile {
+    border-color: var(--bbs-border);
+    background: var(--bbs-surface-elevated);
+    box-shadow: var(--bbs-shadow);
+  }
+  html[data-theme="light"] .admin-shell .admin-sidebar.is-collapsed .admin-sidebar-profile {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  html[data-theme="light"] .admin-shell .admin-sidebar-profile-avatar {
+    background: var(--bbs-primary);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, .16);
+  }
+  html[data-theme="light"] .admin-shell .admin-sidebar-profile strong { color: var(--bbs-text); }
+  html[data-theme="light"] .admin-shell .admin-sidebar-profile small { color: var(--bbs-link); }
+  html[data-theme="light"] .admin-shell .admin-sidebar-section p { color: var(--bbs-text-muted); }
+  html[data-theme="light"] .admin-shell .admin-sidebar-section:not(:first-child) { border-color: var(--bbs-border); }
+  html[data-theme="light"] .admin-shell .admin-sidebar-link { color: var(--bbs-text-secondary); }
+  html[data-theme="light"] .admin-shell .admin-sidebar-link i { color: var(--bbs-primary); }
+  html[data-theme="light"] .admin-shell .admin-sidebar-link small {
+    background: var(--bbs-page-bg);
+    color: var(--bbs-text-muted);
+  }
+  html[data-theme="light"] .admin-shell .admin-sidebar-link:hover {
+    color: var(--bbs-text);
+    background: color-mix(in srgb, var(--bbs-primary) 7%, var(--bbs-surface));
+    border-color: color-mix(in srgb, var(--bbs-primary) 15%, var(--bbs-border));
+  }
+  html[data-theme="light"] .admin-shell .admin-sidebar-link.is-active {
+    color: var(--bbs-link);
+    background: linear-gradient(135deg,
+      color-mix(in srgb, var(--bbs-primary) 8%, var(--bbs-surface)),
+      color-mix(in srgb, var(--bbs-primary) 15%, var(--bbs-surface)));
+    border-color: color-mix(in srgb, var(--bbs-primary) 38%, var(--bbs-border));
+    box-shadow:
+      0 3px 7px rgba(37, 99, 235, .12),
+      inset 0 1px 0 rgba(255, 255, 255, .9),
+      inset 0 -1px 0 rgba(37, 99, 235, .08),
+      inset 3px 0 0 var(--bbs-primary);
+    transform: translateY(-1px);
+    transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  html[data-theme="light"] .admin-shell .admin-sidebar-link.is-active i { color: var(--bbs-primary); }
+  html[data-theme="light"] .admin-shell .admin-sidebar-link.is-active:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 5px 10px rgba(37, 99, 235, .15),
+      inset 0 1px 0 rgba(255, 255, 255, .9),
+      inset 0 -1px 0 rgba(37, 99, 235, .08),
+      inset 3px 0 0 var(--bbs-primary);
+  }
+  html[data-theme="light"] .admin-shell .admin-sidebar-link.is-active:active {
+    transform: translateY(0);
+    box-shadow:
+      0 1px 3px rgba(37, 99, 235, .1),
+      inset 0 1px 0 rgba(255, 255, 255, .84),
+      inset 3px 0 0 var(--bbs-primary);
+  }
+  html[data-theme="light"] .admin-shell .admin-sidebar-link:focus-visible,
+  html[data-theme="light"] .admin-shell .admin-sidebar .profile-photo-trigger:focus-visible {
+    outline: 2px solid var(--bbs-focus);
+    outline-offset: 2px;
+    z-index: 1;
+  }
+
+  html[data-theme="dark"] .admin-shell .admin-sidebar {
+    background: var(--bbs-page-bg);
+    color: var(--bbs-text);
+    border-right-color: var(--bbs-border);
+    box-shadow: 8px 0 24px rgba(0, 0, 0, .12);
+    scrollbar-color: var(--bbs-border-strong) transparent;
+  }
+  html[data-theme="dark"] .admin-shell .admin-sidebar-brand,
+  html[data-theme="dark"] .admin-shell .admin-sidebar-section {
+    background: var(--bbs-surface);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .025), 0 4px 14px rgba(0, 0, 0, .1);
+  }
+  html[data-theme="dark"] .admin-shell .admin-sidebar-brand strong { color: var(--bbs-text); }
+  html[data-theme="dark"] .admin-shell .admin-sidebar-logo {
+    border-color: var(--bbs-border-strong);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .22);
+  }
+  html[data-theme="dark"] .admin-shell .admin-sidebar-profile {
+    border-color: var(--bbs-border);
+    background: var(--bbs-surface);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035);
+  }
+  html[data-theme="dark"] .admin-shell .admin-sidebar.is-collapsed .admin-sidebar-profile {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  html[data-theme="dark"] .admin-shell .admin-sidebar-profile-avatar {
+    background: var(--bbs-primary);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, .2);
+  }
+  html[data-theme="dark"] .admin-shell .admin-sidebar-profile strong { color: var(--bbs-text); }
+  html[data-theme="dark"] .admin-shell .admin-sidebar-profile small { color: var(--bbs-text-secondary); }
+  html[data-theme="dark"] .admin-shell .admin-sidebar-section p { color: var(--bbs-text-muted); }
+  html[data-theme="dark"] .admin-shell .admin-sidebar-section:not(:first-child) { border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-sidebar-link { color: var(--bbs-text-secondary); }
+  html[data-theme="dark"] .admin-shell .admin-sidebar-link i { color: var(--bbs-link); }
+  html[data-theme="dark"] .admin-shell .admin-sidebar-link small {
+    background: var(--bbs-surface-elevated);
+    color: var(--bbs-text-secondary);
+  }
+  html[data-theme="dark"] .admin-shell .admin-sidebar-link:hover {
+    color: var(--bbs-text);
+    background: var(--bbs-surface-elevated);
+    border-color: var(--bbs-border);
+  }
+  html[data-theme="dark"] .admin-shell .admin-sidebar-link.is-active {
+    color: var(--bbs-text);
+    background: linear-gradient(135deg,
+      color-mix(in srgb, var(--bbs-primary) 26%, var(--bbs-surface)),
+      color-mix(in srgb, var(--bbs-primary) 18%, var(--bbs-surface-elevated)));
+    border-color: color-mix(in srgb, var(--bbs-link) 42%, var(--bbs-border));
+    box-shadow:
+      0 3px 8px rgba(0, 0, 0, .22),
+      inset 0 1px 0 rgba(255, 255, 255, .08),
+      inset 0 -1px 0 rgba(37, 99, 235, .12),
+      inset 3px 0 0 var(--bbs-link);
+    transform: translateY(-1px);
+    transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+  html[data-theme="dark"] .admin-shell .admin-sidebar-link.is-active i { color: var(--bbs-link); }
+  html[data-theme="dark"] .admin-shell .admin-sidebar-link.is-active:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 5px 11px rgba(0, 0, 0, .28),
+      inset 0 1px 0 rgba(255, 255, 255, .09),
+      inset 0 -1px 0 rgba(37, 99, 235, .14),
+      inset 3px 0 0 var(--bbs-link);
+  }
+  html[data-theme="dark"] .admin-shell .admin-sidebar-link.is-active:active {
+    transform: translateY(0);
+    box-shadow:
+      0 1px 3px rgba(0, 0, 0, .2),
+      inset 0 1px 0 rgba(255, 255, 255, .06),
+      inset 3px 0 0 var(--bbs-link);
+  }
+  html[data-theme="dark"] .admin-shell .admin-sidebar-link:focus-visible,
+  html[data-theme="dark"] .admin-shell .admin-sidebar .profile-photo-trigger:focus-visible {
+    outline: 2px solid var(--bbs-focus);
+    outline-offset: 2px;
+    z-index: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .admin-shell .admin-sidebar-link.is-active,
+    .admin-shell .admin-sidebar-link.is-active:hover,
+    .admin-shell .admin-sidebar-link.is-active:active {
+      transform: none;
+      transition: background 150ms ease, box-shadow 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+  }
+
+  html[data-theme="dark"] .admin-shell {
+    background: var(--bbs-page-bg);
+    color: var(--bbs-text);
+  }
+  html[data-theme="dark"] .admin-shell > .admin-main,
+  html[data-theme="dark"] .admin-shell .admin-content {
+    background: var(--bbs-page-bg);
+  }
+  /* Preserve inherited text on the existing light page surfaces until 4C. */
+  html[data-theme="dark"] .admin-shell .admin-content { color: #152033; }
+
+  .admin-shell .theme-selector {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: 0 8px;
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .14);
+    color: #fff;
+  }
+  .admin-shell .theme-selector > i { flex: 0 0 auto; }
+  .admin-shell .theme-selector select {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 40px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: .8125rem;
+    line-height: 1.7;
+    cursor: pointer;
+  }
+  .admin-shell .theme-selector option {
+    background: var(--bbs-input-bg);
+    color: var(--bbs-input-text);
+  }
+  .admin-shell .theme-selector:focus-within { outline: 2px solid #fff; outline-offset: 3px; }
+  .admin-shell .admin-theme-sidebar { display: none; }
+  @media (max-width: 1279px) {
+    .admin-shell .admin-theme-topbar { display: none; }
+    .admin-shell .admin-theme-sidebar { display: block; padding: 0 8px; }
+    .admin-shell .admin-theme-sidebar .theme-selector { width: 100%; }
+    .admin-shell .admin-theme-sidebar select { flex: 1; }
+  }
+  @media (min-width: 992px) and (max-width: 1279px) {
+    .admin-shell .admin-sidebar.is-collapsed .admin-theme-sidebar { padding: 0; }
+    .admin-shell .admin-sidebar.is-collapsed .theme-selector { padding: 0 2px; }
+    .admin-shell .admin-sidebar.is-collapsed .theme-selector > i { display: none; }
+  }
+}
+@media print {
+  .admin-shell .admin-theme-topbar,
+  .admin-shell .admin-theme-sidebar { display: none; }
+}
+
+/* Phase 4C: common surfaces only. Exclude invoice screen, including export paper.
+   Do not target images, body portals, or customer roots. */
+@media screen {
+  html[data-theme="dark"] .admin-shell .admin-content :is(.admin-panel, .card, .admin-users-panel, .admin-products-header):not(.invoice-screen, .invoice-screen *) { background: var(--bbs-surface); color: var(--bbs-text); border-color: var(--bbs-border); box-shadow: var(--bbs-shadow); --bs-card-bg: var(--bbs-surface); --bs-card-color: var(--bbs-text); --bs-card-border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.card-header, .card-footer, .admin-panel-header, .admin-form-section, .product-create-section, .product-create-card, .input-group-text):not(.invoice-screen, .invoice-screen *) { background: var(--bbs-surface-elevated); color: var(--bbs-text-secondary); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.admin-panel h2, .admin-panel h3, .card-title, .admin-panel-header h2, .product-create-section-title span, .form-label, label):not(.invoice-screen, .invoice-screen *) { color: var(--bbs-text); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.admin-panel-header p, .form-text, .admin-filter-help, .admin-variant-empty):not(.invoice-screen, .invoice-screen *) { color: var(--bbs-text-muted); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.text-muted, .text-secondary):not(.invoice-screen, .invoice-screen *) { color: var(--bbs-text-muted) !important; }
+  html[data-theme="dark"] .admin-shell .admin-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="submit"]):not([type="button"]), select, textarea):not(.invoice-screen, .invoice-screen *) { background-color: var(--bbs-input-bg); color: var(--bbs-input-text); border-color: var(--bbs-input-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(input:disabled, input[readonly], select:disabled, textarea:disabled, textarea[readonly]):not(.invoice-screen, .invoice-screen *) { background-color: var(--bbs-surface-elevated); color: var(--bbs-text-muted); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(option):not(.invoice-screen, .invoice-screen *) { background: var(--bbs-input-bg); color: var(--bbs-input-text); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(input, textarea):not(.invoice-screen, .invoice-screen *)::placeholder { color: var(--bbs-input-placeholder); opacity: 1; }
+  html[data-theme="dark"] .admin-shell .admin-content :is(input:focus-visible, select:focus-visible, textarea:focus-visible):not(.invoice-screen, .invoice-screen *) { border-color: var(--bbs-focus); outline: 2px solid var(--bbs-focus); outline-offset: 2px; box-shadow: none; }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.form-check-input):not(.invoice-screen, .invoice-screen *) { background-color: var(--bbs-input-bg); border-color: var(--bbs-input-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.form-check-input:checked):not(.invoice-screen, .invoice-screen *) { background-color: var(--bbs-primary); border-color: var(--bbs-primary); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.is-invalid, [aria-invalid="true"]):not(.invoice-screen, .invoice-screen *) { border-color: var(--bbs-danger); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.invalid-feedback, .text-danger):not(.invoice-screen, .invoice-screen *) { color: var(--bbs-danger) !important; }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.is-valid):not(.invoice-screen, .invoice-screen *) { border-color: var(--bbs-success); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.valid-feedback, .text-success):not(.invoice-screen, .invoice-screen *) { color: var(--bbs-success) !important; }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.form-select):not(.invoice-screen, .invoice-screen *) { --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23a8b7cb' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(table):not(.invoice-screen, .invoice-screen *) { background: var(--bbs-surface); color: var(--bbs-text); border-color: var(--bbs-border); --bs-table-bg: var(--bbs-surface); --bs-table-color: var(--bbs-text); --bs-table-border-color: var(--bbs-border); --bs-table-striped-bg: var(--bbs-surface-elevated); --bs-table-striped-color: var(--bbs-text); --bs-table-hover-bg: var(--bbs-surface-elevated); --bs-table-hover-color: var(--bbs-text); --bs-table-active-bg: var(--bbs-surface-elevated); --bs-table-active-color: var(--bbs-text); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(thead th, tfoot th, tfoot td):not(.invoice-screen, .invoice-screen *) { background: var(--bbs-surface-elevated); color: var(--bbs-text-secondary); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(tbody td):not(.invoice-screen, .invoice-screen *) { background-color: var(--bbs-surface); color: var(--bbs-text); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(tbody tr:hover > td, tbody tr.table-active > td):not(.invoice-screen, .invoice-screen *) { background-color: var(--bbs-surface-elevated); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(td small, td .text-muted):not(.invoice-screen, .invoice-screen *) { color: var(--bbs-text-muted); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.page-link, .dropdown-menu, .dropdown-item, .btn-light, .admin-clear-filter-btn):not(.invoice-screen, .invoice-screen *) { background-color: var(--bbs-surface-elevated); color: var(--bbs-text-secondary); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.page-link:hover, .dropdown-item:hover, .dropdown-item:focus, .btn-light:hover):not(.invoice-screen, .invoice-screen *) { background-color: var(--bbs-border); color: var(--bbs-text); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.page-item.active .page-link, .dropdown-item.active):not(.invoice-screen, .invoice-screen *) { background-color: var(--bbs-primary); color: var(--bbs-text-inverse); border-color: var(--bbs-primary); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.page-item.disabled .page-link, .dropdown-item.disabled):not(.invoice-screen, .invoice-screen *) { background-color: var(--bbs-surface); color: var(--bbs-text-muted); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.btn-outline-secondary, .btn-outline-dark):not(.invoice-screen, .invoice-screen *) { --bs-btn-color: var(--bbs-text-secondary); --bs-btn-border-color: var(--bbs-border-strong); --bs-btn-hover-bg: var(--bbs-surface-elevated); --bs-btn-hover-color: var(--bbs-text); --bs-btn-hover-border-color: var(--bbs-border-strong); --bs-btn-disabled-color: var(--bbs-text-muted); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.btn-outline-primary):not(.invoice-screen, .invoice-screen *) { --bs-btn-color: var(--bbs-link); --bs-btn-border-color: var(--bbs-link); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.badge.bg-success, .admin-stock-badge.is-in):not(.invoice-screen, .invoice-screen *) { background-color: color-mix(in srgb, var(--bbs-success) 15%, var(--bbs-surface)) !important; color: var(--bbs-success) !important; }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.badge.bg-warning, .admin-stock-badge.is-low):not(.invoice-screen, .invoice-screen *) { background-color: color-mix(in srgb, var(--bbs-warning) 15%, var(--bbs-surface)) !important; color: var(--bbs-warning) !important; }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.badge.bg-danger, .admin-stock-badge.is-out):not(.invoice-screen, .invoice-screen *) { background-color: color-mix(in srgb, var(--bbs-danger) 15%, var(--bbs-surface)) !important; color: var(--bbs-danger) !important; }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.badge.bg-primary, .badge.bg-info):not(.invoice-screen, .invoice-screen *) { background-color: color-mix(in srgb, var(--bbs-link) 15%, var(--bbs-surface)) !important; color: var(--bbs-link) !important; }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.alert-success):not(.invoice-screen, .invoice-screen *) { --bs-alert-bg: color-mix(in srgb, var(--bbs-success) 12%, var(--bbs-surface)); --bs-alert-color: var(--bbs-success); --bs-alert-border-color: var(--bbs-success); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.alert-warning):not(.invoice-screen, .invoice-screen *) { --bs-alert-bg: color-mix(in srgb, var(--bbs-warning) 12%, var(--bbs-surface)); --bs-alert-color: var(--bbs-warning); --bs-alert-border-color: var(--bbs-warning); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.alert-danger):not(.invoice-screen, .invoice-screen *) { --bs-alert-bg: color-mix(in srgb, var(--bbs-danger) 12%, var(--bbs-surface)); --bs-alert-color: var(--bbs-danger); --bs-alert-border-color: var(--bbs-danger); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.alert-info):not(.invoice-screen, .invoice-screen *) { --bs-alert-bg: color-mix(in srgb, var(--bbs-link) 12%, var(--bbs-surface)); --bs-alert-color: var(--bbs-link); --bs-alert-border-color: var(--bbs-link); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.badge.bg-secondary):not(.invoice-screen, .invoice-screen *) { background-color: var(--bbs-border) !important; color: var(--bbs-text-secondary) !important; }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.admin-product-modal, .admin-category-modal, .admin-categories-modal, .admin-customers-modal, .admin-users-modal, .modal-content):not(.invoice-screen, .invoice-screen *) { background: var(--bbs-surface); color: var(--bbs-text); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.modal-header, .modal-footer, .admin-product-modal .admin-panel-header, .admin-product-form-actions, .admin-categories-modal-header, .admin-customers-modal-header, .admin-customers-modal-footer, .admin-users-modal-header, .admin-users-modal-actions):not(.invoice-screen, .invoice-screen *) { background: var(--bbs-surface-elevated); color: var(--bbs-text); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-logout-confirm-dialog { background: var(--bbs-surface); color: var(--bbs-text); border-color: var(--bbs-border); box-shadow: var(--bbs-shadow); }
+  html[data-theme="dark"] .admin-shell .admin-logout-confirm-dialog h2 { color: var(--bbs-text); }
+  html[data-theme="dark"] .admin-shell .admin-logout-confirm-dialog p { color: var(--bbs-text-muted); }
+  html[data-theme="dark"] .admin-shell .admin-logout-confirm-cancel { background: var(--bbs-surface-elevated); color: var(--bbs-text); border-color: var(--bbs-border-strong); }
+}
+
+@media screen {
+  html[data-theme="dark"] .admin-shell .admin-content :is(.admin-users-pagination, .admin-reports-pagination, .admin-users-empty, .admin-customers-state, .admin-orders-state):not(.invoice-screen *) { color: var(--bbs-text-secondary); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(td strong, td small):not(.invoice-screen *) { color: inherit; }
+  html[data-theme="dark"] .admin-shell .admin-content .btn-close:not(.invoice-screen *) { --bs-btn-close-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath stroke='%23e5edf7' stroke-width='2' d='m2 2 12 12M14 2 2 14'/%3e%3c/svg%3e"); }
+}
+@media screen {
+  html[data-theme="dark"] .admin-shell .admin-content :is(.admin-panel, .admin-users-panel, .card) :is(h2, h3, h4, label):not(.invoice-screen *) { color: var(--bbs-text); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(.btn-outline-danger, .btn-outline-success):not(.invoice-screen *) { --bs-btn-color: var(--bbs-danger); --bs-btn-border-color: var(--bbs-danger); }
+  html[data-theme="dark"] .admin-shell .admin-content .btn-outline-success:not(.invoice-screen *) { --bs-btn-color: var(--bbs-success); --bs-btn-border-color: var(--bbs-success); }
+}
+
+/* Phase 4D: page-specific presentation. Invoice paper and shared portals are excluded. */
+@media screen {
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .admin-reports-header,
+    .admin-reports-nav-group,
+    .admin-reports-summary-card,
+    .admin-products-header,
+    .admin-product-form-panel .product-create-card,
+    .admin-products-page .product-create-section,
+    .admin-products-page .admin-form-section,
+    .admin-variant-context,
+    .admin-variant-stock-summary,
+    .admin-variant-row,
+    .admin-variant-form,
+    .admin-products-toolbar,
+    .admin-products-page .product-category-section,
+    .product-media-upload-card,
+    .admin-inventory-header,
+    .inventory-modal,
+    .stock-history-mobile-card,
+    .admin-orders-header,
+    .admin-invoices-header,
+    .walk-in-sale-items article,
+    .admin-invoice-mobile-card,
+    .admin-order-detail-hero-icon,
+    .admin-order-detail-card,
+    .admin-order-detail-items-table,
+    .admin-dashboard-header,
+    .admin-users-header,
+    .admin-users-summary-card,
+    .admin-users-panel,
+    .admin-users-inline-card,
+    .admin-users-modal,
+    .admin-customers-header,
+    .admin-customers-modal,
+    .admin-customers-id-row div,
+    .admin-customers-detail-section,
+    .admin-customers-recent,
+    .admin-categories-header,
+    .admin-categories-modal,
+    .admin-category-product-mobile-card,
+    .admin-users-mobile-card,
+    .admin-category-mobile-card,
+    .admin-product-mobile-card,
+    .admin-customer-mobile-card,
+    .admin-dashboard-order-card,
+    .admin-reports-mobile-card,
+    .product-create-card,
+    .product-create-section,
+    .activity-logs-header,
+    .activity-log-summary-card,
+    .activity-log-filter-panel,
+    .activity-log-table-wrap,
+    .activity-log-mobile-card,
+    .activity-log-empty
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { background: var(--bbs-surface); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .admin-reports-header h1,
+    .admin-reports-active-title h2,
+    .admin-reports-table-head h2,
+    .admin-reports-summary-card strong,
+    .admin-reports-table td.report-money-net,
+    .admin-products-header h1,
+    .admin-product-list-heading h2,
+    .admin-products-page .product-create-section-title span,
+    .admin-variant-context strong,
+    .admin-variant-stock-summary strong,
+    .admin-product-stock-count span,
+    .admin-product-table-product strong,
+    .admin-product-table-price strong,
+    .admin-product-table-stock,
+    .admin-restore-state strong,
+    .product-media-subsection-title span,
+    .admin-inventory-header h1,
+    .inventory-header-meta strong,
+    .inventory-attention-column-header,
+    .inventory-attention-body strong,
+    .inventory-table-heading h2,
+    .inventory-product-cell strong,
+    .inventory-modal-header h2,
+    .inventory-modal-product strong,
+    .inventory-modal-variant-summary strong,
+    .inventory-modal-stock strong,
+    .stock-history-product-name,
+    .stock-history-empty strong,
+    .stock-history-mobile-product strong,
+    .stock-history-mobile-stock strong,
+    .stock-history-mobile-details dd,
+    .admin-orders-header h1,
+    .admin-orders-header-meta strong,
+    .admin-invoices-header h1,
+    .walk-in-sale-form h2,
+    .walk-in-sale-summary h2,
+    .walk-in-sale-stock-row strong,
+    .walk-in-sale-total,
+    .admin-invoice-number strong,
+    .admin-invoice-customer strong,
+    .admin-invoice-total,
+    .admin-invoice-mobile-head strong,
+    .admin-invoice-mobile-body strong,
+    .admin-order-number strong,
+    .admin-order-customer strong,
+    .admin-order-total,
+    .admin-order-detail-grid strong,
+    .admin-order-detail-stack strong,
+    .admin-order-detail-item-head h3,
+    .admin-order-detail-totals strong,
+    .admin-dashboard-header h1,
+    .admin-dashboard-kpi strong,
+    .admin-dashboard-alert strong,
+    .admin-dashboard-mini-row strong,
+    .admin-dashboard-list-row strong,
+    .admin-dashboard-status-list strong,
+    .admin-dashboard-stock-list strong,
+    .admin-dashboard-orders-table td strong,
+    .admin-users-header h1,
+    .admin-users-summary-card strong,
+    .admin-users-panel-heading h2,
+    .admin-users-person strong,
+    .admin-users-mobile-card-head strong,
+    .admin-users-modal-header h2,
+    .admin-customers-header h1,
+    .admin-customers-summary strong,
+    .admin-customer-contact span,
+    .admin-customer-identity strong,
+    .admin-customer-total,
+    .admin-customers-profile-copy h2,
+    .admin-customers-detail-section h3,
+    .admin-customers-id-row strong,
+    .admin-customers-field-list strong,
+    .admin-customers-summary-strip strong,
+    .admin-customers-recent-header h3,
+    .admin-customers-notes,
+    .admin-categories-header h1,
+    .admin-categories-summary strong,
+    .admin-category-identity strong,
+    .admin-categories-modal-header h2,
+    .admin-categories-detail-grid strong,
+    .admin-category-product-identity strong,
+    .admin-category-product-mobile-head strong,
+    .admin-category-product-mobile-metrics strong,
+    .admin-category-product-row strong,
+    .admin-category-mobile-head strong,
+    .admin-category-mobile-meta strong,
+    .admin-product-mobile-main strong,
+    .admin-product-mobile-metrics strong,
+    .admin-customer-mobile-metrics strong,
+    .admin-customers-order-card strong,
+    .admin-dashboard-order-card-head strong,
+    .admin-reports-mobile-card strong,
+    .admin-reports-mobile-card b,
+    .activity-logs-title h1,
+    .activity-log-summary-card strong,
+    .activity-log-panel-heading h2,
+    .activity-log-audit-summary > strong,
+    .activity-log-detail-row strong,
+    .activity-log-user-card strong,
+    .activity-log-mobile-admin strong,
+    .activity-log-mobile-row strong
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { color: var(--bbs-text); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .admin-reports-header p,
+    .admin-reports-active-title p,
+    .admin-reports-nav-group > span,
+    .admin-reports-summary-card span,
+    .admin-reports-table-head small,
+    .admin-reports-note,
+    .admin-products-header p,
+    .admin-products-page .product-create-section-title small,
+    .admin-variant-context span,
+    .admin-variant-context small,
+    .admin-variant-stock-summary span,
+    .admin-variant-stock-summary small,
+    .admin-variant-form-heading small,
+    .admin-filter-help,
+    .admin-product-stock-count small,
+    .product-media-upload-card small,
+    .admin-product-table-product small,
+    .admin-restore-state,
+    .product-media-subsection-title small,
+    .admin-inventory-header p,
+    .inventory-summary-card span,
+    .inventory-attention-body small,
+    .inventory-attention-mini-empty,
+    .inventory-attention-empty,
+    .inventory-table-heading p,
+    .inventory-product-cell small,
+    .inventory-stock-breakdown,
+    .inventory-state,
+    .inventory-state i,
+    .inventory-modal-product small,
+    .inventory-modal-variant-select small,
+    .inventory-modal-variant-summary span,
+    .inventory-modal-stock span,
+    .inventory-modal-help,
+    .stock-history-remark.is-empty,
+    .stock-history-mobile-product span,
+    .stock-history-mobile-stock span,
+    .stock-history-mobile-details dt,
+    .stock-history-mobile-details dd small,
+    .admin-orders-header p,
+    .admin-order-summary-card span,
+    .admin-invoices-header p,
+    .walk-in-sale-items > p,
+    .walk-in-sale-items small,
+    .admin-invoice-summary-card span,
+    .admin-invoice-number small,
+    .admin-invoice-customer small,
+    .admin-invoice-payment small,
+    .admin-invoices-state,
+    .admin-invoice-mobile-head small,
+    .admin-invoice-mobile-body span,
+    .admin-invoice-mobile-body small,
+    .admin-order-number small,
+    .admin-order-customer small,
+    .admin-order-date,
+    .admin-order-payment,
+    .admin-orders-state,
+    .admin-orders-state i,
+    .admin-order-detail-grid span,
+    .admin-order-detail-stack span,
+    .admin-order-detail-totals span,
+    .admin-order-detail-item-head small,
+    .admin-dashboard-header p,
+    .admin-dashboard-header small,
+    .admin-dashboard-kpi span,
+    .admin-dashboard-kpi small,
+    .admin-dashboard-alert span,
+    .admin-dashboard-alert small,
+    .admin-dashboard-mini-row small,
+    .admin-dashboard-list-row small,
+    .admin-dashboard-orders-table td small,
+    .admin-dashboard-state,
+    .admin-dashboard-state i,
+    .admin-users-header p,
+    .admin-users-mobile-card-head small,
+    .admin-users-pagination,
+    .admin-users-empty,
+    .admin-customers-header p,
+    .admin-customers-summary span,
+    .admin-customer-contact small,
+    .admin-customer-identity small,
+    .admin-customers-state,
+    .admin-customers-state i,
+    .admin-customers-profile-copy p,
+    .admin-customers-id-row span,
+    .admin-customers-field-list span,
+    .admin-customers-summary-strip span,
+    .admin-customers-order-card span,
+    .admin-categories-header p,
+    .admin-categories-summary span,
+    .admin-category-identity small,
+    .admin-categories-state,
+    .admin-categories-state i,
+    .admin-categories-modal-header p,
+    .admin-categories-detail-grid span,
+    .admin-category-product-identity small,
+    .admin-category-product-mobile-head small,
+    .admin-category-product-mobile-metrics span,
+    .admin-category-product-row small,
+    .admin-category-mobile-head small,
+    .admin-category-mobile-meta span,
+    .admin-product-mobile-main small,
+    .admin-product-mobile-metrics span,
+    .admin-customer-mobile-metrics span,
+    .admin-dashboard-order-card-head small,
+    .admin-dashboard-order-card-meta,
+    .admin-reports-mobile-card span,
+    .activity-logs-title p,
+    .activity-log-summary-card span,
+    .activity-log-audit-summary > span,
+    .activity-log-detail-row span,
+    .activity-log-user-card small,
+    .activity-log-mobile-admin small,
+    .activity-log-empty,
+    .activity-log-mobile-section-label,
+    .activity-log-mobile-row span,
+    .activity-log-mobile-footer small
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { color: var(--bbs-text-muted); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .admin-reports-nav-btn,
+    .admin-reports-note,
+    .admin-variant-metrics span,
+    .admin-restore-deleted-badge,
+    .inventory-header-meta span,
+    .admin-section-label,
+    .inventory-summary-card.neutral i,
+    .stock-history-scope-chip,
+    .stock-history-type-badge,
+    .stock-history-type-badge.manual,
+    .admin-dashboard-kpi.neutral i,
+    .admin-customers-summary.neutral i
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { background: var(--bbs-surface-elevated); color: var(--bbs-text-secondary); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .admin-reports-nav-btn i,
+    .admin-reports-note i,
+    .admin-reports-table td.report-money-gross,
+    .admin-products-kicker,
+    .stock-history-order-link,
+    .stock-history-order-link:hover,
+    .walk-in-sale-total strong,
+    .admin-invoices-state i,
+    .admin-order-detail-item-head > strong,
+    .admin-users-panel-heading h2 i,
+    .admin-users-input-icon i,
+    .admin-users-modal-header h2 i,
+    .admin-customers-detail-section h3 i,
+    .admin-customers-field-list i,
+    .admin-customers-recent-header i,
+    .admin-category-input-icon > i,
+    .admin-category-select-button:hover strong,
+    .admin-category-select-button:focus-visible strong,
+    .activity-log-panel-heading h2 i,
+    .activity-log-input-icon > i,
+    .activity-log-audit-summary summary,
+    .activity-log-detail-row span i,
+    .activity-log-mobile-head > span:first-child
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { color: var(--bbs-link); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .admin-reports-nav-btn.active,
+    .admin-reports-summary-card i,
+    .admin-variant-type,
+    .product-media-upload-card i,
+    .product-media-upload-card.is-main i,
+    .admin-restore-state i,
+    .inventory-summary-card.primary i,
+    .inventory-filter-panel .input-group-text,
+    .inventory-variant-preview span,
+    .stock-history-variant-chip,
+    .stock-history-type-badge.initial,
+    .stock-history-mobile-product em,
+    .admin-orders-header-meta,
+    .admin-order-summary-card.primary i,
+    .admin-order-type-badge,
+    .admin-invoice-summary-card.primary i,
+    .admin-invoice-summary-card.info i,
+    .admin-dashboard-kpi.primary i,
+    .admin-dashboard-alert.primary i,
+    .admin-dashboard-kpi.info i,
+    .admin-users-header-icon,
+    .admin-users-summary-card i,
+    .admin-users-role-badge,
+    .admin-users-role-badge.staff,
+    .admin-customers-summary.primary i,
+    .admin-customers-summary.info i,
+    .admin-customers-id-row i,
+    .admin-customers-summary-strip i,
+    .admin-categories-summary.primary i,
+    .admin-category-thumb-wrap,
+    .admin-category-thumb-placeholder
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { background: color-mix(in srgb, var(--bbs-link) 12%, var(--bbs-surface)); color: var(--bbs-link); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .admin-reports-filter-grid label span,
+    .admin-reports-table td,
+    .admin-products-page .form-label,
+    .admin-restore-toolbar .form-label,
+    .inventory-filter-panel .form-label,
+    .inventory-modal-variant-select span,
+    .inventory-modal-action > span,
+    .stock-history-remark,
+    .admin-orders-filter-panel .form-label,
+    .walk-in-sale-form label,
+    .walk-in-sale-payment > span,
+    .admin-invoices-filter-panel .form-label,
+    .admin-order-detail-sku-cell,
+    .admin-order-detail-variant-cell,
+    .admin-order-detail-item-options,
+    .admin-order-detail-item-pricing,
+    .admin-users-summary-card span,
+    .admin-users-form-grid label > span,
+    .admin-users-filter-grid label > span,
+    .admin-customers-filter-panel .form-label,
+    .admin-categories-form-panel .form-label,
+    .admin-categories-filter-panel .form-label,
+    .admin-category-products-toolbar .form-label,
+    .admin-category-mobile-card p,
+    .admin-customer-mobile-contact,
+    .admin-customers-order-card > span,
+    .activity-log-filter-grid label,
+    .activity-log-description
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { color: var(--bbs-text-secondary); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .admin-reports-table td.report-money-discount,
+    .inventory-attention-empty i,
+    .admin-invoice-payment .is-checked,
+    .admin-dashboard-order-card-head > strong
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { color: var(--bbs-success); }
+  html[data-theme="dark"] .admin-shell .admin-customer-email-verification-icon.is-verified,
+  html[data-theme="dark"] .admin-shell .admin-customer-email-detail .is-verified {
+    color: var(--bbs-success);
+  }
+  html[data-theme="dark"] .admin-shell .admin-customer-email-detail .is-verified {
+    background: color-mix(in srgb, var(--bbs-success) 12%, var(--bbs-surface));
+  }
+  html[data-theme="dark"] .admin-shell .admin-customer-email-verification-icon.is-unverified,
+  html[data-theme="dark"] .admin-shell .admin-customer-email-detail .is-unverified {
+    color: var(--bbs-text-muted);
+  }
+  html[data-theme="dark"] .admin-shell .admin-customer-email-detail .is-unverified {
+    background: var(--bbs-surface-elevated);
+  }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .admin-variant-management
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { background: var(--bbs-surface-elevated) !important; border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .admin-variant-stock-summary p,
+    .admin-variant-type.is-default,
+    .inventory-summary-card.warning i,
+    .inventory-mismatch-chip,
+    .inventory-modal-variant-summary p,
+    .stock-history-type-badge.restore,
+    .admin-order-summary-card.warning i,
+    .admin-invoice-summary-card.warning i,
+    .admin-order-detail-status.warning,
+    .admin-dashboard-kpi.warning i,
+    .admin-dashboard-alert.warning i,
+    .admin-users-summary-card.warning i,
+    .admin-categories-summary.warning i
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { background: color-mix(in srgb, var(--bbs-warning) 12%, var(--bbs-surface)); color: var(--bbs-warning); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .admin-variant-stock-summary.has-warning,
+    .admin-product-table tbody tr.admin-product-row-low,
+    .inventory-attention-column.low,
+    .inventory-attention-card.low,
+    .inventory-table tbody tr.inventory-row-low,
+    .inventory-modal-variant-summary.has-warning,
+    .admin-category-products-table tbody tr.admin-category-product-row-low,
+    .admin-category-product-mobile-card.admin-category-product-row-low,
+    .admin-product-mobile-card.is-low
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { background: color-mix(in srgb, var(--bbs-warning) 12%, var(--bbs-surface)); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .admin-variant-empty,
+    .admin-filter-count-badge,
+    .admin-filter-result-count,
+    .inventory-attention-image,
+    .inventory-product-image,
+    .walk-in-sale-stock-row,
+    .admin-order-check-badge,
+    .admin-dashboard-status-list span,
+    .admin-dashboard-stock-list span
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { background: var(--bbs-surface-elevated); color: var(--bbs-text-muted); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .product-media-section
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { background: var(--bbs-surface) !important; border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .product-media-upload-card.is-main,
+    .admin-users-summary-card.active,
+    .admin-categories-table tbody tr.admin-category-row-selected,
+    .admin-category-mobile-card.is-selected
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { background: color-mix(in srgb, var(--bbs-link) 12%, var(--bbs-surface)); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .admin-product-table tbody tr.admin-product-row-out,
+    .inventory-attention-column.out,
+    .inventory-attention-card.out,
+    .inventory-table tbody tr.inventory-row-out,
+    .admin-category-products-table tbody tr.admin-category-product-row-out,
+    .admin-category-product-mobile-card.admin-category-product-row-out,
+    .admin-product-mobile-card.is-out
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { background: color-mix(in srgb, var(--bbs-danger) 12%, var(--bbs-surface)); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .admin-product-table-image,
+    .inventory-attention-column-header i,
+    .inventory-modal-stock > i,
+    .admin-category-search-control .input-group-text,
+    .admin-category-product-image
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { background: var(--bbs-surface); color: var(--bbs-link); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .admin-product-table-price span,
+    .admin-product-mobile-metrics small
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { color: var(--bbs-danger); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .admin-restore-toolbar .input-group-text,
+    .admin-categories-title-icon,
+    .activity-logs-title-icon,
+    .activity-log-summary-card i,
+    .activity-log-action-badge.product,
+    .activity-log-action-badge.order
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { color: var(--bbs-link); background: color-mix(in srgb, var(--bbs-link) 12%, var(--bbs-surface)); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .inventory-context-note
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { background: color-mix(in srgb, var(--bbs-link) 12%, var(--bbs-surface)); color: var(--bbs-link) !important; border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .inventory-summary-card,
+    .inventory-attention-card,
+    .inventory-attention-stock,
+    .admin-order-summary-card,
+    .admin-invoice-summary-card,
+    .walk-in-sale-payment label,
+    .admin-dashboard-kpi,
+    .admin-customers-summary,
+    .admin-categories-summary
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { background: var(--bbs-surface); color: var(--bbs-text); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .inventory-summary-card.success i,
+    .stock-history-type-badge.add,
+    .stock-history-quantity.positive,
+    .admin-order-summary-card.success i,
+    .admin-invoice-summary-card.success i,
+    .admin-dashboard-kpi.success i,
+    .admin-customers-summary.success i,
+    .admin-categories-summary.success i
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { background: color-mix(in srgb, var(--bbs-success) 12%, var(--bbs-surface)); color: var(--bbs-success); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .inventory-summary-card.danger i,
+    .stock-history-type-badge.sale,
+    .stock-history-quantity.negative,
+    .admin-order-summary-card.danger i,
+    .admin-order-detail-status.danger,
+    .admin-dashboard-kpi.danger i,
+    .admin-dashboard-alert.danger i,
+    .admin-users-summary-card.danger i,
+    .admin-users-role-badge.admin
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { background: color-mix(in srgb, var(--bbs-danger) 12%, var(--bbs-surface)); color: var(--bbs-danger); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .inventory-attention-column,
+    .inventory-stock-meter,
+    .inventory-modal-product,
+    .inventory-modal-variant-summary,
+    .inventory-modal-stock div,
+    .stock-history-mobile-stock,
+    .stock-history-mobile-details .stock-history-mobile-remark dd,
+    .stock-history-mobile-list,
+    .admin-order-detail-grid > div,
+    .admin-order-detail-stack > div,
+    .admin-order-detail-item,
+    .admin-order-detail-item-image.placeholder,
+    .admin-order-detail-item-row,
+    .admin-dashboard-alert,
+    button.admin-dashboard-mini-row:hover,
+    button.admin-dashboard-list-row:hover,
+    .admin-customers-summary-strip,
+    .admin-categories-detail-grid div,
+    .admin-category-product-mobile-metrics div,
+    .admin-category-product-row,
+    .admin-category-mobile-meta,
+    .admin-product-mobile-metrics div,
+    .admin-customer-mobile-metrics div,
+    .admin-customers-order-card,
+    .activity-log-table tbody tr:hover,
+    .activity-log-detail-list
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { background: var(--bbs-surface-elevated); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .inventory-stock-number,
+    .admin-order-items-count,
+    .admin-customer-count,
+    .admin-category-count
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { background: var(--bbs-surface-elevated); color: var(--bbs-text); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .admin-order-detail-item-row,
+    .admin-dashboard-mini-row,
+    .admin-dashboard-list-row
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { background: var(--bbs-surface); color: var(--bbs-text-secondary); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .activity-log-audit-summary p,
+    .activity-log-action-badge.neutral
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { color: var(--bbs-text-secondary); background: var(--bbs-surface-elevated); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .activity-log-action-badge.user
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { color: var(--bbs-success); background: color-mix(in srgb, var(--bbs-success) 12%, var(--bbs-surface)); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .activity-log-action-badge.stock
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { color: var(--bbs-warning); background: color-mix(in srgb, var(--bbs-warning) 12%, var(--bbs-surface)); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .activity-log-action-badge.category
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { color: #c4b5fd; background: color-mix(in srgb, #c4b5fd 12%, var(--bbs-surface)); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-content :is(
+    .activity-log-action-badge.danger
+  ):not(.invoice-screen, .invoice-screen *):not(img):not(video) { color: var(--bbs-danger); background: color-mix(in srgb, var(--bbs-danger) 12%, var(--bbs-surface)); border-color: var(--bbs-border); }
+  html[data-theme="dark"] .admin-shell .admin-order-detail-page {
+    --bbs-order-blue-dark: var(--bbs-link);
+    --bbs-order-blue-soft: var(--bbs-surface-elevated);
+    --bbs-order-ink: var(--bbs-text);
+    --bbs-order-muted: var(--bbs-text-muted);
+    --bbs-order-border: var(--bbs-border);
+  }
+}
+
+@media screen {
+  /* Complete page inheritance without changing invoice/export paper. */
+  html[data-theme="dark"] .admin-shell .admin-content > :not(.invoice-screen) { color: var(--bbs-text); }
+  html[data-theme="dark"] .admin-shell .admin-order-detail-header {
+    background: linear-gradient(135deg, var(--bbs-surface-elevated), var(--bbs-surface) 44%);
+  }
+  html[data-theme="dark"] .admin-shell .admin-order-detail-totals .grand {
+    background: linear-gradient(135deg, var(--bbs-surface-elevated), var(--bbs-surface));
+  }
+  html[data-theme="dark"] .admin-shell :is(.admin-order-detail-actions, .admin-order-detail-action-list) :is(.btn-outline-primary, .btn-outline-secondary, .btn-outline-success) {
+    background: var(--bbs-surface-elevated);
+    color: var(--bbs-link);
+    border-color: var(--bbs-border);
+  }
+  html[data-theme="dark"] .admin-shell .admin-products-page .admin-stat-card i {
+    background: var(--bbs-surface-elevated);
+    color: var(--bbs-link);
+  }
+  html[data-theme="dark"] .admin-shell .admin-products-page .admin-stat-card small { color: var(--bbs-text-muted); }
+  html[data-theme="dark"] .admin-shell .admin-content .admin-panel-kicker:not(.invoice-screen *) { color: var(--bbs-link); }
+}
+.admin-sidebar-staff-profile { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; min-width: 0; color: inherit; text-decoration: none; }
+.admin-sidebar-staff-profile > div { min-width: 0; }
+.admin-sidebar-staff-profile:focus-visible { outline: 3px solid var(--bbs-focus); outline-offset: 3px; }

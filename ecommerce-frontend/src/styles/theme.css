@@ -1,0 +1,55 @@
+/* Phase 1 foundation. Components opt into these tokens in later phases.
+   Do not globally override Bootstrap or recolor existing light surfaces. */
+:root, :root[data-theme="light"] {
+  --bbs-page-bg: #f8fafc;
+  --bbs-surface: #ffffff;
+  --bbs-surface-elevated: #ffffff;
+  --bbs-text: #0f172a;
+  --bbs-text-secondary: #334155;
+  --bbs-text-muted: #64748b;
+  --bbs-text-inverse: #ffffff;
+  --bbs-border: #e2e8f0;
+  --bbs-border-strong: #cbd5e1;
+  --bbs-input-bg: #ffffff;
+  --bbs-input-border: #cbd5e1;
+  --bbs-input-text: #0f172a;
+  --bbs-input-placeholder: #64748b;
+  --bbs-primary: #2563eb;
+  --bbs-primary-hover: #1d4ed8;
+  --bbs-focus: #2563eb;
+  --bbs-link: #1d4ed8;
+  --bbs-success: #13704b;
+  --bbs-warning: #92400e;
+  --bbs-danger: #b42318;
+  --bbs-shadow: 0 12px 36px rgba(15, 23, 42, .06);
+  /* Fixed output surface for future print/export opt-in. */
+  --bbs-print-bg: #ffffff;
+  --bbs-print-text: #111827;
+}
+:root[data-theme="dark"] {
+  --bbs-page-bg: #0b1220;
+  --bbs-surface: #111c2e;
+  --bbs-surface-elevated: #18263c;
+  --bbs-text: #e5edf7;
+  --bbs-text-secondary: #a8b7cb;
+  --bbs-text-muted: #a8b7cb;
+  --bbs-text-inverse: #ffffff;
+  --bbs-border: #33465e;
+  --bbs-border-strong: #64748b;
+  --bbs-input-bg: #111c2e;
+  --bbs-input-border: #64748b;
+  --bbs-input-text: #e5edf7;
+  --bbs-input-placeholder: #a8b7cb;
+  --bbs-primary: #2563eb;
+  --bbs-primary-hover: #1d4ed8;
+  --bbs-focus: #60a5fa;
+  --bbs-link: #60a5fa;
+  --bbs-success: #4ade80;
+  --bbs-warning: #fbbf24;
+  --bbs-danger: #fca5a5;
+  --bbs-shadow: 0 12px 36px rgba(0, 0, 0, .3);
+}
+/* Screen canvas only. Invoice/print styles and image pixels remain untouched. */
+@media screen {
+  html[data-theme="dark"] body { background-color: var(--bbs-page-bg); }
+}

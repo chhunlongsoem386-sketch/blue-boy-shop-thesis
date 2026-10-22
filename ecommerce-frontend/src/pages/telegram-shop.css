@@ -1,0 +1,113 @@
+.telegram-shop { display: block; text-align: left; padding-top: 16px; }
+.telegram-shop__content { max-width: 900px; margin: 0 auto; }
+.telegram-shop header h1 { font-size: 1.6rem; font-weight: 700; }
+.telegram-shop header p { color: var(--bbs-text-secondary); }
+.telegram-shop input { display: block; width: 100%; margin: 8px 0 16px; }
+.telegram-shop input, .telegram-shop button { min-height: 44px; padding: 10px 12px; border: 1px solid var(--bbs-border); border-radius: 10px; background: var(--bbs-surface); color: var(--bbs-text); font-size: 1rem; }
+.telegram-shop :focus-visible { outline: 2px solid var(--bbs-link); outline-offset: 2px; }
+.telegram-shop__categories { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 16px; }
+.telegram-shop__categories button { flex-shrink: 0; }
+.telegram-shop__categories [aria-pressed="true"] { border-color: var(--bbs-link); color: var(--bbs-link); font-weight: 700; }
+.telegram-shop__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.telegram-shop__card { display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; height: 100%; min-width: 0; padding: 10px; border: 1px solid var(--bbs-border); border-radius: 14px; background: var(--bbs-surface); }
+.telegram-shop__card img, .telegram-shop__placeholder { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 8px; }
+.telegram-shop__placeholder { display: grid; place-items: center; background: var(--bbs-page-bg); font-size: 2rem; }
+.telegram-shop__card-media { flex: 0 0 auto; min-width: 0; aspect-ratio: 1; border-radius: 9px; overflow: hidden; background: var(--bbs-page-bg); }
+.telegram-shop__card-media img, .telegram-shop__card-media .telegram-shop__placeholder { display: block; width: 100%; height: 100%; object-fit: contain; }
+.telegram-shop__card-media .telegram-shop__placeholder { display: grid; }
+.telegram-shop__card-body { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; }
+.telegram-shop__card h2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 3em; max-height: 3em; margin: 0; font-size: .875rem; font-weight: 600; line-height: 1.5; word-break: normal; overflow-wrap: anywhere; }
+.telegram-shop__card .telegram-shop__card-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: auto 0 0; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.telegram-shop__card-price strong { font-size: 1rem; font-weight: 700; color: var(--bbs-text); white-space: nowrap; }
+.telegram-shop__card-price del { color: var(--bbs-text-secondary); font-size: .6875rem; white-space: nowrap; }
+.telegram-shop__card-meta { display: flex; align-items: flex-start; min-height: 20px; }
+.telegram-shop__card .telegram-shop__discount { display: inline-flex; align-items: center; padding: 2px 6px; border: 1px solid var(--bbs-border); border-radius: 6px; background: var(--bbs-page-bg); font-size: .6875rem; font-weight: 600; line-height: 1.25; }
+.telegram-shop__discount { color: var(--bbs-link); font-size: .85rem; }
+@media (max-width: 319px) { .telegram-shop__grid { grid-template-columns: 1fr; } }
+@media (min-width: 700px) { .telegram-shop__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* BBS shop surfaces: keep the Mini App's narrow layout and Telegram controls. */
+.telegram-mini-app.telegram-shop {
+  box-sizing: border-box;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(24px + env(safe-area-inset-bottom, 0px));
+  background: radial-gradient(ellipse at top, color-mix(in srgb, var(--bbs-primary) 7%, var(--bbs-page-bg)), var(--bbs-page-bg) 62%);
+}
+.telegram-shop > .telegram-shop__content { width: 100%; max-width: 900px; min-width: 0; }
+.telegram-shop input[type="search"] {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 4px 0 10px;
+  border-radius: 13px;
+  background: var(--bbs-surface-elevated);
+  box-shadow: 0 3px 9px rgba(15,35,65,.045), inset 0 1px 0 rgba(255,255,255,.8);
+}
+.telegram-shop > .telegram-shop__content > label { display: inline-block; margin-top: 2px; color: var(--bbs-text-secondary); font-size: .8125rem; font-weight: 600; }
+.telegram-shop__categories {
+  gap: 7px;
+  padding: 3px 2px 13px;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.telegram-shop__categories::-webkit-scrollbar { display: none; }
+.telegram-shop__categories button {
+  flex: 0 0 auto;
+  max-width: min(72vw, 220px);
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--bbs-surface-elevated), var(--bbs-surface));
+  box-shadow: 0 2px 6px rgba(15,35,65,.045), inset 0 1px 0 rgba(255,255,255,.75);
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.telegram-shop__categories [aria-pressed="true"] {
+  border-color: var(--bbs-focus);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bbs-primary) 13%, var(--bbs-surface-elevated)), color-mix(in srgb, var(--bbs-primary) 7%, var(--bbs-surface)));
+  color: var(--bbs-link);
+  box-shadow: 0 4px 10px rgba(37,99,235,.12), inset 0 1px 0 rgba(255,255,255,.76);
+}
+.telegram-shop__grid { gap: 10px; }
+.telegram-shop__card-link { border-radius: 16px; }
+.telegram-shop__card {
+  gap: 7px;
+  padding: 8px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--bbs-surface-elevated), color-mix(in srgb, var(--bbs-surface) 96%, var(--bbs-primary)));
+  box-shadow: 0 6px 16px rgba(15,35,65,.075), inset 0 1px 0 rgba(255,255,255,.82);
+  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.telegram-shop__card-media { border: 1px solid color-mix(in srgb, var(--bbs-border) 80%, transparent); border-radius: 12px; }
+.telegram-shop__card-body { gap: 4px; }
+.telegram-shop__card h2 { min-height: 2.8em; max-height: 2.8em; color: var(--bbs-text); font-weight: 750; line-height: 1.4; }
+.telegram-shop__card .telegram-shop__card-price { justify-content: flex-start; gap: 2px 6px; }
+.telegram-shop__card-price strong { color: var(--bbs-link); font-weight: 850; }
+.telegram-shop__card .telegram-shop__discount {
+  border-color: color-mix(in srgb, var(--bbs-danger, #b42318) 22%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bbs-danger, #b42318) 9%, var(--bbs-surface));
+  color: var(--bbs-danger, #b42318);
+  font-weight: 750;
+}
+.telegram-shop__card-link:active .telegram-shop__card { transform: translateY(1px); box-shadow: 0 2px 5px rgba(15,35,65,.1), inset 0 1px 0 rgba(255,255,255,.65); }
+.telegram-shop__card-link:focus-visible { outline: 2px solid var(--bbs-focus); outline-offset: 2px; }
+html[data-theme="dark"] .telegram-shop__card,
+.telegram-shop[data-telegram-theme="dark"] .telegram-shop__card {
+  background: linear-gradient(180deg, var(--bbs-surface-elevated), var(--bbs-surface));
+  box-shadow: 0 9px 22px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.05);
+}
+html[data-theme="dark"] .telegram-shop__card-link:active .telegram-shop__card,
+.telegram-shop[data-telegram-theme="dark"] .telegram-shop__card-link:active .telegram-shop__card { box-shadow: inset 0 1px 4px rgba(0,0,0,.2); }
+@media (prefers-reduced-motion: reduce) {
+  .telegram-shop__card, .telegram-shop__categories { scroll-behavior: auto; transition: none; }
+}
+
+.telegram-shop__card-link { display: block; min-width: 0; height: 100%; border-radius: 14px; color: inherit; text-decoration: none; }
+.telegram-shop__card-link:hover { color: inherit; }
+.telegram-shop__card-link:hover .telegram-shop__card,
+.telegram-shop__card-link:focus-visible .telegram-shop__card { border-color: var(--bbs-link); }
+.telegram-shop__card-link:active .telegram-shop__card { background: var(--bbs-page-bg); }
+
+

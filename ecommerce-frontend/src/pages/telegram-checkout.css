@@ -1,0 +1,153 @@
+.telegram-checkout > .telegram-shop__content { max-width: 680px; min-width: 0; }
+.telegram-checkout { font-size: .9375rem; line-height: 1.65; overflow-wrap: anywhere; word-break: normal; }
+.telegram-checkout h1 { margin: 8px 0 18px; font-size: 2rem; font-weight: 700; line-height: 1.4; }
+.telegram-checkout a { color: var(--bbs-link); display: inline-flex; align-items: center; min-height: 44px; }
+.telegram-checkout__back { gap: 8px; font-size: .875rem; font-weight: 600; text-decoration: none; }
+.telegram-checkout__back:hover { text-decoration: underline; }
+.telegram-checkout fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.telegram-checkout .telegram-checkout__form { display: grid; gap: 16px; }
+.telegram-checkout__delivery, .telegram-checkout__order, .telegram-checkout__payment, .telegram-checkout__result { min-width: 0; padding: 18px; border: 1px solid var(--bbs-border); border-radius: 18px; background: var(--bbs-surface); }
+.telegram-checkout h2, .telegram-checkout legend { float: none; display: flex; align-items: baseline; gap: 8px; width: 100%; margin: 0 0 12px; font-size: 1.125rem; font-weight: 650; line-height: 1.5; }
+.telegram-checkout .bi { flex-shrink: 0; font-size: 1.125rem; }
+.telegram-checkout h2 > .bi, .telegram-checkout legend > .bi, .telegram-checkout__field-label > .bi { color: var(--bbs-link); }
+.telegram-checkout a.telegram-checkout__address { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; margin: 0 0 18px; border: 1px solid var(--bbs-border); border-radius: 12px; background: var(--bbs-page-bg); color: var(--bbs-text); text-decoration: none; cursor: pointer; }
+.telegram-checkout__address:focus-visible { outline: 2px solid var(--bbs-link); outline-offset: 3px; }
+.telegram-checkout__address:hover { border-color: var(--bbs-link); }
+.telegram-checkout__address[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.telegram-checkout__address-copy { display: grid; gap: 2px; min-width: 0; font-size: .875rem; line-height: 1.65; color: var(--bbs-text-secondary); }
+.telegram-checkout__address-label { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 2px; color: var(--bbs-text); }
+.telegram-checkout__default { padding: 1px 6px; border: 1px solid var(--bbs-border); border-radius: 6px; color: var(--bbs-link); font-size: .75rem; }
+.telegram-checkout__recipient { color: var(--bbs-text); font-size: .9375rem; font-weight: 650; }
+.telegram-checkout__phone { display: flex; align-items: baseline; gap: 6px; }
+.telegram-checkout__address > .bi { color: var(--bbs-link); }
+.telegram-checkout__method { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid var(--bbs-border); border-radius: 11px; background: var(--bbs-surface); cursor: pointer; font-size: .9375rem; }
+.telegram-checkout__method span { min-width: 0; }
+.telegram-checkout__method.is-selected { border-color: var(--bbs-link); background: var(--bbs-page-bg); box-shadow: inset 0 0 0 1px var(--bbs-link); }
+.telegram-checkout__method input { flex: 0 0 18px; width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; accent-color: var(--bbs-link); }
+.telegram-checkout__form:disabled .telegram-checkout__method { opacity: .55; cursor: not-allowed; }
+.telegram-checkout__field-label { display: flex; align-items: baseline; gap: 8px; margin: 0 0 6px; font-size: .9375rem; font-weight: 600; }
+.telegram-checkout__shipping-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; }
+.telegram-checkout__carriers { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+.telegram-checkout__carriers .telegram-checkout__method { flex: 0 1 auto; min-width: 0; max-width: 100%; min-height: 44px; margin: 0; padding: 7px 8px; gap: 5px; font-size: .875rem; line-height: 1.5; }
+.telegram-checkout__carriers .telegram-checkout__method input { flex-basis: 16px; width: 16px; height: 16px; }
+.telegram-checkout__carrier-logo { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 30px; width: 30px; height: 22px; }
+.telegram-checkout__carrier-logo img { width: 100%; height: 100%; object-fit: contain; }
+.telegram-checkout__carriers .telegram-checkout__method:focus-within { outline: 2px solid var(--bbs-link); outline-offset: 2px; }
+.telegram-checkout__location { flex: 1 1 220px; min-width: 0; }
+.telegram-checkout__shipping .telegram-checkout__field-label { gap: 5px; font-size: .8125rem; font-weight: 500; color: var(--bbs-text-secondary); }
+.telegram-checkout__shipping .telegram-checkout__field-label > .bi { font-size: .9375rem; color: var(--bbs-text-secondary); }
+.telegram-checkout__location-field { display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid var(--bbs-border); border-radius: 11px; background: var(--bbs-page-bg); }
+.telegram-checkout__location-field input { min-width: 0; width: 100%; min-height: 42px; margin: 0; padding: 8px 0; border: 0; border-radius: 4px; background: transparent; color: var(--bbs-text); font-size: 1rem; line-height: 1.5; }
+.telegram-checkout__location-field:focus-within { outline: 2px solid var(--bbs-link); outline-offset: 2px; }
+.telegram-checkout__location-field input:focus-visible { outline: none; }
+.telegram-checkout__note { display: grid; gap: 4px; margin-top: 12px; }
+.telegram-checkout__note label { margin: 0; }
+.telegram-checkout__note textarea { width: 100%; min-height: 64px; padding: 7px 10px; border: 1px solid var(--bbs-border); border-radius: 11px; background: var(--bbs-page-bg); color: var(--bbs-text); font: inherit; font-size: 1rem; line-height: 1.5; resize: vertical; }
+.telegram-checkout__help, .telegram-checkout__note small { color: var(--bbs-text-secondary); font-size: .8125rem; line-height: 1.65; }
+.telegram-checkout__help { margin: 12px 0 0; }
+.telegram-checkout__items article { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: start; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--bbs-border); }
+.telegram-checkout__thumbnail { display: grid; place-items: center; width: 52px; height: 52px; padding: 3px; border: 1px solid var(--bbs-border); border-radius: 10px; background: var(--bbs-page-bg); color: var(--bbs-text-secondary); }
+.telegram-checkout__thumbnail img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; }
+.telegram-checkout__item-copy { min-width: 0; }
+.telegram-checkout__order h3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0 0 4px; font-size: .9375rem; font-weight: 600; line-height: 1.6; }
+.telegram-checkout__items dl { margin: 0; font-size: .8125rem; line-height: 1.6; }
+.telegram-checkout__items dt { color: var(--bbs-text-secondary); font-weight: 400; }
+.telegram-checkout__items dd { margin: 0; }
+.telegram-checkout__variants, .telegram-checkout__item-amounts { display: flex; flex-wrap: wrap; gap: 3px 10px; }
+.telegram-checkout__variants > div, .telegram-checkout__item-amounts > div { display: flex; flex-wrap: wrap; gap: 4px; }
+.telegram-checkout__variants dd { color: var(--bbs-text-secondary); }
+.telegram-checkout__items .telegram-checkout__item-amounts { margin-top: 4px; }
+.telegram-checkout__item-amounts dd { font-variant-numeric: tabular-nums; }
+.telegram-checkout__line-total { text-align: right; }
+.telegram-checkout__line-total dt { font-size: .75rem; }
+.telegram-checkout__line-total dd { font-weight: 650; font-size: .9375rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.telegram-checkout__totals { margin: 12px 0 0; font-size: .875rem; }
+.telegram-checkout__totals > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.telegram-checkout__totals dt { font-weight: 400; }
+.telegram-checkout__totals dd { min-width: 0; margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.telegram-checkout__totals .telegram-checkout__total { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--bbs-border); }
+.telegram-checkout__total dt { font-size: 1rem; font-weight: 650; }
+.telegram-checkout__total dd { color: var(--bbs-link); font-size: 1.25rem; font-weight: 700; }
+.telegram-checkout .telegram-checkout__place-order { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin-top: 16px; padding: 12px; border: 0; border-radius: 12px; background: var(--tg-theme-button-color, var(--bbs-primary)); color: var(--tg-theme-button-text-color, #fff); font: inherit; font-weight: 600; }
+.telegram-checkout button { min-height: 44px; }
+.telegram-checkout button:disabled { opacity: .55; cursor: not-allowed; }
+.telegram-checkout__note textarea:focus-visible, .telegram-checkout__place-order:focus-visible { outline: 2px solid var(--bbs-link); outline-offset: 3px; }
+.telegram-checkout [role="alert"] { font-size: .875rem; line-height: 1.65; }
+.telegram-checkout__form > [role="alert"] { margin: 0; padding: 10px 12px; border: 1px solid var(--bbs-border); border-radius: 10px; color: var(--bbs-danger, #b42318); }
+.telegram-checkout__result p { margin: 8px 0; }
+@media (max-width: 480px) {
+  .telegram-checkout h1 { font-size: 1.625rem; }
+  .telegram-checkout__delivery, .telegram-checkout__order, .telegram-checkout__payment, .telegram-checkout__result { padding: 14px; }
+}
+@media (max-width: 400px) {
+  .telegram-checkout__items article { grid-template-columns: 48px minmax(0, 1fr); gap: 6px 10px; }
+  .telegram-checkout__thumbnail { width: 48px; height: 48px; }
+  .telegram-checkout__line-total { grid-column: 2; }
+}
+
+/* Summary explanations use the existing offer and shipping preview values. */
+.telegram-checkout__totals dt { min-width: 0; }
+.telegram-checkout__totals dt > .bi { margin-right: 7px; color: var(--bbs-text-secondary); }
+.telegram-checkout__totals dt small { display: block; margin-top: 3px; color: var(--bbs-text-secondary); font-size: .8125rem; line-height: 1.6; font-weight: 400; }
+.telegram-checkout__totals .telegram-checkout__savings { flex-shrink: 0; max-width: 45%; color: var(--bbs-success); font-weight: 600; }
+.telegram-checkout__shipping-summary dd { max-width: 45%; }
+
+.telegram-checkout__language { display: flex; justify-content: flex-end; margin-bottom: 2px; }
+.telegram-checkout__language .telegram-language-selector { margin: 0; gap: 6px; }
+.telegram-checkout__language .telegram-language-selector > span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.telegram-checkout__language .telegram-language-selector > button { padding: 8px; font-size: .875rem; }
+.telegram-checkout__payment-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.telegram-checkout__payment-options .telegram-checkout__method { min-width: 0; gap: 6px; margin: 0; padding: 10px 8px; font-size: .875rem; }
+.telegram-checkout__payment-logo { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 42px; width: 42px; height: 30px; padding: 3px; border-radius: 5px; background: #fff; overflow: hidden; }
+.telegram-checkout__payment-logo img { width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 599px) { .telegram-checkout__payment-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 379px) { .telegram-checkout__payment-options { grid-template-columns: minmax(0, 1fr); } }
+
+/* Recipient names remain readable without widening the address card. */
+.telegram-checkout__address-copy { min-width: 0; overflow-wrap: anywhere; }
+.telegram-checkout__address-label > strong { min-width: 0; max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+
+/* Quiet BBS elevation and pressed selection feedback; checkout choices stay unchanged. */
+.telegram-checkout__delivery,
+.telegram-checkout__order,
+.telegram-checkout__payment,
+.telegram-checkout__result {
+  background: linear-gradient(180deg, var(--bbs-surface-elevated), var(--bbs-surface));
+  box-shadow: 0 7px 18px rgba(15,35,65,.06), inset 0 1px 0 rgba(255,255,255,.78);
+}
+.telegram-checkout__address,
+.telegram-checkout__method {
+  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+.telegram-checkout__method { box-shadow: 0 2px 6px rgba(15,35,65,.04); }
+.telegram-checkout__method.is-selected {
+  border-color: var(--bbs-focus);
+  background: linear-gradient(180deg, var(--bbs-surface-elevated), color-mix(in srgb, var(--bbs-primary) 8%, var(--bbs-surface)));
+  box-shadow: 0 4px 10px rgba(37,99,235,.1), inset 0 1px 0 rgba(255,255,255,.76);
+}
+.telegram-checkout__address:active,
+.telegram-checkout__method:active { filter: brightness(.98); }
+.telegram-checkout .telegram-checkout__place-order {
+  border: 1px solid color-mix(in srgb, var(--tg-theme-button-color, var(--bbs-primary)) 75%, #1e40af);
+  border-radius: 13px;
+  box-shadow: 0 7px 16px color-mix(in srgb, var(--tg-theme-button-color, var(--bbs-primary)) 22%, transparent), inset 0 1px 0 rgba(255,255,255,.25);
+  font-weight: 750;
+}
+.telegram-checkout .telegram-checkout__place-order:active:not(:disabled) { transform: translateY(1px); filter: brightness(.96); }
+.telegram-checkout :is(a, button, textarea, input):focus-visible { outline: 2px solid var(--bbs-focus); outline-offset: 2px; }
+html[data-theme="dark"] .telegram-checkout__delivery,
+html[data-theme="dark"] .telegram-checkout__order,
+html[data-theme="dark"] .telegram-checkout__payment,
+html[data-theme="dark"] .telegram-checkout__result,
+.telegram-checkout[data-telegram-theme="dark"] .telegram-checkout__delivery,
+.telegram-checkout[data-telegram-theme="dark"] .telegram-checkout__order,
+.telegram-checkout[data-telegram-theme="dark"] .telegram-checkout__payment,
+.telegram-checkout[data-telegram-theme="dark"] .telegram-checkout__result {
+  background: linear-gradient(180deg, var(--bbs-surface-elevated), var(--bbs-surface));
+  box-shadow: 0 9px 22px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.05);
+}
+html[data-theme="dark"] .telegram-checkout__method.is-selected,
+.telegram-checkout[data-telegram-theme="dark"] .telegram-checkout__method.is-selected {
+  background: linear-gradient(180deg, var(--bbs-surface-elevated), color-mix(in srgb, var(--bbs-primary) 16%, var(--bbs-surface)));
+  box-shadow: 0 4px 12px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.06);
+}

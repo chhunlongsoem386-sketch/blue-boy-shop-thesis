@@ -1,0 +1,650 @@
+.telegram-mini-app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: var(--bbs-page-bg);
+  color: var(--bbs-text);
+  text-align: center;
+}
+
+.telegram-mini-app__card {
+  width: 100%;
+  max-width: 420px;
+  padding: clamp(20px, 5vw, 32px);
+  border: 1px solid var(--bbs-border);
+  border-radius: 24px;
+  background: var(--bbs-surface);
+  box-shadow: var(--bbs-shadow);
+}
+
+.telegram-mini-app[data-telegram-theme] {
+  color-scheme: light;
+  --bbs-page-bg: var(--tg-theme-bg-color, #f8fafc);
+  --bbs-surface: var(--tg-theme-secondary-bg-color, #ffffff);
+  --bbs-text: var(--tg-theme-text-color, #0f172a);
+  --bbs-text-secondary: var(--tg-theme-hint-color, #64748b);
+  --bbs-link: var(--tg-theme-link-color, #1d4ed8);
+  --bbs-primary: var(--tg-theme-link-color, #2563eb);
+  --bbs-focus: #60a5fa;
+  --bbs-surface-elevated: var(--tg-theme-secondary-bg-color, #ffffff);
+  --bbs-border: #e2e8f0;
+  --bbs-success: #13704b;
+  --bbs-shadow: 0 12px 36px rgba(15, 23, 42, .06);
+}
+
+.telegram-mini-app[data-telegram-theme="dark"] {
+  color-scheme: dark;
+  --bbs-page-bg: var(--tg-theme-bg-color, #0b1220);
+  --bbs-surface: var(--tg-theme-secondary-bg-color, #111c2e);
+  --bbs-text: var(--tg-theme-text-color, #e5edf7);
+  --bbs-text-secondary: var(--tg-theme-hint-color, #a8b7cb);
+  --bbs-link: var(--tg-theme-link-color, #60a5fa);
+  --bbs-primary: var(--tg-theme-link-color, #3b82f6);
+  --bbs-focus: #60a5fa;
+  --bbs-surface-elevated: var(--tg-theme-secondary-bg-color, #1e293b);
+  --bbs-border: #33465e;
+  --bbs-success: #4ade80;
+  --bbs-shadow: 0 12px 36px rgba(0, 0, 0, .3);
+}
+
+/* Reused Profile/Address surfaces have their own complete tokens; other Mini App
+   routes continue to use the existing Telegram theme mapping above. */
+.telegram-mini-app:is(.telegram-profile, .telegram-profile-address)[data-telegram-theme] {
+  color-scheme: light;
+  --bbs-page-bg: #f4f7fb;
+  --bbs-surface: #ffffff;
+  --bbs-surface-elevated: #f7faff;
+  --bbs-text-secondary: #475569;
+  --bbs-text-muted: #64748b;
+  --bbs-text-inverse: #ffffff;
+  --bbs-border: #dbe4ef;
+  --bbs-border-strong: #cbd5e1;
+  --bbs-input-bg: #ffffff;
+  --bbs-input-border: #cbd5e1;
+  --bbs-input-text: #0f172a;
+  --bbs-input-placeholder: #64748b;
+  --bbs-primary-hover: #1d4ed8;
+  --bbs-warning: #92400e;
+  --bbs-danger: #b42318;
+  --bbs-shadow: 0 12px 36px rgba(15, 23, 42, .06);
+}
+.telegram-mini-app:is(.telegram-profile, .telegram-profile-address)[data-telegram-theme="dark"] {
+  color-scheme: dark;
+  --bbs-page-bg: #0b1220;
+  --bbs-surface: #111c2e;
+  --bbs-surface-elevated: #18263c;
+  --bbs-text-secondary: #b6c4d8;
+  --bbs-text-muted: #9aabc2;
+  --bbs-text-inverse: #ffffff;
+  --bbs-border: #33465e;
+  --bbs-border-strong: #526783;
+  --bbs-input-bg: #101a2a;
+  --bbs-input-border: #526783;
+  --bbs-input-text: #e5edf7;
+  --bbs-input-placeholder: #9aabc2;
+  --bbs-primary-hover: #1d4ed8;
+  --bbs-warning: #fbbf24;
+  --bbs-danger: #fca5a5;
+  --bbs-shadow: 0 12px 36px rgba(0, 0, 0, .3);
+}
+
+.telegram-mini-app__connection {
+  margin-top: 24px;
+  font-size: 0.875rem;
+}
+
+.telegram-mini-app__connection h2 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.telegram-mini-app__connection dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+  text-align: left;
+}
+
+.telegram-mini-app__connection dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.telegram-mini-app__card h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.5rem, 6vw, 1.875rem);
+  font-weight: 700;
+}
+
+.telegram-mini-app__card p {
+  color: var(--bbs-text-secondary);
+  line-height: 1.6;
+}
+
+.telegram-mini-app__card .telegram-mini-app__label {
+  color: var(--bbs-link);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.telegram-mini-app__welcome {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.telegram-mini-app__card .telegram-mini-app__status {
+  margin: 24px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--bbs-border);
+  color: var(--bbs-success);
+  font-size: 0.875rem;
+}
+
+.telegram-mini-app__link-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+  text-align: left;
+}
+
+.telegram-mini-app__link-form h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.telegram-mini-app__link-form input,
+.telegram-mini-app__link-form button {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--bbs-border);
+  border-radius: 10px;
+  font-size: 1rem;
+}
+
+.telegram-mini-app__link-form input {
+  background: var(--bbs-surface);
+  color: var(--bbs-text);
+}
+
+.telegram-mini-app__link-form button {
+  background: var(--tg-theme-button-color, var(--bbs-primary));
+  color: var(--tg-theme-button-text-color, #ffffff);
+  font-weight: 600;
+}
+
+.telegram-mini-app__link-form :focus-visible {
+  outline: 2px solid var(--bbs-link);
+  outline-offset: 2px;
+}
+
+.telegram-mini-app__link-form :disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.telegram-mini-app__login-button {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--bbs-border);
+  border-radius: 10px;
+  background: var(--tg-theme-button-color, var(--bbs-primary));
+  color: var(--tg-theme-button-text-color, #ffffff);
+  font-weight: 600;
+}
+
+.telegram-mini-app__login-button:focus-visible {
+  outline: 2px solid var(--bbs-link);
+  outline-offset: 2px;
+}
+
+.telegram-mini-app__login-button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+
+.telegram-mini-app__card .telegram-mini-app__logo {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin: 4px auto 16px;
+  border: 1px solid var(--bbs-border);
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+.telegram-mini-app__entry-state {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+
+.telegram-mini-app__entry-state h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.telegram-mini-app__entry-state p { margin: 0; }
+.telegram-mini-app__entry-state .telegram-mini-app__link-form { margin-top: 0; }
+
+.telegram-mini-app__card .telegram-mini-app__browse-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--bbs-border);
+  border-radius: 10px;
+  color: var(--bbs-link);
+  text-decoration: none;
+  line-height: 1.5;
+}
+
+.telegram-mini-app__card .telegram-mini-app__browse-link:focus-visible,
+.telegram-mini-app__diagnostics summary:focus-visible {
+  outline: 2px solid var(--bbs-link);
+  outline-offset: 2px;
+}
+
+.telegram-mini-app__diagnostics {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--bbs-border);
+  color: var(--bbs-text-secondary);
+  font-size: .875rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.telegram-mini-app__diagnostics summary {
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--bbs-text);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.telegram-mini-app__diagnostics .telegram-mini-app__connection { margin-top: 12px; }
+
+.telegram-mini-app__google-link { padding: 12px 0; overflow-wrap: anywhere; }
+.telegram-mini-app__google-link h3 { font-size: 1.125rem; }
+.telegram-mini-app__google-link button { margin-top: 8px; }
+.telegram-mini-app__google-link[aria-busy="true"] { cursor: progress; }
+
+.telegram-mini-app__account-chooser {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.telegram-mini-app__card .telegram-mini-app__account-choice {
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  background: var(--bbs-surface);
+}
+
+.telegram-mini-app__account-chooser button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+/* Unlinked entry choices only; existing forms and linked/session states keep
+   their layout. Parent refinements progressively enhance older WebViews. */
+.telegram-mini-app__card:has(.telegram-mini-app__guest) {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 16px clamp(16px, 5vw, 24px) 12px;
+}
+
+.telegram-mini-app__card:has(.telegram-mini-app__guest) .telegram-language-selector {
+  margin-bottom: 4px;
+}
+
+.telegram-mini-app__card:has(.telegram-mini-app__guest) .telegram-mini-app__logo {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 10px;
+  border-radius: 14px;
+}
+
+.telegram-mini-app__card:has(.telegram-mini-app__guest) h1 {
+  margin-bottom: 0;
+}
+
+.telegram-mini-app__entry-state:has(.telegram-mini-app__guest) {
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.telegram-mini-app__guest {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.telegram-mini-app__guest .telegram-mini-app__guest-subtitle {
+  max-width: 32ch;
+  margin: 0 auto 6px;
+  font-size: .9375rem;
+  line-height: 1.6;
+}
+
+.telegram-mini-app__guest .telegram-mini-app__google-link { padding: 0; }
+.telegram-mini-app__guest .telegram-mini-app__google-link > button:first-child { margin-top: 0; }
+
+.telegram-mini-app__guest button,
+.telegram-mini-app__guest a {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.telegram-mini-app__guest .telegram-mini-app__guest-existing {
+  background: transparent;
+  color: var(--bbs-text);
+  border-color: var(--bbs-border);
+}
+
+.telegram-mini-app__guest-separator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 2px 0;
+  color: var(--bbs-text-secondary);
+  font-size: .8125rem;
+}
+
+.telegram-mini-app__guest-separator::before,
+.telegram-mini-app__guest-separator::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--bbs-border);
+}
+
+.telegram-mini-app__guest-register {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 6px;
+  font-size: .875rem;
+}
+
+.telegram-mini-app__card .telegram-mini-app__guest-create {
+  padding: 8px 6px;
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.telegram-mini-app__guest + .telegram-mini-app__browse-link {
+  border-color: transparent;
+  color: var(--bbs-text-secondary);
+  font-size: .875rem;
+}
+
+.telegram-mini-app__guest-create:hover,
+.telegram-mini-app__guest + .telegram-mini-app__browse-link:hover {
+  text-decoration: underline;
+}
+
+/* Connect Existing Account only. No shared form/guest/Google styles change. */
+.telegram-mini-app__card:has(.telegram-mini-app__connect) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 400px;
+  padding: 14px clamp(16px, 5vw, 24px) 12px;
+  border-radius: 20px;
+}
+
+.telegram-mini-app__card:has(.telegram-mini-app__connect) .telegram-language-selector {
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: .8125rem;
+}
+
+.telegram-mini-app__card:has(.telegram-mini-app__connect) .telegram-language-selector button {
+  padding: 4px 8px;
+}
+
+.telegram-mini-app__card:has(.telegram-mini-app__connect) .telegram-mini-app__logo {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 8px;
+  border-radius: 12px;
+}
+
+.telegram-mini-app__card:has(.telegram-mini-app__connect) h1 {
+  margin-bottom: 0;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.telegram-mini-app__entry-state:has(.telegram-mini-app__connect) {
+  gap: 0;
+  margin-top: 14px;
+}
+
+.telegram-mini-app__connect {
+  min-width: 0;
+  --connect-error: var(--tg-theme-destructive-text-color, #b42318);
+}
+
+.telegram-mini-app[data-telegram-theme="dark"] .telegram-mini-app__connect {
+  --connect-error: var(--tg-theme-destructive-text-color, #fca5a5);
+}
+
+.telegram-mini-app__connect .telegram-mini-app__link-form {
+  gap: 14px;
+  min-width: 0;
+}
+
+.telegram-mini-app__connect-heading { text-align: center; }
+.telegram-mini-app__connect .telegram-mini-app__connect-heading h2 {
+  margin: 0 0 5px;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.telegram-mini-app__connect-heading p {
+  font-size: .875rem;
+  line-height: 1.6;
+}
+
+.telegram-mini-app__connect-field { display: grid; gap: 6px; min-width: 0; }
+.telegram-mini-app__connect-field label { margin: 0; font-size: .875rem; font-weight: 500; }
+.telegram-mini-app__connect-input {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-inline: 12px;
+  gap: 10px;
+  border: 1px solid var(--bbs-border);
+  border-radius: 10px;
+  background: var(--bbs-page-bg);
+  color: var(--bbs-text-secondary);
+}
+
+.telegram-mini-app__connect-input:focus-within {
+  border-color: var(--bbs-link);
+  outline: 2px solid var(--bbs-link);
+  outline-offset: 2px;
+}
+
+.telegram-mini-app__connect .telegram-mini-app__connect-field input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--bbs-text);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.telegram-mini-app__connect .bi,
+.telegram-mini-app__connect-browse-icon {
+  flex: 0 0 18px;
+  width: 18px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.telegram-mini-app__connect .telegram-mini-app__connect-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 11px 14px;
+  border-color: transparent;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .1);
+}
+
+.telegram-mini-app__connect-submit:not(:disabled):hover { filter: brightness(1.06); }
+.telegram-mini-app__connect-submit:not(:disabled):active { filter: brightness(.94); }
+.telegram-mini-app__connect .telegram-mini-app__connect-trust {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: -6px;
+  font-size: .75rem;
+  line-height: 1.5;
+  color: var(--bbs-text-secondary);
+}
+
+.telegram-mini-app__connect-trust .bi { flex-basis: 16px; width: 16px; font-size: 16px; }
+.telegram-mini-app__connect .telegram-mini-app__connect-error {
+  padding: 8px 10px;
+  border-inline-start: 2px solid currentColor;
+  color: var(--connect-error);
+  font-size: .8125rem;
+  line-height: 1.6;
+}
+
+.telegram-mini-app__connect .telegram-mini-app__connect-back,
+.telegram-mini-app__connect .telegram-mini-app__connect-browse,
+.telegram-mini-app__connect + .telegram-mini-app__browse-link {
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px;
+  border-color: transparent;
+  background: transparent;
+  font-size: .875rem;
+}
+
+.telegram-mini-app__connect .telegram-mini-app__connect-back {
+  margin-top: 8px;
+  color: var(--bbs-text);
+}
+
+.telegram-mini-app__connect .telegram-mini-app__connect-browse,
+.telegram-mini-app__connect + .telegram-mini-app__browse-link { color: var(--bbs-text-secondary); }
+.telegram-mini-app__connect-back:hover,
+.telegram-mini-app__connect-browse:hover,
+.telegram-mini-app__connect + .telegram-mini-app__browse-link:hover { text-decoration: underline; }
+.telegram-mini-app__connect-browse-icon { display: none; }
+.telegram-mini-app__connect + .telegram-mini-app__browse-link .telegram-mini-app__connect-browse-icon { display: inline-block; }
+
+/* Initial entry action polish; existing-account and add-account controls
+   retain their own icon/layout rules. */
+.telegram-mini-app__guest .telegram-mini-app__guest-google,
+.telegram-mini-app__guest .telegram-mini-app__guest-existing,
+.telegram-mini-app__guest .telegram-mini-app__guest-create,
+.telegram-mini-app__guest + .telegram-mini-app__browse-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.telegram-mini-app__guest .bi,
+.telegram-mini-app__guest + .telegram-mini-app__browse-link .bi {
+  display: inline-block;
+  flex: 0 0 18px;
+  align-self: flex-start;
+  width: 18px;
+  margin-top: .1875em;
+  color: currentColor;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.telegram-mini-app__guest button > span,
+.telegram-mini-app__guest a > span,
+.telegram-mini-app__guest + .telegram-mini-app__browse-link > span {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .telegram-mini-app__guest .telegram-mini-app__guest-google:not(:disabled):hover {
+    filter: brightness(1.05);
+  }
+  .telegram-mini-app__guest .telegram-mini-app__guest-existing:hover { border-color: var(--bbs-link); }
+}
+
+.telegram-mini-app__guest .telegram-mini-app__guest-google:not(:disabled):active,
+.telegram-mini-app__guest .telegram-mini-app__guest-existing:active { filter: brightness(.96); }
+
+/* Post-registration/linking success surfaces share the premium account card. */
+.telegram-mini-app__success { display: grid; gap: 10px; margin-top: 14px; overflow-wrap: anywhere; }
+.telegram-mini-app__success .telegram-mini-app__success-icon {
+  display: block; width: 34px; margin: 0 auto 8px;
+  font-size: 34px; line-height: 1; color: var(--bbs-link);
+}
+.telegram-mini-app__success p { margin: 0; font-size: .875rem; line-height: 1.6; }
+.telegram-mini-app__success .telegram-mini-app__success-name { color: var(--bbs-text); font-weight: 600; }
+.telegram-mini-app__success .telegram-mini-app__connect-heading p { margin-top: 6px; }
+.telegram-mini-app__card .telegram-mini-app__success-primary,
+.telegram-mini-app__card .telegram-mini-app__success-secondary {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; box-sizing: border-box; min-height: 48px; padding: 11px 14px;
+  font-size: .9375rem; line-height: 1.5; white-space: normal; overflow-wrap: anywhere;
+}
+.telegram-mini-app__card .telegram-mini-app__success-primary {
+  background: var(--tg-theme-button-color, var(--bbs-primary));
+  color: var(--tg-theme-button-text-color, #fff); border-color: transparent; font-weight: 600;
+}
+.telegram-mini-app__card .telegram-mini-app__success-secondary { background: transparent; color: var(--bbs-text); }
+.telegram-mini-app__success-primary span,
+.telegram-mini-app__success-secondary span { min-width: 0; }
+.telegram-mini-app__success-primary:not(:disabled):hover { filter: brightness(1.06); }
+.telegram-mini-app__success-primary:not(:disabled):active { filter: brightness(.94); }
+.telegram-mini-app__success .telegram-mini-app__browse-link { margin-top: 0; }
+
+/* Neutral guidance for sensitive actions requiring a fresh Telegram launch. */
+.telegram-mini-app__security-notice { padding: 14px; border: 1px solid var(--bbs-border); border-radius: 12px; background: var(--bbs-page-bg); }
+.telegram-mini-app__security-notice > .bi { display: inline-block; width: 18px; font-size: 18px; line-height: 1; margin-bottom: 8px; color: var(--bbs-link); }
+.telegram-mini-app__security-notice h3 { margin: 0 0 6px; color: var(--bbs-text); font-size: .9375rem; font-weight: 600; line-height: 1.6; }
+.telegram-mini-app__security-notice p { margin: 0; font-size: .875rem; }
+.telegram-mini-app__card .telegram-mini-app__security-back { gap: 7px; min-height: 44px; padding: 8px; border-color: transparent; background: transparent; color: var(--bbs-text); font-size: .875rem; }
+.telegram-mini-app__security-back .bi { flex: 0 0 18px; width: 18px; font-size: 18px; line-height: 1; }
+.telegram-mini-app__security-back:hover { text-decoration: underline; }

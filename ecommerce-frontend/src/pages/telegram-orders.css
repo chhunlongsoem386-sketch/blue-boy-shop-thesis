@@ -1,0 +1,21 @@
+.telegram-orders { display: block; text-align: left; }
+.telegram-orders__content { max-width: 640px; margin: 0 auto; overflow-wrap: anywhere; }
+.telegram-orders__header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.telegram-orders__header h1 { margin: 0; font-size: 1.5rem; }
+.telegram-orders a { color: var(--bbs-link); display: inline-flex; align-items: center; min-height: 44px; }
+.telegram-orders__header a { justify-content: center; min-width: 44px; font-size: 1.5rem; text-decoration: none; }
+.telegram-orders button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--bbs-border); border-radius: 10px; background: var(--bbs-surface); color: var(--bbs-text); }
+.telegram-orders :focus-visible { outline: 2px solid var(--bbs-link); outline-offset: 2px; }
+.telegram-orders__list { display: grid; gap: 12px; }
+.telegram-orders__card { min-width: 0; padding: 16px; border: 1px solid var(--bbs-border); border-radius: 14px; background: var(--bbs-surface); }
+.telegram-orders__card-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.telegram-orders__card h2 { margin: 0; font-size: 1.1rem; }
+.telegram-orders__status { max-width: 100%; font-size: .8rem; border: 1px solid var(--bbs-border); border-radius: 8px; padding: 4px 8px; color: var(--bbs-text-secondary); }
+.telegram-orders__status--completed { color: var(--bbs-success); }
+.telegram-orders__status--pending { color: var(--bbs-link); }
+.telegram-orders__status--cancelled { border-style: dashed; }
+.telegram-orders__date { margin: 10px 0; font-size: .875rem; color: var(--bbs-text-secondary); }
+.telegram-orders__card dl { margin: 0; display: grid; gap: 6px; }
+.telegram-orders__card dl div { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.telegram-orders__card dt { font-weight: 400; }
+.telegram-orders__card dd { margin: 0; font-weight: 600; min-width: 0; }

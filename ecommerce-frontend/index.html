@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script id="bbs-startup-diagnostics">
+      (function () {
+        // Fixed markers for React diagnostics only; no pre-React fatal trap.
+        if (!/^\/telegram-app(?:\/|$)/.test(window.location.pathname)) return;
+        var reactFailed = false;
+        var telegramFailed = false;
+        window.__BBS_STARTUP_STAGE__ = 'BOOT';
+        window.__BBS_STARTUP_DIAGNOSTICS__ = {
+          mark: function (stage) {
+            if (reactFailed || telegramFailed || window.__BBS_STARTUP_STAGE__ === 'READY') return;
+            if (stage === 'REACT_MOUNTED' || stage === 'TELEGRAM_SETUP' || stage === 'READY') window.__BBS_STARTUP_STAGE__ = stage;
+          },
+          telegramFailure: function () {
+            if (reactFailed || window.__BBS_STARTUP_STAGE__ === 'READY') return;
+            telegramFailed = true;
+            window.__BBS_STARTUP_STAGE__ = 'TELEGRAM_SETUP';
+          },
+          reactFailure: function () {
+            reactFailed = true;
+            return window.__BBS_STARTUP_STAGE__ === 'TELEGRAM_SETUP' ? 'BBS-TELEGRAM' : 'BBS-RENDER';
+          }
+        };
+      })();
+    </script>
+    <!-- bbs-theme-init -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ecommerce-frontend</title>
+    <script src="https://telegram.org/js/telegram-web-app.js?63"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,898 @@
+.my-profile { max-width: 1080px; margin: 0 auto; padding: 36px 20px 64px; color: #19324d; }
+.my-profile h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0 0 24px; font-weight: 750; line-height: 1.6; }
+.my-profile-grid { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.my-profile-card { min-width: 0; background: white; border: 1px solid #e1e8f0; border-radius: 18px; padding: 28px; box-shadow: 0 6px 24px #19324d08; }
+.my-profile h2 { font-size: 1.15rem; line-height: 1.7; margin: 0 0 20px; font-weight: 700; }
+.my-profile-photo { text-align: center; }
+.my-profile-avatar { width: 104px; height: 104px; margin: 0 auto 16px; font-size: 40px; }
+.my-profile-photo p, .my-profile dd { overflow-wrap: anywhere; }
+.my-profile label { display: block; font-weight: 600; margin: 20px 0 8px; line-height: 1.7; }
+.my-profile input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 48px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 11px 13px; background: white; font: inherit; }
+.my-profile input[readonly] { background: #f4f7fa; color: #53657a; }
+.my-profile input[aria-invalid=true] { border-color: #b42318; }
+.my-profile input:focus-visible, .my-profile button:focus-visible { outline: 3px solid #8ec5ff; outline-offset: 3px; }
+.my-profile button { min-height: 46px; max-width: 100%; padding: 10px 18px; border: 1px solid #c9dbed; border-radius: 10px; background: #eff6ff; color: #155bac; font: inherit; font-weight: 600; line-height: 1.7; cursor: pointer; }
+.my-profile button:hover { background: #dfedff; }
+.my-profile button.account-primary { background: #1565c0; border-color: #1565c0; color: white; }
+.my-profile button.account-primary:hover { background: #10539f; }
+.my-profile button:disabled { opacity: .6; cursor: wait; }
+.my-profile .account-help { font-size: .875rem; color: #64748b; margin: 8px 0; line-height: 1.8; }
+.account-error { color: #b42318; line-height: 1.8; }
+.account-status, .account-verified { color: #13704b; }
+.my-profile-information { grid-column: 1 / -1; }
+.my-profile dl { display: flex; flex-wrap: wrap; gap: 24px 64px; margin: 0; }
+.my-profile dt { color: #64748b; font-weight: 400; margin-bottom: 8px; }
+.my-profile dd { margin: 0; }
+@media (max-width: 640px) { .my-profile { padding: 24px 16px 40px; } .my-profile-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; } .my-profile-card { padding: 22px 18px; } .my-profile .account-primary { width: 100%; } }
+
+.customer-password-editor { max-width: 560px; }
+.customer-password-input { display: flex; gap: 8px; align-items: center; }
+.customer-password-input input { flex: 1; min-width: 0; }
+.customer-password-input button { flex: 0 0 46px; padding: 10px; }
+.customer-password-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.my-profile button[hidden] { display: none; }
+
+.account-recovery-destination { margin: 16px 0; padding: 14px 16px; background: #f4f8fd; border: 1px solid #dce8f5; border-radius: 10px; }
+.account-recovery-destination p { margin: 0 0 8px; line-height: 1.8; }
+.account-recovery-destination strong { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.account-recovery-destination span { min-width: 0; overflow-wrap: anywhere; direction: ltr; unicode-bidi: isolate; }
+
+.saved-address-grid, .saved-address-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.saved-address-grid { margin-top: 20px; }
+.saved-address-card, .saved-address-confirm { min-width: 0; padding: 18px; border: 1px solid #dce8f5; border-radius: 12px; background: #f8fbff; overflow-wrap: anywhere; }
+.saved-addresses h3 { font-size: 1rem; line-height: 1.8; font-weight: 700; }
+.saved-address-card p { margin: 6px 0; line-height: 1.8; }
+.saved-address-default { display: inline-block; border-radius: 6px; padding: 2px 8px; background: #e2f3ea; color: #13704b; font-size: .8rem; }
+.saved-address-form, .saved-address-confirm { margin-top: 24px; }
+.saved-addresses select, .saved-addresses textarea { width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 10px; padding: 11px; min-height: 48px; font: inherit; background: white; }
+.saved-addresses textarea { min-height: 96px; resize: vertical; }
+.saved-addresses select:focus-visible, .saved-addresses textarea:focus-visible, .saved-addresses h2:focus { outline: 3px solid #8ec5ff; outline-offset: 3px; }
+.saved-addresses select[aria-invalid=true] { border-color: #b42318; }
+@media (max-width: 640px) { .saved-address-grid, .saved-address-fields { grid-template-columns: minmax(0, 1fr); } }
+
+/* Compact account layout; selectors stay within My Profile. */
+.my-profile { max-width: 1160px; padding: 24px 20px 40px; font-size: .9375rem; line-height: 1.65; }
+.my-profile h1 { font-size: clamp(1.45rem, 3vw, 1.85rem); margin-bottom: 16px; line-height: 1.5; }
+.my-profile-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.my-profile-card { padding: 18px; border-radius: 14px; }
+.my-profile h2 { font-size: 1.0625rem; margin-bottom: 12px; line-height: 1.65; }
+.my-profile-photo { grid-column: span 3; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px 12px; align-items: center; text-align: left; }
+.my-profile-photo .my-profile-avatar { grid-column: 1; grid-row: 1 / 3; width: 64px; height: 64px; margin: 0; font-size: 26px; }
+.my-profile-photo h2 { grid-column: 2; margin: 0; }
+.my-profile-photo p { grid-column: 2; margin: 0; }
+.my-profile-photo > button { grid-column: 1 / -1; margin-top: 4px; }
+.my-profile-personal { grid-column: span 9; }
+.my-profile-personal form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; align-items: start; }
+.my-profile-field { min-width: 0; }
+.my-profile-personal form > p { grid-column: 1 / -1; margin: 0; }
+.my-profile-personal form > button { grid-column: 1 / -1; justify-self: start; }
+.my-profile label { font-size: .875rem; margin: 12px 0 5px; line-height: 1.7; }
+.my-profile-field > label { margin-top: 0; }
+.my-profile input { min-height: 44px; padding: 8px 11px; }
+.my-profile button { min-height: 44px; padding: 7px 13px; font-size: .875rem; line-height: 1.7; white-space: normal; overflow-wrap: anywhere; }
+.my-profile .account-help { font-size: .8125rem; margin: 5px 0 0; line-height: 1.75; }
+.my-profile .account-status:empty { margin: 0; }
+.my-profile .account-error, .my-profile .account-status { font-size: .875rem; margin: 8px 0 0; overflow-wrap: anywhere; }
+.my-profile section[aria-labelledby="email-change-title"], .my-profile section[aria-labelledby="account-security-title"] { grid-column: span 6; }
+.my-profile-preferences { grid-column: 1 / -1; }
+.my-profile-preference-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.my-profile-preference-row { min-width: 0; padding: 12px; border: 1px solid var(--bbs-border); border-radius: 8px; background: var(--bbs-surface-elevated); }
+.my-profile-preference-label { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; color: var(--bbs-text-secondary); font-size: .8125rem; font-weight: 700; }
+.my-profile-preference-label .bi { color: var(--bbs-link); font-size: 16px; }
+.my-profile-segmented { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--bbs-border); border-radius: 8px; background: var(--bbs-surface); }
+.my-profile .my-profile-segmented button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 38px; padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; color: var(--bbs-text-secondary); font-size: .8125rem; line-height: 1.35; }
+.my-profile .my-profile-segmented button:hover { background: var(--bbs-surface-elevated); }
+.my-profile .my-profile-segmented button.is-active { background: var(--bbs-primary); color: var(--bbs-text-inverse); }
+.my-profile .my-profile-segmented button .bi, .my-profile .my-profile-segmented button img { flex: 0 0 auto; }
+.my-profile .my-profile-segmented button span { min-width: 0; overflow-wrap: anywhere; }
+.my-profile-language-options strong { font-weight: 800; }
+.my-profile-sound-row { grid-column: 2; }
+.my-profile-sound-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.my-profile section[aria-labelledby="account-security-title"] > button { margin: 0 8px 6px 0; }
+.my-profile .customer-password-editor { max-width: none; }
+.my-profile .customer-password-actions { gap: 8px; margin-top: 14px; }
+.my-profile .customer-password-input button { flex-basis: 44px; padding: 7px; }
+.my-profile .account-recovery-destination { margin: 10px 0; padding: 10px 12px; }
+.my-profile .account-recovery-destination p { margin-bottom: 4px; }
+.my-profile section[aria-labelledby="account-information-title"] { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px 28px; }
+.my-profile section[aria-labelledby="account-information-title"] h2 { margin: 0; }
+.my-profile dl { gap: 10px 28px; font-size: .875rem; }
+.my-profile dt { margin-bottom: 2px; }
+.my-profile .saved-address-grid, .my-profile .saved-address-fields { gap: 12px; }
+.my-profile .saved-address-grid { margin-top: 12px; }
+.my-profile .saved-address-card, .my-profile .saved-address-confirm { padding: 13px; }
+.my-profile .saved-address-card h3 { margin-bottom: 6px; font-size: .9375rem; }
+.my-profile .saved-address-card p { margin: 3px 0; line-height: 1.65; }
+.my-profile .saved-address-default { padding: 1px 6px; }
+.my-profile .saved-address-form, .my-profile .saved-address-confirm { margin-top: 16px; }
+.my-profile .saved-addresses select, .my-profile .saved-addresses textarea { min-height: 44px; padding: 8px 10px; }
+.my-profile .saved-addresses textarea { min-height: 80px; }
+@media (max-width: 1023px) {
+  .my-profile-photo { grid-column: span 4; }
+  .my-profile-personal { grid-column: span 8; }
+  .my-profile-personal form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .my-profile-field:nth-child(3) { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+  .my-profile { padding: 16px 12px 32px; }
+  .my-profile h1 { margin-bottom: 12px; }
+  .my-profile-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .my-profile-card { padding: 14px; }
+  .my-profile-personal form { grid-template-columns: minmax(0, 1fr); }
+  .my-profile-photo, .my-profile-personal,
+  .my-profile section[aria-labelledby="email-change-title"], .my-profile section[aria-labelledby="account-security-title"] { grid-column: 1; }
+  .my-profile-preference-grid { grid-template-columns: minmax(0, 1fr); }
+  .my-profile-sound-row { grid-column: 1; }
+  .my-profile .saved-address-grid, .my-profile .saved-address-fields { grid-template-columns: minmax(0, 1fr); }
+  .my-profile .account-primary { width: 100%; }
+  /* Keep mobile inputs at 16px to avoid Safari's focus zoom. */
+  .my-profile input, .my-profile select, .my-profile textarea { font-size: 16px; }
+}
+
+@media (max-width: 374px) {
+  .my-profile .my-profile-segmented button { gap: 4px; padding-inline: 5px; font-size: .75rem; }
+  .my-profile-language-options button span { display: grid; }
+}
+
+.my-profile .account-email-field { position: relative; min-width: 0; }
+.my-profile .account-email-field.is-verified input { padding-right: 42px; text-overflow: ellipsis; }
+.my-profile .account-email-badge { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 19px; height: 19px; display: grid; place-items: center; color: #16834a; background: white; border-radius: 50%; font-size: 19px; line-height: 1; cursor: default; }
+.my-profile .account-email-badge .bi::before { display: block; }
+
+/* Inline section icons preserve the compact heading typography. */
+.my-profile .account-section-heading { display: flex; align-items: center; gap: 8px; }
+.my-profile .account-section-heading > .bi { flex: 0 0 20px; width: 20px; font-size: 20px; line-height: 1; color: var(--bbs-link); }
+.my-profile .account-section-heading > .bi::before { display: block; }
+.my-profile .account-action-icon { margin-inline-end: 6px; color: var(--bbs-link); }
+
+/* Compact customer account dashboard; editor controls keep their existing styles. */
+.profile-dashboard-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.profile-dashboard .profile-dashboard-header h1 { min-width: 0; margin: 0; }
+.my-profile.profile-dashboard .profile-dashboard-header > button { min-height: 44px; padding: 0; border: 1px solid var(--bbs-border); }
+.my-profile.profile-dashboard { max-width: 820px; padding: 20px 16px 32px; color: var(--bbs-text); }
+.profile-dashboard h1 { font-size: 28px; margin-bottom: 14px; }
+.profile-dashboard .profile-dashboard-summary { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 16px; margin-bottom: 14px; background: var(--bbs-surface); }
+.profile-dashboard button.profile-dashboard-avatar { position: relative; padding: 0; border: 0; background: transparent; width: 64px; height: 64px; }
+.profile-dashboard-avatar .my-profile-avatar { width: 64px; height: 64px; margin: 0; font-size: 26px; }
+.profile-dashboard-avatar > i { position: absolute; right: -2px; bottom: -2px; border-radius: 50%; padding: 2px 5px; background: var(--bbs-surface-elevated); color: var(--bbs-link); font-size: 13px; }
+.profile-dashboard-identity { min-width: 0; overflow-wrap: anywhere; }
+.profile-dashboard .profile-dashboard-identity h2 { font-size: 18px; margin: 0 0 4px; line-height: 1.6; }
+.profile-dashboard-identity p { font-size: 14px; color: var(--bbs-text-muted); margin: 2px 0; }
+.profile-dashboard button.profile-dashboard-edit { font-size: 14px; width: auto; padding: 8px 12px; }
+.profile-dashboard-menu { border: 1px solid var(--bbs-border); border-radius: 16px; overflow: hidden; background: var(--bbs-surface); }
+.profile-dashboard-menu > * + * { border-top: 1px solid var(--bbs-border); }
+.profile-dashboard .profile-dashboard-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 14px; border: 0; border-radius: 0; background: transparent; color: var(--bbs-text); text-decoration: none; text-align: left; font-size: 15px; cursor: pointer; }
+.profile-dashboard-row > span { flex: 1; min-width: 0; display: grid; gap: 3px; overflow-wrap: anywhere; }
+.profile-dashboard-row > i:first-child { color: var(--bbs-link); font-size: 18px; }
+.profile-dashboard-row > i:last-child { margin-left: auto; font-size: 13px; color: var(--bbs-text-muted); }
+.profile-dashboard-row small { color: var(--bbs-text-muted); font-size: 13px; font-weight: 400; line-height: 1.6; }
+.profile-dashboard .profile-dashboard-row:hover { background: var(--bbs-surface-elevated); }
+.profile-dashboard .saved-addresses { padding: 12px 14px; border: 0; border-top: 1px solid var(--bbs-border); border-radius: 0; box-shadow: none; background: transparent; font-size: 15px; }
+.profile-dashboard .profile-address-summary small { font-size: 13px; line-height: 1.6; }
+.profile-dashboard .profile-address-summary > span { gap: 3px; }
+.profile-dashboard .profile-security-options > summary { list-style: none; }
+.profile-dashboard .profile-security-options > summary::-webkit-details-marker { display: none; }
+.profile-dashboard .profile-security-options[open] > summary > i:last-child { transform: rotate(90deg); }
+.profile-dashboard .profile-security-options > button { margin: 0 0 12px 14px; font-size: 14px; }
+.profile-dashboard-menu .account-status:empty { display: none; }
+.profile-dashboard-information { margin-top: 16px; font-size: 13px; color: var(--bbs-text-muted); }
+.profile-dashboard .profile-dashboard-information h2 { font-size: 14px; margin-bottom: 6px; color: var(--bbs-text); }
+.profile-dashboard-information p { margin: 4px 0; }
+.profile-action-modal .my-profile-personal form { grid-template-columns: minmax(0, 1fr); }
+.profile-dashboard :is(a, summary):focus-visible { outline: 3px solid var(--bbs-focus); outline-offset: -3px; }
+@media (max-width: 640px) {
+  .profile-dashboard h1 { font-size: 26px; }
+  .profile-dashboard .profile-dashboard-summary { grid-template-columns: 64px minmax(0, 1fr); padding: 12px; }
+  .profile-dashboard .profile-dashboard-edit { grid-column: 2; justify-self: start; }
+}
+.profile-dashboard .profile-email-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.profile-email-line > span { min-width: 0; overflow-wrap: anywhere; }
+.profile-dashboard .profile-email-verified { color: #22a66a; flex-shrink: 0; font-size: 14px; }
+
+.profile-dashboard .profile-inline-settings { padding: 12px 14px; margin-bottom: 14px; background: var(--bbs-surface); }
+.profile-dashboard .profile-inline-settings h2 { font-size: 18px; margin: 0 0 8px; }
+.profile-dashboard .profile-inline-settings .my-profile-preference-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.profile-dashboard .profile-inline-settings .my-profile-preference-row { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; }
+.profile-dashboard .profile-inline-settings .my-profile-preference-label { font-size: 14px; margin: 0; }
+.profile-dashboard .profile-inline-settings .my-profile-segmented { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; }
+.profile-dashboard .profile-inline-settings .my-profile-segmented button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 6px; font-size: 13px; line-height: 1.5; gap: 4px; }
+.profile-dashboard .profile-inline-settings .my-profile-language-options button span { font-size: 0; }
+.profile-dashboard .profile-inline-settings .my-profile-language-options button strong { font-size: 13px; }
+.profile-dashboard .profile-inline-settings .my-profile-sound-row { grid-column: auto; }
+@media (min-width: 992px) {
+  .profile-dashboard .profile-inline-settings .my-profile-preference-grid { grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+  .profile-dashboard .profile-inline-settings .my-profile-preference-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 6px; align-items: stretch; }
+}
+@media (max-width: 640px) {
+  .profile-dashboard .profile-inline-settings .my-profile-preference-row { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .profile-dashboard .profile-inline-settings .my-profile-preference-label { font-size: 13px; }
+}
+
+.profile-dashboard .profile-dashboard-identity .profile-email-line { justify-content: flex-start; gap: 6px; }
+.profile-dashboard-identity .summary-email-indicator { display: inline-flex; flex: 0 0 auto; }
+.profile-dashboard .summary-email-indicator > button { display: inline-flex; align-items: center; justify-content: center; width: 24px; min-height: 32px; padding: 0; border: 0; background: transparent; color: #22a66a; font-size: 14px; line-height: 1; }
+.profile-dashboard .summary-email-indicator > button:hover { background: transparent; color: #22a66a; }
+.summary-email-tooltip { position: fixed; z-index: 20001; width: max-content; max-width: min(260px, calc(100vw - 24px)); padding: 6px 10px; border: 1px solid var(--bbs-border); border-radius: 8px; background: var(--bbs-surface-elevated); color: var(--bbs-text); box-shadow: 0 4px 14px rgba(0,0,0,.16); font-size: 13px; font-weight: 400; line-height: 1.6; overflow-wrap: anywhere; pointer-events: none; }
+
+/* Reuse the customer profile in Telegram's existing shell and theme. */
+.telegram-profile.my-profile { display: block; width: min(100%, 820px); min-height: calc(100vh - 70px); min-height: calc(100dvh - 70px); margin: 0 auto; padding: 16px 12px 28px; background: var(--bbs-page-bg); color: var(--bbs-text); text-align: left; }
+.telegram-profile .profile-dashboard-header { margin-bottom: 12px; }
+.telegram-profile .profile-dashboard-summary { margin-bottom: 12px; border-color: var(--bbs-border); background: var(--bbs-surface); box-shadow: var(--bbs-shadow); }
+.telegram-profile .profile-dashboard-menu { border-color: var(--bbs-border); background: var(--bbs-surface); box-shadow: var(--bbs-shadow); }
+.telegram-profile .profile-dashboard-menu > * + * { border-color: var(--bbs-border); }
+.telegram-profile .profile-dashboard-row { color: var(--bbs-text); }
+.telegram-profile .profile-dashboard-row:hover { background: var(--bbs-surface-elevated); }
+.telegram-profile .profile-inline-settings { border-color: var(--bbs-border); background: var(--bbs-surface); box-shadow: var(--bbs-shadow); }
+.telegram-profile .profile-inline-settings .my-profile-preference-row { color: var(--bbs-text); }
+.telegram-profile-theme-value { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 10px; border: 1px solid var(--bbs-border); border-radius: 8px; background: var(--bbs-surface-elevated); color: var(--bbs-text); font-size: 13px; font-weight: 600; }
+.telegram-profile-theme-value .bi { color: var(--bbs-link); }
+.telegram-profile .profile-dashboard-information { color: var(--bbs-text-secondary); }
+.telegram-profile .profile-dashboard-information h2 { color: var(--bbs-text); }
+.telegram-profile .profile-dashboard-information-grid > div { min-width: 0; }
+.telegram-profile .profile-dashboard-information-grid dd { overflow-wrap: anywhere; color: var(--bbs-text); }
+.telegram-profile .profile-dashboard-summary .my-profile-avatar { border: 2px solid var(--bbs-border); }
+.telegram-profile :is(button, a, summary):focus-visible { outline: 3px solid var(--bbs-focus); outline-offset: 2px; }
+.telegram-profile .profile-action-modal { border-color: var(--bbs-border); background: var(--bbs-surface); color: var(--bbs-text); box-shadow: var(--bbs-shadow); }
+.telegram-profile .profile-action-header { border-color: var(--bbs-border); }
+.telegram-profile .profile-action-modal input,
+.telegram-profile .profile-action-modal select,
+.telegram-profile .profile-action-modal textarea { border-color: var(--bbs-border); background: var(--bbs-surface-elevated); color: var(--bbs-text); }
+.telegram-profile .profile-action-modal input[readonly] { background: var(--bbs-page-bg); color: var(--bbs-text-secondary); }
+.telegram-profile .profile-photo-dialog { border-color: var(--bbs-border); background: var(--bbs-surface); color: var(--bbs-text); box-shadow: var(--bbs-shadow); }
+.telegram-profile .profile-photo-dialog h2,
+.telegram-profile .profile-photo-dialog .profile-photo-name,
+.telegram-profile .profile-photo-dialog .profile-photo-cropper h3,
+.telegram-profile .profile-photo-dialog .profile-photo-cropper label { color: var(--bbs-text); }
+.telegram-profile .profile-photo-dialog p { color: var(--bbs-text-secondary); }
+.telegram-profile .profile-photo-dialog button { border-color: var(--bbs-border); background: var(--bbs-surface-elevated); color: var(--bbs-text); }
+.telegram-profile .profile-photo-dialog button.profile-photo-choose { color: var(--bbs-link); }
+.telegram-profile .profile-photo-dialog button.profile-photo-save { border-color: var(--bbs-primary); background: var(--bbs-primary); color: var(--bbs-text-inverse, #fff); }
+.telegram-profile .profile-photo-dialog button.profile-photo-remove,
+.telegram-profile .profile-photo-dialog .profile-photo-error { color: var(--bbs-danger, #ef4444); }
+.telegram-profile .profile-photo-dialog .profile-photo-preview { background: var(--bbs-surface-elevated); color: var(--bbs-link); }
+@media (max-width: 374px) {
+  .telegram-profile.my-profile { padding-inline: 8px; }
+  .telegram-profile .profile-dashboard-summary { gap: 8px; }
+  .telegram-profile .profile-dashboard-row { gap: 9px; padding-inline: 10px; }
+}
+
+/* Profile preferences and grouped destinations: visual-only refinement. */
+.profile-dashboard .profile-inline-settings {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #dbe7f6;
+  background: linear-gradient(180deg, #f5f9ff 0%, #fff 42%);
+  box-shadow: 0 5px 16px rgba(34, 75, 130, .08), inset 0 1px 0 rgba(255, 255, 255, .95);
+}
+.profile-dashboard .profile-inline-settings::before {
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .98), transparent);
+  content: "";
+  pointer-events: none;
+}
+.profile-dashboard .profile-inline-settings .my-profile-preference-row {
+  border-color: #e1eaf6;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .72);
+}
+.profile-dashboard .profile-inline-settings .my-profile-segmented {
+  border-color: #dbe6f3;
+  background: #f8fbff;
+}
+.profile-dashboard .profile-inline-settings .my-profile-segmented button {
+  border: 1px solid transparent;
+  transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease, border-color 150ms ease;
+}
+.profile-dashboard .profile-inline-settings .my-profile-segmented button:not(.is-active):hover {
+  border-color: #dbeafe;
+  background: #eff6ff;
+  transform: translateY(-1px);
+}
+.profile-dashboard .profile-inline-settings .my-profile-segmented button.is-active {
+  border-color: #60a5fa;
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 3px 7px rgba(37, 99, 235, .22);
+  color: #fff;
+  transform: translateY(-1px);
+}
+.profile-dashboard .profile-inline-settings .my-profile-segmented button.is-active:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 5px 10px rgba(37, 99, 235, .28);
+}
+.profile-dashboard .profile-inline-settings .my-profile-segmented button:active {
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, .22);
+  transform: translateY(0);
+}
+.profile-dashboard .profile-inline-settings .my-profile-segmented button:focus-visible,
+.profile-dashboard-menu :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--bbs-focus);
+  outline-offset: 2px;
+}
+
+.profile-dashboard-menu {
+  position: relative;
+  border-color: #dbe5f0;
+  box-shadow: 0 5px 18px rgba(25, 50, 77, .07), inset 0 1px 0 rgba(255, 255, 255, .95);
+}
+.profile-dashboard-menu > * + * { border-top-color: #e7edf5; }
+.profile-dashboard .profile-dashboard-row {
+  position: relative;
+  min-height: 72px;
+  transition: transform 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+.profile-dashboard-menu .profile-dashboard-row > i:first-child,
+.profile-dashboard-menu .profile-address-summary > span > strong > i {
+  display: inline-flex;
+  flex: 0 0 38px;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #dbeafe;
+  border-radius: 11px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 17px;
+  line-height: 1;
+}
+.profile-dashboard-menu .profile-dashboard-row > span > strong { color: var(--bbs-text); }
+.profile-dashboard-menu .profile-dashboard-row > i:last-child,
+.profile-dashboard-menu .profile-address-summary > i:last-child {
+  flex: 0 0 auto;
+  transition: transform 150ms ease, color 150ms ease;
+}
+.profile-dashboard .profile-dashboard-row:hover,
+.profile-dashboard .profile-address-summary:hover {
+  background: #f5f9ff;
+  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, .18);
+  transform: translateY(-1px);
+}
+.profile-dashboard-menu .profile-dashboard-row:hover > i:last-child,
+.profile-dashboard-menu .profile-address-summary:hover > i:last-child {
+  color: var(--bbs-link);
+  transform: translateX(3px);
+}
+.profile-dashboard .saved-addresses {
+  padding: 0;
+}
+.profile-dashboard .profile-address-summary {
+  min-height: 72px;
+  padding: 12px 14px;
+  transition: transform 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+.profile-dashboard .profile-address-summary > span > strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--bbs-text);
+}
+.profile-dashboard .profile-address-summary > span > strong > i { flex-shrink: 0; }
+.profile-dashboard .profile-address-summary small { overflow-wrap: anywhere; }
+.profile-dashboard .profile-email-line { gap: 8px; }
+.profile-dashboard .profile-email-line > span { min-width: 0; overflow-wrap: anywhere; }
+.profile-dashboard .profile-email-verified { flex: 0 0 auto; }
+
+html[data-theme="dark"] .profile-dashboard .profile-inline-settings {
+  border-color: #33465e;
+  background: linear-gradient(180deg, #1b2b42 0%, #111c2e 48%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(191, 219, 254, .12);
+}
+html[data-theme="dark"] .profile-dashboard .profile-inline-settings::before {
+  background: linear-gradient(90deg, transparent, rgba(191, 219, 254, .22), transparent);
+}
+html[data-theme="dark"] .profile-dashboard .profile-inline-settings .my-profile-preference-row {
+  border-color: #33465e;
+  background: rgba(24, 38, 60, .78);
+}
+html[data-theme="dark"] .profile-dashboard .profile-inline-settings .my-profile-segmented {
+  border-color: #3b506a;
+  background: #101a2a;
+}
+html[data-theme="dark"] .profile-dashboard .profile-inline-settings .my-profile-segmented button:not(.is-active):hover {
+  border-color: #476486;
+  background: #20324b;
+}
+html[data-theme="dark"] .profile-dashboard .profile-inline-settings .my-profile-segmented button.is-active {
+  border-color: #60a5fa;
+  background: linear-gradient(180deg, #3477d5 0%, #205bb4 100%);
+  box-shadow: inset 0 1px 0 rgba(219, 234, 254, .2), 0 3px 8px rgba(0, 0, 0, .3);
+}
+html[data-theme="dark"] .profile-dashboard .profile-inline-settings .my-profile-segmented button.is-active:hover {
+  box-shadow: inset 0 1px 0 rgba(219, 234, 254, .24), 0 5px 11px rgba(0, 0, 0, .36);
+}
+html[data-theme="dark"] .profile-dashboard-menu {
+  border-color: #33465e;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(191, 219, 254, .1);
+}
+html[data-theme="dark"] .profile-dashboard-menu > * + * { border-top-color: #33465e; }
+html[data-theme="dark"] .profile-dashboard-menu .profile-dashboard-row > i:first-child,
+html[data-theme="dark"] .profile-dashboard-menu .profile-address-summary > span > strong > i {
+  border-color: #3b587a;
+  background: #203550;
+  color: #93c5fd;
+}
+html[data-theme="dark"] .profile-dashboard .profile-dashboard-row:hover,
+html[data-theme="dark"] .profile-dashboard .profile-address-summary:hover {
+  background: #18263c;
+  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, .18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-dashboard .profile-inline-settings .my-profile-segmented button,
+  .profile-dashboard .profile-dashboard-row,
+  .profile-dashboard .profile-address-summary,
+  .profile-dashboard-menu :is(.profile-dashboard-row > i:last-child, .profile-address-summary > i:last-child) {
+    transition: none;
+  }
+}
+
+/* Compact Account Information card, using the existing customer theme tokens. */
+.profile-dashboard .profile-dashboard-information {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid #dbe7f6;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f5f9ff 0%, #fff 44%);
+  box-shadow: 0 5px 16px rgba(34, 75, 130, .08), inset 0 1px 0 rgba(255, 255, 255, .95);
+}
+.profile-dashboard .profile-dashboard-information h2 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.profile-dashboard-information-grid {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+.profile-dashboard-information-grid > div {
+  display: grid;
+  grid-template-columns: minmax(140px, .55fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 7px 0;
+  border-top: 1px solid #e7edf5;
+}
+.profile-dashboard-information-grid dt,
+.profile-dashboard-information-grid dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.profile-dashboard-information-grid dt {
+  color: var(--bbs-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.profile-dashboard-information-grid dd {
+  color: var(--bbs-text);
+  font-size: 14px;
+  font-weight: 650;
+}
+.profile-information-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.profile-information-status.is-verified {
+  border-color: #bbebd0;
+  background: #eaf8ef;
+  color: #13704b;
+}
+.profile-information-status.is-unverified {
+  border-color: #f2d89b;
+  background: #fff7df;
+  color: #8a5a00;
+}
+.profile-information-status > i { flex: 0 0 auto; }
+.profile-dashboard button.profile-dashboard-edit {
+  min-height: 40px;
+  transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+.profile-dashboard button.profile-dashboard-edit:hover {
+  box-shadow: 0 4px 9px rgba(37, 99, 235, .2);
+  transform: translateY(-1px);
+}
+.profile-dashboard button.profile-dashboard-edit:active {
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, .2);
+  transform: translateY(0);
+}
+
+html[data-theme="dark"] .profile-dashboard .profile-dashboard-information {
+  border-color: #33465e;
+  background: linear-gradient(180deg, #1b2b42 0%, #111c2e 52%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(191, 219, 254, .12);
+}
+html[data-theme="dark"] .profile-dashboard-information-grid > div { border-top-color: #33465e; }
+html[data-theme="dark"] .profile-information-status.is-verified {
+  border-color: #246447;
+  background: #153b2d;
+  color: #86efac;
+}
+html[data-theme="dark"] .profile-information-status.is-unverified {
+  border-color: #755a24;
+  background: #3c3018;
+  color: #fcd34d;
+}
+
+@media (max-width: 520px) {
+  .profile-dashboard .profile-dashboard-information { padding: 12px 13px; }
+  .profile-dashboard-information-grid > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding: 8px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-dashboard button.profile-dashboard-edit { transition: none; }
+}
+
+/* Telegram owns the profile theme; shared website rules above remain website-scoped. */
+.telegram-profile[data-telegram-theme="light"] .profile-inline-settings,
+.telegram-profile[data-telegram-theme="light"] .profile-dashboard-information {
+  border-color: var(--bbs-border);
+  background: linear-gradient(180deg, var(--bbs-surface-elevated), var(--bbs-surface) 52%);
+  color: var(--bbs-text-secondary);
+  box-shadow: 0 5px 16px rgba(34, 75, 130, .08), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+.telegram-profile[data-telegram-theme="light"] .profile-inline-settings .my-profile-preference-row {
+  border-color: var(--bbs-border);
+  background: rgba(255, 255, 255, .76);
+}
+.telegram-profile[data-telegram-theme="light"] .profile-inline-settings .my-profile-segmented {
+  border-color: var(--bbs-border);
+  background: var(--bbs-page-bg);
+}
+.telegram-profile[data-telegram-theme="dark"] .profile-inline-settings,
+.telegram-profile[data-telegram-theme="dark"] .profile-dashboard-information {
+  border-color: var(--bbs-border);
+  background: linear-gradient(180deg, #17263b, var(--bbs-surface) 62%);
+  color: var(--bbs-text-secondary);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(191, 219, 254, .08);
+}
+.telegram-profile .profile-inline-settings h2 { color: var(--bbs-text); }
+.telegram-profile[data-telegram-theme="dark"] .profile-inline-settings::before {
+  background: linear-gradient(90deg, transparent, rgba(191, 219, 254, .18), transparent);
+}
+.telegram-profile[data-telegram-theme="dark"] .profile-inline-settings .my-profile-preference-row {
+  border-color: var(--bbs-border);
+  background: rgba(24, 38, 60, .78);
+  color: var(--bbs-text);
+}
+.telegram-profile[data-telegram-theme="dark"] .profile-inline-settings .my-profile-preference-label,
+.telegram-profile[data-telegram-theme="dark"] .profile-dashboard-information-grid dt {
+  color: var(--bbs-text-muted);
+}
+.telegram-profile[data-telegram-theme="dark"] .profile-inline-settings .my-profile-segmented {
+  border-color: #3b506a;
+  background: #101a2a;
+}
+.telegram-profile[data-telegram-theme="dark"] .profile-inline-settings .my-profile-segmented button:not(.is-active) {
+  color: var(--bbs-text-secondary);
+}
+.telegram-profile[data-telegram-theme="dark"] .profile-inline-settings .my-profile-segmented button:not(.is-active):hover {
+  border-color: #476486;
+  background: #20324b;
+}
+.telegram-profile[data-telegram-theme="dark"] .profile-inline-settings .my-profile-segmented button.is-active {
+  border-color: #60a5fa;
+  background: linear-gradient(180deg, #3477d5, #205bb4);
+  box-shadow: inset 0 1px 0 rgba(219, 234, 254, .2), 0 3px 8px rgba(0, 0, 0, .3);
+  color: #fff;
+}
+.telegram-profile[data-telegram-theme="dark"] .profile-dashboard-information-grid > div {
+  border-top-color: var(--bbs-border);
+}
+.telegram-profile[data-telegram-theme="dark"] .profile-dashboard-menu {
+  border-color: var(--bbs-border);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(191, 219, 254, .08);
+}
+.telegram-profile[data-telegram-theme="dark"] .profile-dashboard-menu > * + * { border-top-color: var(--bbs-border); }
+.telegram-profile[data-telegram-theme="dark"] .profile-dashboard-menu .profile-dashboard-row > i:first-child,
+.telegram-profile[data-telegram-theme="dark"] .profile-dashboard-menu .profile-address-summary > span > strong > i {
+  border-color: #3b587a;
+  background: #203550;
+  color: #93c5fd;
+}
+.telegram-profile[data-telegram-theme="dark"] .profile-dashboard .profile-dashboard-row:hover,
+.telegram-profile[data-telegram-theme="dark"] .profile-dashboard .profile-address-summary:hover {
+  background: #18263c;
+  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, .18);
+}
+.telegram-profile[data-telegram-theme="dark"] .profile-information-status.is-verified {
+  border-color: #246447;
+  background: #153b2d;
+  color: #86efac;
+}
+.telegram-profile[data-telegram-theme="dark"] .profile-information-status.is-unverified {
+  border-color: #755a24;
+  background: #3c3018;
+  color: #fcd34d;
+}
+
+/* Telegram's theme attribute wins over the website's persisted html theme.
+   The extra profile scope beats legacy html[data-theme="dark"] selectors;
+   mobile media queries above remain layout-only. */
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-dashboard-summary,
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-dashboard-menu,
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-inline-settings,
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-dashboard-information {
+  border-color: var(--bbs-border);
+  background: linear-gradient(180deg, var(--bbs-surface-elevated), var(--bbs-surface) 58%);
+  color: var(--bbs-text);
+  box-shadow: 0 5px 16px rgba(34, 75, 130, .08), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-dashboard-menu > * + *,
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-dashboard-information-grid > div {
+  border-color: var(--bbs-border);
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-dashboard .profile-dashboard-row,
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-dashboard .profile-address-summary {
+  background: transparent;
+  color: var(--bbs-text);
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-dashboard .profile-dashboard-row:is(:hover, :focus-visible, :active),
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-dashboard .profile-address-summary:is(:hover, :focus-visible, :active) {
+  background: var(--bbs-surface-elevated);
+  color: var(--bbs-text);
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-dashboard-menu .profile-dashboard-row > i:first-child,
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-dashboard-menu .profile-address-summary > span > strong > i {
+  border-color: #dbeafe;
+  background: #eff6ff;
+  color: var(--bbs-link);
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-inline-settings::before {
+  background: linear-gradient(90deg, transparent, rgba(96, 165, 250, .18), transparent);
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-inline-settings .my-profile-preference-row {
+  border-color: var(--bbs-border);
+  background: var(--bbs-surface-elevated);
+  color: var(--bbs-text);
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-inline-settings .my-profile-preference-label,
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-dashboard-information-grid dt {
+  color: var(--bbs-text-muted);
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-inline-settings .my-profile-segmented {
+  border-color: var(--bbs-border);
+  background: var(--bbs-page-bg);
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-inline-settings .my-profile-segmented button:not(.is-active) {
+  background: var(--bbs-surface);
+  color: var(--bbs-text-secondary);
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-inline-settings .my-profile-segmented button:not(.is-active):hover {
+  background: var(--bbs-surface-elevated);
+  color: var(--bbs-text);
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-inline-settings .my-profile-segmented button.is-active {
+  border-color: var(--bbs-primary);
+  background: var(--bbs-primary);
+  color: var(--bbs-text-inverse);
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-information-status.is-verified {
+  border-color: #bbebd0;
+  background: #eaf8ef;
+  color: #13704b;
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-information-status.is-unverified {
+  border-color: #f2d89b;
+  background: #fff7df;
+  color: #8a5a00;
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] :is(.profile-action-modal, .profile-photo-dialog) {
+  border-color: var(--bbs-border);
+  background: var(--bbs-surface);
+  color: var(--bbs-text);
+  box-shadow: var(--bbs-shadow);
+  color-scheme: light;
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] :is(.profile-action-modal input, .profile-action-modal select, .profile-action-modal textarea) {
+  border-color: var(--bbs-border);
+  background: var(--bbs-surface-elevated);
+  color: var(--bbs-text);
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-action-modal input[readonly] {
+  background: var(--bbs-page-bg);
+  color: var(--bbs-text-secondary);
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-photo-dialog :is(h2, .profile-photo-name, .profile-photo-cropper h3, .profile-photo-cropper label) {
+  color: var(--bbs-text);
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-photo-dialog p {
+  color: var(--bbs-text-secondary);
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-photo-dialog button {
+  border-color: var(--bbs-border);
+  background: var(--bbs-surface-elevated);
+  color: var(--bbs-text);
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-photo-dialog button.profile-photo-save {
+  border-color: var(--bbs-primary);
+  background: var(--bbs-primary);
+  color: var(--bbs-text-inverse);
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] .profile-photo-dialog .profile-photo-preview {
+  background: var(--bbs-surface-elevated);
+  color: var(--bbs-link);
+}
+.telegram-profile.my-profile[data-telegram-theme="light"] :is(.profile-action-modal, .profile-photo-dialog)::backdrop {
+  background: rgba(15, 23, 42, .48);
+}
+.telegram-profile-address.shipping-address-page[data-telegram-theme="light"] .profile-action-modal {
+  border-color: var(--bbs-border);
+  background: var(--bbs-surface);
+  color: var(--bbs-text);
+  box-shadow: var(--bbs-shadow);
+  color-scheme: light;
+}
+.telegram-profile-address.shipping-address-page[data-telegram-theme="light"] .profile-action-modal :is(input, select, textarea) {
+  border-color: var(--bbs-border);
+  background: var(--bbs-surface-elevated);
+  color: var(--bbs-text);
+}
+.telegram-profile-address.shipping-address-page[data-telegram-theme="light"] .profile-action-modal .profile-action-header {
+  border-color: var(--bbs-border);
+}
+.telegram-profile-address.shipping-address-page[data-telegram-theme="light"] .profile-action-modal::backdrop {
+  background: rgba(15, 23, 42, .48);
+}
+
+/* All Profile-owned dialogs stay under a Telegram theme root, including portals. */
+.telegram-mini-app[data-telegram-theme] :is(.profile-action-modal, .profile-photo-dialog) {
+  border-color: var(--bbs-border);
+  background: var(--bbs-surface);
+  color: var(--bbs-text);
+  box-shadow: var(--bbs-shadow);
+  color-scheme: inherit;
+}
+.telegram-mini-app[data-telegram-theme] :is(.profile-action-header, .profile-photo-modal-header) {
+  border-color: var(--bbs-border);
+  color: var(--bbs-text);
+}
+.telegram-mini-app[data-telegram-theme] .profile-action-modal :is(input, select, textarea) {
+  border-color: var(--bbs-input-border);
+  background: var(--bbs-input-bg);
+  color: var(--bbs-input-text);
+  caret-color: var(--bbs-input-text);
+}
+.telegram-mini-app[data-telegram-theme] .profile-action-modal input::placeholder,
+.telegram-mini-app[data-telegram-theme] .profile-action-modal textarea::placeholder {
+  color: var(--bbs-input-placeholder);
+  opacity: 1;
+}
+.telegram-mini-app[data-telegram-theme] .profile-action-modal input[readonly],
+.telegram-mini-app[data-telegram-theme] .profile-action-modal :is(input:disabled, select:disabled, textarea:disabled) {
+  background: var(--bbs-surface-elevated);
+  color: var(--bbs-text-secondary);
+}
+.telegram-mini-app[data-telegram-theme] .profile-action-modal :is(label, .profile-action-header h2) {
+  color: var(--bbs-text);
+}
+.telegram-mini-app[data-telegram-theme] .profile-action-modal :is(.account-help, .profile-action-body > p:not([role])) {
+  color: var(--bbs-text-secondary);
+}
+.telegram-mini-app[data-telegram-theme] .profile-action-modal .account-recovery-destination {
+  border-color: var(--bbs-border);
+  background: var(--bbs-surface-elevated);
+  color: var(--bbs-text);
+}
+.telegram-mini-app[data-telegram-theme] .profile-action-modal :is(button:not(.account-primary), .profile-photo-dialog button:not(.profile-photo-save)) {
+  border-color: var(--bbs-border);
+  background: var(--bbs-surface-elevated);
+  color: var(--bbs-text);
+}
+.telegram-mini-app[data-telegram-theme] .profile-action-modal button.account-primary,
+.telegram-mini-app[data-telegram-theme] .profile-photo-dialog button.profile-photo-save {
+  border-color: var(--bbs-primary);
+  background: var(--bbs-primary);
+  color: var(--bbs-text-inverse);
+}
+.telegram-mini-app[data-telegram-theme] .profile-action-modal .shipping-address-delete { color: var(--bbs-danger); }
+.telegram-mini-app[data-telegram-theme] .profile-photo-dialog button:not(.profile-photo-save) {
+  border-color: var(--bbs-border);
+  background: var(--bbs-surface-elevated);
+  color: var(--bbs-text);
+}
+.telegram-mini-app[data-telegram-theme] .profile-action-modal::backdrop,
+.telegram-mini-app[data-telegram-theme] .profile-photo-dialog::backdrop {
+  background: rgba(4, 10, 20, .66);
+}
+.telegram-mini-app[data-telegram-theme] .profile-photo-dialog :is(h2, .profile-photo-name, .profile-photo-cropper h3, .profile-photo-cropper label) {
+  color: var(--bbs-text);
+}
+.telegram-mini-app[data-telegram-theme] .profile-photo-dialog p { color: var(--bbs-text-secondary); }
+.telegram-mini-app[data-telegram-theme] .profile-photo-dialog button.profile-photo-choose { color: var(--bbs-link); }
+.telegram-mini-app[data-telegram-theme] .profile-photo-dialog :is(.profile-photo-remove, .profile-photo-error) { color: var(--bbs-danger); }
+.telegram-mini-app[data-telegram-theme] .profile-photo-dialog .profile-photo-status,
+.telegram-mini-app[data-telegram-theme] .account-status { color: var(--bbs-success); }
+.telegram-mini-app[data-telegram-theme] .account-error { color: var(--bbs-danger); }
+.telegram-mini-app[data-telegram-theme] .profile-photo-dialog .profile-photo-preview { background: var(--bbs-surface-elevated); color: var(--bbs-link); }
+.telegram-mini-app[data-telegram-theme="dark"] .profile-photo-dialog .profile-crop-stage {
+  background: #203550;
+  box-shadow: 0 0 0 2px var(--bbs-border-strong);
+}
+.telegram-mini-app[data-telegram-theme] .profile-photo-dialog .profile-photo-cropper input[type="range"] { accent-color: var(--bbs-primary); }
+.telegram-mini-app[data-telegram-theme] .profile-photo-viewer { color-scheme: dark; }
+.telegram-mini-app[data-telegram-theme] :is(button, a, summary, input, textarea, select):focus-visible {
+  outline-color: var(--bbs-focus);
+}
+
+/* Shared Profile rows keep their content legible through pointer, keyboard,
+   and touch states, with Telegram's theme attribute taking precedence. */
+.telegram-profile[data-telegram-theme="dark"] .profile-dashboard-menu :is(.profile-dashboard-row, .profile-address-summary) {
+  background: transparent;
+  color: var(--bbs-text);
+}
+.telegram-profile[data-telegram-theme="dark"] .profile-dashboard-menu :is(.profile-dashboard-row, .profile-address-summary):is(:hover, :focus, :focus-visible) {
+  background: var(--bbs-surface-elevated);
+  color: var(--bbs-text);
+  border-color: var(--bbs-border-strong);
+  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, .24), 0 2px 6px rgba(0, 0, 0, .16);
+}
+.telegram-profile[data-telegram-theme="dark"] .profile-dashboard .profile-dashboard-menu :is(.profile-dashboard-row, .profile-address-summary):active {
+  background: var(--bbs-page-bg);
+  color: var(--bbs-text);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .24);
+  transform: translateY(0);
+}
+.telegram-profile[data-telegram-theme="dark"] .profile-dashboard-menu :is(.profile-dashboard-row, .profile-address-summary):focus-visible {
+  outline: 3px solid var(--bbs-focus);
+  outline-offset: -3px;
+}
+.telegram-profile[data-telegram-theme="dark"] .profile-dashboard-menu :is(.profile-dashboard-row, .profile-address-summary) :is(strong, small) {
+  color: inherit;
+}
+.telegram-profile[data-telegram-theme="dark"] .profile-dashboard-menu :is(.profile-dashboard-row, .profile-address-summary) > i,
+.telegram-profile[data-telegram-theme="dark"] .profile-dashboard-menu .profile-address-summary > span > strong > i {
+  color: var(--bbs-link);
+}
+.telegram-profile[data-telegram-theme="dark"] .profile-dashboard-menu .profile-email-verified {
+  color: var(--bbs-success);
+}
+
+.telegram-profile[data-telegram-theme="light"] .profile-dashboard-menu :is(.profile-dashboard-row, .profile-address-summary) {
+  background: transparent;
+  color: var(--bbs-text);
+}
+.telegram-profile[data-telegram-theme="light"] .profile-dashboard-menu :is(.profile-dashboard-row, .profile-address-summary):is(:hover, :focus, :focus-visible) {
+  background: var(--bbs-surface-elevated);
+  color: var(--bbs-text);
+  border-color: var(--bbs-border-strong);
+  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, .2), 0 2px 6px rgba(25, 50, 77, .08);
+}
+.telegram-profile[data-telegram-theme="light"] .profile-dashboard .profile-dashboard-menu :is(.profile-dashboard-row, .profile-address-summary):active {
+  background: var(--bbs-page-bg);
+  color: var(--bbs-text);
+  box-shadow: inset 0 2px 5px rgba(25, 50, 77, .12);
+  transform: translateY(0);
+}
+.telegram-profile[data-telegram-theme="light"] .profile-dashboard-menu :is(.profile-dashboard-row, .profile-address-summary):focus-visible {
+  outline: 3px solid var(--bbs-focus);
+  outline-offset: -3px;
+}
+.telegram-profile[data-telegram-theme="light"] .profile-dashboard-menu :is(.profile-dashboard-row, .profile-address-summary) :is(strong, small) {
+  color: inherit;
+}
+.telegram-profile[data-telegram-theme="light"] .profile-dashboard-menu :is(.profile-dashboard-row, .profile-address-summary) > i,
+.telegram-profile[data-telegram-theme="light"] .profile-dashboard-menu .profile-address-summary > span > strong > i {
+  color: var(--bbs-link);
+}
+.telegram-profile[data-telegram-theme="light"] .profile-dashboard-menu .profile-email-verified {
+  color: var(--bbs-success);
+}

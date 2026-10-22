@@ -1,0 +1,73 @@
+.telegram-logout-overlay {
+  position: fixed;
+  z-index: 100000;
+  inset: 0;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: rgba(3, 10, 22, .58);
+  overscroll-behavior: contain;
+}
+
+.telegram-logout-dialog {
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  margin: auto;
+  padding: 22px;
+  border: 1px solid rgba(119, 169, 255, .38);
+  border-radius: 20px;
+  background: linear-gradient(165deg, #182b49 0%, #101d33 55%, #0d1729 100%);
+  color: #f3f7ff;
+  box-shadow: 0 22px 64px rgba(0, 0, 0, .48), inset 0 1px 0 rgba(255, 255, 255, .07);
+  color-scheme: dark;
+  text-align: center;
+}
+.telegram-logout-dialog__icon { display: grid; width: 48px; height: 48px; place-items: center; margin: 0 auto 14px; border: 1px solid rgba(136, 180, 255, .32); border-radius: 15px; background: rgba(47, 111, 218, .19); color: #9fc4ff; font-size: 22px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); }
+.telegram-logout-dialog h2 { margin: 0 0 8px; color: #f7f9ff; font-size: 1.1rem; font-weight: 750; line-height: 1.45; overflow-wrap: anywhere; }
+.telegram-logout-dialog__message { margin: 0 auto 20px; color: #c4d0e2; font-size: .9rem; line-height: 1.65; overflow-wrap: anywhere; }
+.telegram-logout-dialog__actions { display: flex; gap: 10px; }
+.telegram-logout-dialog button {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid rgba(180, 199, 228, .35);
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.telegram-logout-dialog__cancel { background: rgba(255, 255, 255, .055); color: #e1e9f5; }
+.telegram-logout-dialog__confirm {
+  border-color: #f0525f;
+  background: linear-gradient(180deg, #f04452, #ca293b);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(170, 24, 44, .24), inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+.telegram-logout-dialog__cancel:hover { background: rgba(255, 255, 255, .11); }
+.telegram-logout-dialog__confirm:hover:not(:disabled) { background: linear-gradient(180deg, #f65360, #b91f32); }
+.telegram-logout-dialog button:focus-visible { outline: 2px solid #9fc4ff; outline-offset: 2px; }
+.telegram-logout-dialog button:disabled { opacity: .65; cursor: wait; }
+
+.telegram-logout-overlay[data-telegram-theme="light"] .telegram-logout-dialog {
+  border-color: #cdd9eb;
+  background: linear-gradient(165deg, #ffffff 0%, #f5f8fd 58%, #edf3fc 100%);
+  color: #14213d;
+  box-shadow: 0 22px 64px rgba(20, 42, 74, .22), inset 0 1px 0 rgba(255, 255, 255, .9);
+  color-scheme: light;
+}
+.telegram-logout-overlay[data-telegram-theme="light"] .telegram-logout-dialog h2 { color: #14213d; }
+.telegram-logout-overlay[data-telegram-theme="light"] .telegram-logout-dialog__message { color: #53647d; }
+.telegram-logout-overlay[data-telegram-theme="light"] .telegram-logout-dialog__icon { border-color: #c9daf3; background: #eaf2ff; color: #1769e8; }
+.telegram-logout-overlay[data-telegram-theme="light"] .telegram-logout-dialog__cancel { border-color: #cbd5e1; background: #ffffff; color: #253652; }
+.telegram-logout-overlay[data-telegram-theme="light"] .telegram-logout-dialog__cancel:hover { background: #eaf2ff; }
+
+@media (max-width: 340px) {
+  .telegram-logout-dialog__actions { flex-direction: column-reverse; }
+}

@@ -1,0 +1,20 @@
+.admin-products-page.admin-product-variants-page { min-width: 0; gap: 12px; }
+.admin-product-variants-page .product-variants-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; }
+.admin-product-variants-page .product-variants-heading h1 { margin: 0; font-size: 22px; font-weight: 800; color: var(--bbs-text); }
+.admin-product-variants-page .product-variants-navigation { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-product-variants-page .product-variants-navigation .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; border-radius: 8px; }
+.admin-product-variants-page .product-variants-context { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: start; gap: 12px; padding: 16px; }
+.admin-product-variants-page .inventory-product-image { width: 48px; height: 48px; }
+.admin-product-variants-page .product-variants-context-body { min-width: 0; overflow-wrap: anywhere; }
+.admin-product-variants-page .product-variants-context h2 { margin: 0 0 8px; color: var(--bbs-text); font-size: 18px; font-weight: 700; }
+.admin-product-variants-page .product-variants-context dl { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0 0 8px; font-size: 13px; }
+.admin-product-variants-page .product-variants-context dt { color: var(--bbs-text-muted); font-size: 12px; font-weight: 500; }
+.admin-product-variants-page .product-variants-context dd { margin: 0; color: var(--bbs-text); }
+.admin-product-variants-page .product-variants-context p { margin: 0; color: var(--bbs-text-secondary); font-size: 13px; }
+.admin-product-variants-page .product-variants-state p { margin: 0 0 12px; }
+.admin-product-variants-page .product-variant-disclosure { min-width: 0; }
+.admin-product-variants-page .product-variant-disclosure > summary:focus-visible { outline: 2px solid var(--bbs-focus); outline-offset: 2px; border-radius: 4px; }
+@media (max-width: 575.98px) {
+  .admin-product-variants-page .product-variants-heading { align-items: flex-start; flex-direction: column; }
+  .admin-product-variants-page .product-variants-context dl { flex-direction: column; }
+}

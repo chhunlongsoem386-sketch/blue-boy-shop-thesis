@@ -1,0 +1,12 @@
+.staff-profile .staff-profile-badge { display: inline-flex; padding: 2px 8px; border: 1px solid var(--bbs-border); border-radius: 999px; background: var(--bbs-surface-elevated); color: var(--bbs-text-secondary); font-size: 12px; font-weight: 700; }
+.staff-profile-form { display: grid; gap: 8px; }
+.staff-profile-form label { margin: 4px 0 0; color: var(--bbs-text); font-size: 14px; font-weight: 700; }
+.staff-profile-form input { width: 100%; min-width: 0; min-height: 44px; padding: 8px 11px; border: 1px solid var(--bbs-border); border-radius: 8px; background: var(--bbs-surface); color: var(--bbs-text); font-size: 16px; }
+.staff-profile-form input:focus { outline: 3px solid var(--bbs-focus); outline-offset: 1px; }
+.staff-profile-form .account-primary { margin-top: 8px; }
+.staff-profile-message { margin: 12px 0 0; color: var(--bbs-success, #16834a); font-size: 14px; text-align: center; }
+@media (max-width: 430px) {
+  .staff-profile .profile-dashboard-identity { min-width: 0; }
+  .staff-profile .profile-dashboard-identity h2,
+  .staff-profile .profile-dashboard-identity p { overflow-wrap: anywhere; }
+}

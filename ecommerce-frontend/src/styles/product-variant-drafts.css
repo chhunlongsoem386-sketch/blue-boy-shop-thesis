@@ -1,0 +1,77 @@
+.admin-product-editor .product-variant-drafts { container: variant-drafts / inline-size; min-width: 0; margin: 12px 0; color: var(--bbs-text); }
+.admin-product-editor .variant-drafts-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 8px; padding-top: 12px; border-top: 1px solid var(--bbs-border); }
+.admin-product-editor .variant-drafts-heading h3 { margin: 0; min-width: 0; font-size: 16px; overflow-wrap: anywhere; }
+.admin-product-editor .variant-drafts-intro { margin: 0 0 12px; color: var(--bbs-text-muted); font-size: 14px; }
+.admin-product-editor .variant-drafts-controls { min-width: 0; margin: 0; padding: 0; border: 0; }
+.admin-product-editor .variant-options-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.admin-product-editor .variant-option-field, .admin-product-editor .variant-option-input { min-width: 0; }
+.admin-product-editor .variant-option-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.admin-product-editor .variant-option-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 6px 3px 10px; border: 1px solid var(--bbs-border); border-radius: 6px; background: var(--bbs-page-bg); font-size: 13px; }
+.admin-product-editor .variant-option-chip > span { min-width: 0; overflow-wrap: anywhere; }
+.admin-product-editor .variant-option-chip button { flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 4px; color: var(--bbs-text-muted); background: transparent; }
+.admin-product-editor .variant-option-input { flex: 0 1 220px; width: 220px; max-width: 100%; min-height: 36px; padding: 6px 10px; font-size: 13px; }
+.admin-product-editor .variant-option-add { display: inline-flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; min-height: 36px; padding: 6px 10px; border: 1px dashed var(--bbs-border); border-radius: 6px; background: transparent; color: var(--bbs-primary); font-size: 13px; overflow-wrap: anywhere; }
+.admin-product-editor .variant-option-add:hover:not(:disabled) { border-color: var(--bbs-primary); background: var(--bbs-page-bg); }
+.admin-product-editor .variant-combination-preview { margin: 10px 0; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.admin-product-editor .variant-draft-actions, .admin-product-editor .variant-draft-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-product-editor .variant-draft-actions .btn { font-size: 13px; min-height: 40px; }
+.admin-product-editor .variant-manual-add { max-width: 100%; padding: 4px 0; border: 0; border-radius: 3px; background: transparent; color: var(--bbs-primary); font-size: 12px; text-align: start; overflow-wrap: anywhere; }
+.admin-product-editor .variant-manual-add:hover:not(:disabled) { text-decoration: underline; }
+.admin-product-editor :is(.variant-manual-add, .variant-option-add):disabled { opacity: .55; }
+.admin-product-editor .variant-draft-warning { padding: 10px 12px; border: 1px solid var(--bbs-border); border-left: 3px solid var(--bbs-warning, #b7791f); border-radius: 6px; background: var(--bbs-page-bg); font-size: 13px; line-height: 1.6; }
+.admin-product-editor .variant-draft-review { margin: 14px 0 0; padding: 0; min-width: 0; border: 0; }
+.admin-product-editor .variant-draft-review-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.admin-product-editor .variant-draft-review-heading h3 { display: flex; align-items: baseline; gap: 7px; margin: 0; min-width: 0; font-size: 16px; overflow-wrap: anywhere; }
+.admin-product-editor .variant-unsaved-count { padding: 4px 8px; border: 1px solid var(--bbs-border); border-radius: 6px; font-size: 12px; color: var(--bbs-text-secondary); }
+.admin-product-editor .variant-draft-table-scroll { min-width: 0; max-width: 100%; margin-top: 8px; }
+.admin-product-editor .variant-draft-table { display: block; width: 100%; min-width: 0; font-size: 13px; }
+.admin-product-editor .variant-draft-card { display: block; min-width: 0; margin-bottom: 8px; border: 1px solid var(--bbs-border); border-radius: 8px; background: var(--bbs-surface); }
+.admin-product-editor .variant-draft-card:last-child { margin-bottom: 0; }
+.admin-product-editor .variant-draft-card-header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "identity actions" "pricing stock" "status status"; align-items: center; gap: 8px 12px; padding: 10px 12px; }
+.admin-product-editor .variant-draft-table :is(th, td) { min-width: 0; padding: 0; border: 0; text-align: start; }
+.admin-product-editor .variant-draft-identity { grid-area: identity; }
+.admin-product-editor .variant-draft-combination { display: block; font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.admin-product-editor .variant-draft-price { grid-area: pricing; }
+.admin-product-editor .variant-draft-stock { grid-area: stock; }
+.admin-product-editor .variant-draft-status { grid-area: status; }
+.admin-product-editor .variant-draft-action-cell { grid-area: actions; }
+.admin-product-editor .variant-draft-meta-label { display: block; margin-bottom: 3px; color: var(--bbs-text-muted); font-size: 11px; overflow-wrap: anywhere; }
+.admin-product-editor .variant-draft-stock-value { font-weight: 600; font-variant-numeric: tabular-nums; }
+.admin-product-editor .variant-draft-status-badge { display: inline-block; max-width: 100%; padding: 3px 7px; border: 1px solid var(--bbs-border); border-radius: 5px; color: var(--bbs-text-muted); background: var(--bbs-page-bg); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.admin-product-editor .variant-draft-status-badge.is-active { color: var(--bbs-text); font-weight: 500; }
+.admin-product-editor .variant-draft-sku { display: block; max-width: 100%; margin-top: 2px; color: var(--bbs-text-muted); font-size: 11px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-product-editor .variant-pricing-state, .admin-product-editor .variant-optional { color: var(--bbs-text-muted); font-size: 12px; }
+.admin-product-editor .variant-pricing-state { display: block; overflow-wrap: anywhere; }
+.admin-product-editor .variant-draft-row-actions { justify-content: flex-end; align-items: center; gap: 4px; }
+.admin-product-editor .variant-draft-row-actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; max-width: 100%; min-width: 0; min-height: 34px; padding: 5px 8px; font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
+.admin-product-editor .variant-draft-row-actions .bi { flex: 0 0 auto; }
+.admin-product-editor .variant-draft-delete { border-color: transparent; background: transparent; color: var(--bbs-text-muted); }
+.admin-product-editor .variant-draft-delete:hover:not(:disabled) { color: var(--bbs-danger); background: var(--bbs-page-bg); }
+.admin-product-editor .variant-draft-editor-row, .admin-product-editor .variant-draft-editor-row > td { display: block; min-width: 0; }
+.admin-product-editor .variant-draft-editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 10px 12px 12px; border-top: 1px solid var(--bbs-border); }
+.admin-product-editor :is(.variant-draft-pricing-grid, .variant-draft-inventory-grid) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 12px; min-width: 0; }
+.admin-products-page.admin-product-editor .variant-draft-editor .form-label { display: flex; flex-direction: column; margin: 0; min-width: 0; font-size: 13px; font-weight: 500; }
+.admin-product-editor .variant-field-label { display: flex; align-items: baseline; gap: 6px; flex: 1; min-width: 0; line-height: 1.5; }
+.admin-product-editor .variant-field-label > span { min-width: 0; overflow-wrap: anywhere; }
+.admin-product-editor .variant-field-icon { flex: 0 0 auto; color: var(--bbs-text-muted); font-size: 13px; font-weight: 400; }
+.admin-products-page.admin-product-editor .variant-draft-table :is(.form-control, .form-select) { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; height: 40px; min-height: 40px; border-radius: 6px; font-size: 13px; line-height: 1.5; }
+.admin-product-editor .variant-draft-editor :is(input, select) { margin-top: 4px; }
+.admin-products-page.admin-product-editor .variant-draft-card-header .variant-opening-stock { max-width: 100px; }
+.admin-product-editor .variant-full-sku { grid-column: 1 / -1; }
+.admin-product-editor .variant-save-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--bbs-border); }
+.admin-product-editor .variant-save-actions p { min-width: 0; margin: 0; color: var(--bbs-text-muted); font-size: 12px; overflow-wrap: anywhere; }
+.admin-product-editor .variant-save-actions .btn, .admin-product-editor .variant-reload { min-height: 40px; font-size: 13px; }
+.admin-product-editor .variant-save-actions .btn { margin-inline-start: auto; max-width: 100%; white-space: normal; }
+.admin-product-editor .variant-row-errors { margin: 5px 0 0; padding: 0; list-style: none; color: var(--bbs-danger); font-size: 12px; line-height: 1.5; font-weight: 400; }
+.admin-product-editor .admin-variant-form { min-width: 0; }
+.admin-product-editor .product-variant-drafts :is(button, input, select, summary, [tabindex]):focus-visible { outline: 2px solid var(--bbs-primary); outline-offset: 2px; }
+@container variant-drafts (min-width: 520px) {
+  .admin-product-editor :is(.variant-draft-pricing-grid, .variant-draft-inventory-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-product-editor .variant-draft-card-header { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "identity identity actions" "pricing stock status"; }
+}
+@container variant-drafts (min-width: 760px) {
+  .admin-product-editor :is(.variant-draft-pricing-grid, .variant-draft-inventory-grid) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 575.98px) {
+  .admin-product-editor .variant-options-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}

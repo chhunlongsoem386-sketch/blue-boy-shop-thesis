@@ -1,0 +1,53 @@
+.telegram-aba-payment .telegram-shop__content { max-width: 520px; min-width: 0; overflow-wrap: anywhere; }
+.telegram-aba-payment a { color: var(--bbs-link); }
+.telegram-aba-payment__header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px; }
+.telegram-aba-payment__header > a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: .9rem; text-decoration: none; }
+.telegram-aba-payment__header .telegram-language-selector { margin: 0; }
+.telegram-aba-payment__header .telegram-language-selector > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.telegram-aba-payment h1 { font-size: clamp(1.5rem, 5vw, 1.9rem); line-height: 1.4; margin: 0 0 10px; letter-spacing: -.025em; }
+.telegram-aba-payment__subtitle { color: var(--bbs-text-secondary); font-size: .9rem; line-height: 1.7; margin: 0 0 22px; }
+.telegram-aba-payment__card { padding: 24px; border: 1px solid var(--bbs-border); border-radius: 24px; background: var(--bbs-surface); box-shadow: 0 12px 35px rgba(0,0,0,.06); }
+.telegram-aba-payment__brands { display: flex; justify-content: center; align-items: center; gap: 12px; }
+.telegram-aba-payment__brands img { width: 66px; height: 38px; object-fit: contain; padding: 5px; border-radius: 8px; background: #fff; }
+.telegram-aba-payment__amount { display: grid; gap: 4px; text-align: center; margin: 22px 0; }
+.telegram-aba-payment__amount > span { color: var(--bbs-text-secondary); font-size: .85rem; }
+.telegram-aba-payment__amount strong { font-size: clamp(1.65rem, 7vw, 2.25rem); line-height: 1.4; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.telegram-aba-payment__qr-surface { max-width: 320px; padding: 10px; margin: 0 auto; background: white; border-radius: 14px; }
+.telegram-aba-payment__qr { display: block; width: 100%; height: auto; object-fit: contain; }
+.telegram-aba-payment__countdown { display: flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; max-width: 100%; margin: 18px auto; padding: 8px 12px; border: 1px solid var(--bbs-border); border-radius: 24px; color: var(--bbs-link); font-size: .85rem; font-variant-numeric: tabular-nums; text-align: center; }
+.telegram-aba-payment button, .telegram-aba-payment__success-actions a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 14px; border: 1px solid var(--bbs-border); border-radius: 12px; background: var(--bbs-surface); color: var(--bbs-text); font: inherit; cursor: pointer; text-decoration: none; line-height: 1.5; }
+.telegram-aba-payment button:disabled { opacity: .55; cursor: default; }
+.telegram-aba-payment :is(button,a,textarea):focus-visible { outline: 2px solid var(--bbs-link); outline-offset: 3px; }
+.telegram-aba-payment__utilities { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 22px 0 16px; }
+.telegram-aba-payment .telegram-aba-payment__save { background: var(--tg-theme-button-color, #2563eb); color: var(--tg-theme-button-text-color, #fff); border-color: var(--tg-theme-button-color, #2563eb); }
+.telegram-aba-payment__utilities button { font-size: .88rem; }
+.telegram-aba-payment__details { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--bbs-border); }
+.telegram-aba-payment__details h2 { font-size: .95rem; margin: 0 0 12px; }
+.telegram-aba-payment__details dl { margin: 0; font-size: .85rem; }
+.telegram-aba-payment__details dl > div { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 12px; align-items: center; padding: 5px 0; }
+.telegram-aba-payment__details dt { color: var(--bbs-text-secondary); font-weight: 400; }
+.telegram-aba-payment__details dd { min-width: 0; margin: 0; display: flex; align-items: center; justify-content: flex-end; gap: 4px; text-align: end; user-select: text; }
+.telegram-aba-payment__details button { padding: 10px; min-width: 44px; flex: 0 0 44px; border: 0; background: transparent; color: var(--bbs-link); }
+.telegram-aba-payment__reference { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: text; }
+.telegram-aba-payment__feedback { font-size: .85rem; line-height: 1.7; color: var(--bbs-text-secondary); }
+.telegram-aba-payment__feedback > i { margin-inline-end: 6px; color: var(--bbs-link); }
+.telegram-aba-payment__feedback textarea { display: block; box-sizing: border-box; width: 100%; margin-top: 10px; padding: 12px; resize: vertical; border: 1px solid var(--bbs-border); border-radius: 10px; background: var(--bbs-surface); color: var(--bbs-text); font: inherit; user-select: text; }
+.telegram-aba-payment__outcome { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 22px 0 10px; font-size: 1.25rem; text-align: center; }
+.telegram-aba-payment__outcome i { color: var(--bbs-link); }
+.telegram-aba-payment__success-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+@media (max-width: 380px) {
+  .telegram-aba-payment__card { padding: 16px; border-radius: 20px; }
+  .telegram-aba-payment__utilities { grid-template-columns: minmax(0,1fr); }
+  .telegram-aba-payment__details dl > div { grid-template-columns: minmax(0,1fr); gap: 0; }
+  .telegram-aba-payment__details dd { justify-content: flex-start; text-align: start; }
+}
+
+/* Approved-only presentation; pending and recovery surfaces remain unchanged. */
+.telegram-aba-payment__header--approved { justify-content: flex-end; margin-bottom: 16px; }
+.telegram-aba-payment__confirmed { text-align: center; }
+.telegram-aba-payment__confirmed-icon { display: block; font-size: 38px; line-height: 1; color: var(--bbs-success); margin: 4px 0 18px; }
+.telegram-aba-payment__confirmed h1 { font-size: clamp(1.4rem, 5vw, 1.75rem); margin-bottom: 10px; }
+.telegram-aba-payment__confirmed-message, .telegram-aba-payment__confirmed-order { color: var(--bbs-text-secondary); font-size: .9rem; line-height: 1.7; margin: 0; }
+.telegram-aba-payment__confirmed .telegram-aba-payment__amount { margin: 22px 0 6px; }
+.telegram-aba-payment__confirmed .telegram-aba-payment__success-actions { display: grid; gap: 10px; margin: 24px 0 0; }
+.telegram-aba-payment__confirmed .telegram-aba-payment__view-order { background: var(--tg-theme-button-color, #2563eb); color: var(--tg-theme-button-text-color, #fff); border-color: var(--tg-theme-button-color, #2563eb); }

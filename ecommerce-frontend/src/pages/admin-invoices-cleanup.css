@@ -1,0 +1,56 @@
+.admin-invoices-page.invoices-cleanup { min-width: 0; gap: 12px; }
+.admin-invoices-page.invoices-cleanup .admin-invoices-header { padding: 16px; gap: 12px; flex-direction: row; flex-wrap: wrap; }
+.admin-invoices-page.invoices-cleanup .admin-invoices-header h1 { font-size: 26px; }
+.admin-invoices-page.invoices-cleanup .admin-invoices-refresh { min-height: 36px; width: auto; }
+.admin-invoices-page.invoices-cleanup .admin-invoices-summary-grid { gap: 8px; }
+.admin-invoices-page.invoices-cleanup .admin-invoice-summary-card { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; min-height: 0; padding: 14px; gap: 2px 10px; }
+.admin-invoices-page.invoices-cleanup .admin-invoice-summary-card i { grid-row: 1 / 3; width: 28px; height: 28px; font-size: 15px; }
+.admin-invoices-page.invoices-cleanup .admin-invoice-summary-card span { font-size: 13px; line-height: 1.4; text-transform: none; }
+.admin-invoices-page.invoices-cleanup .admin-invoice-summary-card strong { grid-column: 2; font-size: 24px; line-height: 1.2; overflow-wrap: anywhere; }
+.admin-invoices-page.invoices-cleanup .admin-invoices-filter-panel { padding: 16px; }
+.admin-invoices-page.invoices-cleanup .admin-panel-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; padding-bottom: 8px; }
+.admin-invoices-page.invoices-cleanup .admin-panel-header h2 { margin: 0; font-size: 18px; }
+.admin-invoices-page.invoices-cleanup .admin-invoices-result-count { font-size: 13px; color: var(--bbs-text-muted, #64748b); }
+.admin-invoices-page.invoices-cleanup .admin-invoices-filter-grid { grid-template-columns: minmax(300px, 2.4fr) minmax(110px, .8fr) minmax(180px, 1.2fr) repeat(2, minmax(135px, 1fr)) auto; gap: 12px; }
+.admin-invoices-page.invoices-cleanup .admin-invoices-table { min-width: 1080px; width: 100%; table-layout: fixed; }
+.admin-invoices-page.invoices-cleanup .admin-invoices-table th:nth-child(1) { width: 15%; }
+.admin-invoices-page.invoices-cleanup .admin-invoices-table th:nth-child(2) { width: 21%; }
+.admin-invoices-page.invoices-cleanup .admin-invoices-table th:nth-child(3) { width: 7%; }
+.admin-invoices-page.invoices-cleanup .admin-invoices-table th:nth-child(4) { width: 10%; }
+.admin-invoices-page.invoices-cleanup .admin-invoices-table th:nth-child(5) { width: 15%; }
+.admin-invoices-page.invoices-cleanup .admin-invoices-table th:nth-child(6) { width: 9%; }
+.admin-invoices-page.invoices-cleanup .admin-invoices-table th:nth-child(7) { width: 10%; }
+.admin-invoices-page.invoices-cleanup .admin-invoices-table th:nth-child(8) { width: 13%; }
+.admin-invoices-page.invoices-cleanup .admin-invoices-table thead th,
+.admin-invoices-page.invoices-cleanup .admin-invoices-table tbody td { padding: 10px; }
+.admin-invoices-page.invoices-cleanup .admin-invoices-table thead th { white-space: normal; text-transform: none; line-height: 1.4; }
+.admin-invoices-page.invoices-cleanup .admin-invoice-customer { gap: 2px; }
+.admin-invoices-page.invoices-cleanup .admin-invoice-customer strong { overflow-wrap: anywhere; }
+.admin-invoices-page.invoices-cleanup .admin-invoice-customer small { font-weight: 400; }
+.admin-invoices-page.invoices-cleanup .admin-invoice-email { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-invoices-page.invoices-cleanup .admin-invoice-payment > span { font-weight: 800; }
+.admin-invoices-page.invoices-cleanup .admin-invoice-verification { display: inline-flex; align-items: center; gap: 4px; width: fit-content; max-width: 100%; padding: 4px 6px; border-radius: 6px; font-size: 11px; line-height: 1.4; font-weight: 600; color: var(--bbs-text-muted, #64748b); background: var(--bbs-page-bg, #f8fafc); }
+.admin-invoices-page.invoices-cleanup .admin-invoice-verification.is-checked { color: #166534; background: #ecfdf5; }
+.admin-invoices-page.invoices-cleanup .admin-invoice-verification i { flex-shrink: 0; }
+.admin-invoices-page.invoices-cleanup .admin-invoice-actions { gap: 6px; }
+.admin-invoices-page.invoices-cleanup .admin-invoice-actions .btn,
+.admin-invoices-page.invoices-cleanup .admin-invoice-mobile-actions .btn { min-height: 34px; padding: 5px 8px; font-size: 12px; }
+.admin-invoices-page.invoices-cleanup .admin-invoices-state { min-height: 0; padding: 24px 16px; gap: 8px; font-size: 14px; }
+.admin-invoices-page.invoices-cleanup .admin-invoices-state i { font-size: 24px; }
+.admin-invoices-page.invoices-cleanup .admin-invoice-mobile-card { padding: 12px; }
+.admin-invoices-page.invoices-cleanup .admin-invoice-mobile-head { padding-bottom: 8px; }
+.admin-invoices-page.invoices-cleanup .admin-invoice-mobile-body { padding: 8px 0; gap: 8px; }
+@media (max-width: 1399.98px) {
+  .admin-invoices-page.invoices-cleanup .admin-invoices-filter-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .admin-invoices-page.invoices-cleanup .admin-invoices-filter-search { grid-column: span 2; }
+}
+@media (max-width: 991.98px) {
+  .admin-invoices-page.invoices-cleanup .admin-invoices-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-invoices-page.invoices-cleanup .admin-invoices-filter-search,
+  .admin-invoices-page.invoices-cleanup .admin-invoices-filter-clear { grid-column: 1 / -1; }
+}
+@media (max-width: 399.98px) {
+  .admin-invoices-page.invoices-cleanup .admin-invoices-summary-grid,
+  .admin-invoices-page.invoices-cleanup .admin-invoices-filter-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-invoices-page.invoices-cleanup .admin-invoices-filter-search { grid-column: auto; }
+}

@@ -1,0 +1,43 @@
+.telegram-mini-app.telegram-address-create { display: block; min-height: 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px)); text-align: left; }
+.telegram-address-create__content { max-width: 600px; min-width: 0; margin: 0 auto; overflow-wrap: anywhere; line-height: 1.55; }
+.telegram-address-create h1 { font-size: clamp(1.25rem, 4vw, 1.5rem); font-weight: 700; line-height: 1.45; margin: 8px 0 14px; }
+.telegram-address-create a { display: inline-flex; align-items: center; min-height: 44px; color: var(--bbs-link); text-decoration: none; }
+.telegram-address-create a:hover, .telegram-address-create a:active { text-decoration: none; }
+.telegram-address-create__back { gap: 8px; padding: 6px 8px; border-radius: 10px; font-size: .875rem; font-weight: 600; }
+.telegram-address-create__back .bi { flex-shrink: 0; }
+.telegram-address-create__back:hover, .telegram-address-create__back:active { background: var(--bbs-surface); }
+.telegram-address-create__section { min-width: 0; padding: 12px; border: 1px solid var(--bbs-border); border-radius: 14px; background: var(--bbs-surface); }
+.telegram-address-create__section + .telegram-address-create__section { margin-top: 12px; }
+.telegram-address-create fieldset { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.telegram-address-create legend { float: none; display: flex; align-items: baseline; gap: 7px; width: 100%; margin: 0 0 10px; padding: 0; font-size: 1rem; font-weight: 650; line-height: 1.5; }
+.telegram-address-create legend .bi { flex-shrink: 0; color: var(--bbs-link); }
+.telegram-address-create label { display: block; margin-bottom: 4px; font-size: .875rem; line-height: 1.5; }
+.telegram-address-create input, .telegram-address-create select, .telegram-address-create textarea, .telegram-address-create button { min-height: 44px; padding: 8px 10px; border: 1px solid var(--bbs-border); border-radius: 10px; background: var(--bbs-page-bg); color: var(--bbs-text); font: inherit; font-size: 1rem; line-height: 1.5; }
+.telegram-address-create input, .telegram-address-create select, .telegram-address-create textarea { width: 100%; min-width: 0; }
+.telegram-address-create textarea { min-height: 76px; resize: vertical; }
+.telegram-address-create small { display: block; margin-top: 4px; color: var(--bbs-text-secondary); font-size: .75rem; line-height: 1.5; }
+.telegram-address-create .shipping-location-trigger { min-height: 44px; padding: 8px 10px; font-size: .9375rem; line-height: 1.5; }
+.telegram-address-create .shipping-location-trigger .bi { flex-shrink: 0; color: var(--bbs-link); }
+/* The prefix never shrinks/wraps; the national-number input takes the remaining width. */
+.telegram-address-create__phone { display: flex; flex-wrap: nowrap; min-width: 0; align-items: center; border: 1px solid var(--bbs-border); border-radius: 10px; background: var(--bbs-page-bg); }
+.telegram-address-create__phone > span { flex: 0 0 auto; white-space: nowrap; padding: 0 10px; border-right: 1px solid var(--bbs-border); color: var(--bbs-text-secondary); font-size: .9375rem; }
+.telegram-address-create__phone > input { flex: 1 1 0%; width: 0; min-width: 0; min-height: 42px; border: 0; background: transparent; }
+.telegram-address-create__phone:focus-within { outline: 2px solid var(--bbs-link); outline-offset: 2px; }
+.telegram-address-create__phone > input:focus-visible { outline: none; }
+.telegram-address-create .telegram-address-create__save { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 12px; padding: 10px 14px; border: 0; border-radius: 12px; background: var(--tg-theme-button-color, var(--bbs-primary)); color: var(--tg-theme-button-text-color, #fff); font-weight: 600; }
+.telegram-address-create__save .bi { flex-shrink: 0; }
+.telegram-address-create :disabled { opacity: .65; }
+.telegram-address-create :focus-visible { outline: 2px solid var(--bbs-link); outline-offset: 2px; }
+.telegram-address-create [aria-invalid="true"] { border-width: 2px; }
+.telegram-address-create [role="alert"] { margin: 8px 0 0; font-size: .8125rem; line-height: 1.5; }
+.telegram-address-create .telegram-address-create__default { display: flex; gap: 8px; align-items: center; min-height: 44px; margin-bottom: 0; cursor: pointer; }
+.telegram-address-create__default input[type="checkbox"] { width: 18px; height: 18px; min-height: 18px; margin: 0; padding: 0; flex: 0 0 18px; accent-color: var(--bbs-link); }
+.telegram-address-create__default span { min-width: 0; }
+/* Keep the shared portaled dialog inside this page's live Telegram theme scope. */
+.telegram-address-create .my-profile.profile-action-modal { background: var(--bbs-surface); color: var(--bbs-text); border-color: var(--bbs-border); box-shadow: var(--bbs-shadow); }
+.telegram-address-create .profile-action-header { border-color: var(--bbs-border); }
+.telegram-address-create .profile-action-header h2 { color: var(--bbs-text); font-size: 1.25rem; }
+.telegram-address-create .shipping-location-steps button[aria-current="step"],
+.telegram-address-create .shipping-location-options button[aria-pressed="true"] { color: var(--bbs-link); border-color: var(--bbs-link); }
+.telegram-address-create .shipping-location-options button { width: 100%; }
+.telegram-address-create .shipping-location-options button[aria-pressed="true"] { background: var(--bbs-page-bg); }

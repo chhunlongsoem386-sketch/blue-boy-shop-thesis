@@ -1,0 +1,118 @@
+// @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { MemoryRouter, useLocation } from 'react-router-dom';
+import axios from 'axios';
+import Navbar from './Navbar';
+import ProductAdmin from '../ProductAdmin';
+vi.mock('axios', () => ({ default: { get: vi.fn() } }));
+vi.mock('./SoundToggle', () => ({ default: () => null }));
+vi.mock('./UserAvatar', () => ({ default: () => <span>Avatar</span> }));
+vi.mock('./ProfilePhotoDialog', () => ({ default: () => null }));
+vi.mock('../utils/sounds', () => ({ playSuccess: vi.fn(), playError: vi.fn(), playAddToCart: vi.fn() }));
+function Location() { const location = useLocation(); return <p data-testid="location">{location.pathname}{location.search}</p>; }
+const products = [{ id: 49, name: 'Fixture Shirt', category_id: 1, category: { id: 1, name: 'Clothes' }, is_active: true, image_url: '/shirt.jpg', selling_price: 22 }];
+beforeEach(() => {
+  vi.stubGlobal('innerWidth', 375); vi.stubGlobal('scrollY', 0);
+  axios.get.mockImplementation(url => Promise.resolve({ data: url === '/products' ? products : url === '/cart' ? [{ quantity: 4, product: products[0] }] : [{ id: 1, name: 'Clothes' }] }));
+});
+afterEach(() => { cleanup(); localStorage.clear(); vi.resetAllMocks(); vi.unstubAllGlobals(); });
+function setup(home = false) {
+  return render(<MemoryRouter initialEntries={['/home']}><Navbar lang="EN" setLang={() => {}} />{home && <ProductAdmin mode="shop" lang="EN" />}<Location /></MemoryRouter>);
+}
+it('Home omits only the large search and keeps the hero, categories and product sections', async () => {
+  const { container } = setup(true);
+  expect(await screen.findByRole('region', { name: 'Featured products slideshow' })).toBeInTheDocument();
+  expect(container.querySelector('.home-search-bar')).toBeNull();
+  expect(container.querySelector('.home-top-search')).toBeNull();
+  expect(container.querySelector('.shop-category-strip')).toBeInTheDocument();
+  expect(container.querySelector('.shop-products-carousel')).toBeInTheDocument();
+  expect(within(container.querySelector('.shop-products-carousel')).getByText('Fixture Shirt')).toBeInTheDocument();
+  expect(container.querySelector('.shop-page-shell').firstElementChild).toHaveClass('home-slideshow');
+  expect(container.querySelector('.compact-scroll-search')).toBeInTheDocument();
+});
+it('preserves compact-header search and its existing Home query navigation', async () => {
+  const { container } = setup();
+  const form = container.querySelector('.compact-scroll-search');
+  fireEvent.change(within(form).getByRole('searchbox'), { target: { value: 'blue shirt' } });
+  fireEvent.submit(form);
+  expect(screen.getByTestId('location')).toHaveTextContent('/home?search=blue%20shirt');
+  await act(async () => {});
+});
+it('mobile cart retains its quantity badge, updates through cartUpdated and navigates to cart', async () => {
+  localStorage.setItem('cart', JSON.stringify([{ quantity: 2, price: 22 }, { quantity: 3, price: 10 }]));
+  const { container } = setup();
+  const cart = container.querySelector('.main-mobile-cart');
+  await waitFor(() => expect(cart.querySelector('b')).toHaveTextContent('5'));
+  expect(cart).toHaveAccessibleName('Cart');
+  expect(cart).toHaveAttribute('href', '/cart');
+  expect(cart.querySelector('.bi-cart3')).toHaveAttribute('aria-hidden', 'true');
+  localStorage.setItem('cart', JSON.stringify([{ quantity: 1, price: 22 }]));
+  act(() => window.dispatchEvent(new Event('cartUpdated')));
+  await waitFor(() => expect(cart.querySelector('b')).toHaveTextContent('1'));
+  fireEvent.click(cart);
+  expect(screen.getByTestId('location')).toHaveTextContent('/cart');
+});
+it('keeps authenticated cart data and scrolled-cart navigation unchanged', async () => {
+  localStorage.setItem('token', 'fixture-token');
+  localStorage.setItem('user', JSON.stringify({ role: 'customer', name: 'Customer' }));
+  const { container } = setup();
+  const cart = container.querySelector('.compact-scroll-cart');
+  await waitFor(() => expect(cart.querySelector('b')).toHaveTextContent('4'));
+  expect(within(cart).getByText('$88.00')).toBeInTheDocument();
+  expect(axios.get).toHaveBeenCalledWith('/cart');
+  fireEvent.click(cart);
+  expect(screen.getByTestId('location')).toHaveTextContent('/cart');
+});
+it('keeps the compact drawer toggle state and marks its current route', async () => {
+  vi.stubGlobal('scrollY', 140);
+  const { container } = setup();
+  const menu = container.querySelector('.compact-scroll-menu');
+  expect(menu).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(menu);
+  expect(menu).toHaveAttribute('aria-expanded', 'true');
+  expect(await container.querySelector('.compact-scroll-dropdown.is-open')).toBeInTheDocument();
+  const homeLink = container.querySelector('.compact-scroll-link.is-active');
+  expect(homeLink).toHaveAttribute('aria-current', 'page');
+  fireEvent.click(menu);
+  expect(menu).toHaveAttribute('aria-expanded', 'false');
+});
+it('responsive header retains mobile cart, avatar/menu and desktop/scrolled behavior', async () => {
+  localStorage.setItem('user', JSON.stringify({ role: 'customer', name: 'Customer' }));
+  const { container } = setup();
+  await waitFor(() => expect(container.querySelector('.customer-mobile-avatar')).toBeInTheDocument());
+  expect(container.querySelector('.main-mobile-cart')).toBeInTheDocument();
+  expect(container.querySelector('.menu-btn')).toHaveStyle({ height: '44px' });
+  vi.stubGlobal('innerWidth', 1024);
+  act(() => window.dispatchEvent(new Event('resize')));
+  expect(container.querySelector('.main-mobile-cart')).toBeNull();
+  expect(container.querySelector('.compact-scroll-cart')).toBeInTheDocument();
+  vi.stubGlobal('scrollY', 140);
+  act(() => window.dispatchEvent(new Event('scroll')));
+  expect(container.querySelector('.compact-scroll-navbar')).toHaveClass('is-visible');
+});
+
+
+it.each([false, true])('groups Cart and Menu together without reserved profile space (customer=%s)', async customer => {
+  if (customer) localStorage.setItem('user', JSON.stringify({ role: 'customer', name: 'Customer' }));
+  const { container } = setup();
+  await act(async () => {});
+  const group = container.querySelector('.customer-mobile-actions');
+  const cart = within(group).getByRole('link', { name: 'Cart' });
+  const menu = within(group).getByRole('button', { name: 'Menu' });
+  expect(cart.nextElementSibling).toBe(menu);
+  expect(group.children).toHaveLength(customer ? 3 : 2);
+  expect(menu).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(menu);
+  expect(menu).toHaveAttribute('aria-expanded', 'true');
+  expect(menu.querySelector('.bi-x-lg')).toBeInTheDocument();
+  fireEvent.click(menu);
+  expect(menu).toHaveAttribute('aria-expanded', 'false');
+  expect(group.parentElement.firstElementChild).toHaveStyle({ flex: '1 1 auto', minWidth: '0' });
+  vi.stubGlobal('innerWidth', 1024);
+  act(() => window.dispatchEvent(new Event('resize')));
+  expect(container.querySelector('.customer-mobile-actions')).toBeNull();
+  expect(container.querySelector('.main-mobile-cart')).toBeNull();
+  expect(container.querySelector('.customer-main-navbar .container-fluid')).toHaveStyle({ position: 'absolute' });
+});

@@ -1,0 +1,27 @@
+.bbs-google-signin { margin: 0 0 22px; }
+.bbs-google-button { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 48px; padding: 10px 16px; border: 1px solid #cbd5e1; border-radius: 10px; color: #334155; background: white; font-weight: 600; line-height: 1.8; }
+.bbs-google-button svg { flex-shrink: 0; }
+.bbs-google-button:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; }
+.bbs-google-button:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.bbs-google-button:disabled { opacity: .65; cursor: wait; }
+.bbs-google-hint { margin: 8px 0 16px; color: #64748b; font-size: 12px; text-align: center; line-height: 1.8; }
+.bbs-google-divider { display: flex; align-items: center; gap: 12px; color: #64748b; font-size: 13px; text-align: center; }
+.bbs-google-divider::before, .bbs-google-divider::after { content: ""; flex: 1; height: 1px; background: #e2e8f0; }
+.bbs-google-complete { display: grid; gap: 16px; min-width: 0; overflow-wrap: anywhere; line-height: 1.7; }
+.google-complete-status { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--bbs-text-muted, #64748b); font-size: 14px; }
+.google-complete-message { display: grid; gap: 12px; padding: 14px; border: 1px solid #fed7aa; border-radius: 8px; background: #fff7ed; color: #9a3412; text-align: center; }
+.google-complete-message p { margin: 0; }
+.google-complete-message strong { display: block; margin-bottom: 4px; color: #7c2d12; font-size: 15px; }
+.google-complete-warning { width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; justify-self: center; border-radius: 50%; background: #ffedd5; color: #c2410c; font-size: 23px; }
+.google-complete-email { margin: 0; color: var(--bbs-text, #0f172a); text-align: center; }
+.google-complete-actions { display: grid; gap: 10px; text-align: center; }
+.google-complete-actions > a:not(.google-complete-primary) { color: var(--bbs-primary, #2563eb); font-size: 13px; font-weight: 600; text-decoration: none; }
+.google-complete-actions > a:not(.google-complete-primary):hover { text-decoration: underline; text-underline-offset: 3px; }
+.google-complete-primary { min-height: 46px; text-decoration: none; }
+html[data-theme="dark"] .google-complete-message { border-color: #7c2d12; background: #2a1712; color: #fdba74; }
+html[data-theme="dark"] .google-complete-message strong { color: #ffedd5; }
+html[data-theme="dark"] .google-complete-warning { background: #431f13; color: #fb923c; }
+@media (max-width: 430px) {
+  .google-complete-page .login-card { padding-inline: 16px; }
+  .google-complete-message { padding: 12px 10px; }
+}

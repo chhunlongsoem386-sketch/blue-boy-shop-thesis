@@ -1,0 +1,86 @@
+/* Opt-in presentation only; the shell retains its natural height and final width. */
+.login-entrance-stage { --mascot-size: 224px; position: relative; width: min(460px, 100%); min-width: 0; }
+.login-entrance-stage > .login-shell { width: 100%; }
+.login-entrance-mascot {
+  display: none;
+  position: absolute;
+  width: var(--mascot-size);
+  height: var(--mascot-size);
+  /* Frame 8's rightmost visible pixel is 352/512; leave a 6px border gap. */
+  left: calc(var(--mascot-size) * -.6875 - 6px);
+  bottom: 32px;
+  pointer-events: none;
+  user-select: none;
+}
+.login-entrance-stage .bbs-login-mascot { width: 100%; height: 100%; }
+.login-entrance-stage[data-entrance="running"] > .login-shell {
+  animation: bbs-login-card-mobile 320ms ease-out both;
+}
+@keyframes bbs-login-card-mobile {
+  from { opacity: .7; transform: translate3d(0, 6px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+/* Enough room for the decoration and its travel, without viewport overflow. */
+@media (min-width: 1000px) {
+  .login-entrance-mascot { display: block; }
+  .login-entrance-stage .bbs-login-mascot {
+    background-image: url("/images/bbs-login-mascot-sprite.png");
+    background-repeat: no-repeat;
+    background-size: 800% 100%;
+    background-position: 100% 0;
+  }
+  .login-entrance-stage[data-entrance="running"] .bbs-login-mascot {
+    animation: bbs-login-poses 1400ms steps(7, end) both;
+  }
+  .login-entrance-stage[data-entrance="running"] > .login-shell {
+    animation: bbs-login-card-enter 1400ms ease-in-out both;
+  }
+  .login-entrance-stage[data-entrance="running"] > .login-entrance-mascot {
+    animation: bbs-login-mascot-enter 1400ms ease-in-out both;
+  }
+}
+@media (min-width: 1280px) {
+  .login-entrance-stage { --mascot-size: 276px; }
+  .login-entrance-mascot {
+    left: calc(var(--mascot-size) * -.6875 - 4px);
+    bottom: 64px;
+  }
+}
+/* Eight cells: enter, walk A, walk B, walk A, reach, push A, push B, final. */
+@keyframes bbs-login-poses {
+  from { background-position: 0% 0; }
+  to { background-position: 100% 0; }
+}
+@keyframes bbs-login-card-enter {
+  0%, 42.857143% { opacity: .85; transform: translate3d(-48px, 0, 0); }
+  57.142857% { opacity: 1; transform: translate3d(-40px, 0, 0); }
+  71.428571% { transform: translate3d(-14px, 0, 0); }
+  85.714286% { transform: translate3d(0, 0, 0); }
+  92.857143% { transform: translate3d(3px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes bbs-login-mascot-enter {
+  0%, 7% { opacity: 0; transform: translate3d(-100px, 0, 0); }
+  28.571429% { opacity: 1; transform: translate3d(-94px, 0, 0); }
+  42.857143% { transform: translate3d(-90px, 0, 0); }
+  /* Compensate for the reach/push hands at x=450, 461 and 477 in their cells. */
+  57.142857% { transform: translate3d(calc(-40px - var(--mascot-size) * .19140625), 0, 0); }
+  71.428571% { transform: translate3d(calc(-14px - var(--mascot-size) * .212890625), 0, 0); }
+  85.714286% { transform: translate3d(calc(var(--mascot-size) * -.244140625), 0, 0); }
+  /* Keep the extended hand outside the card until the standing frame replaces it. */
+  92.857143% {
+    transform: translate3d(calc(3px - var(--mascot-size) * .244140625), 0, 0);
+    animation-timing-function: steps(1, end);
+  }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-entrance-stage[data-entrance] > .login-shell,
+  .login-entrance-stage[data-entrance] > .login-entrance-mascot,
+  .login-entrance-stage[data-entrance] .bbs-login-mascot {
+    animation: none;
+    transform: none;
+    opacity: 1;
+  }
+  .login-entrance-stage[data-entrance] .bbs-login-mascot { background-position: 100% 0; }
+}

@@ -1,0 +1,410 @@
+/* Phase 3 — customer presentation only. Dark-only, screen-only overrides.
+   Customer hooks isolate shared admin order/dialog styles. Native dialog sizing,
+   scroll locking, security flows, QR/image pixels and print styles are untouched. */
+@media screen {
+  html[data-theme="dark"] .cart-page,
+  html[data-theme="dark"] .checkout-page,
+  html[data-theme="dark"] .my-profile,
+  html[data-theme="dark"] .customer-order-history,
+  html[data-theme="dark"] .customer-order-detail,
+  html[data-theme="dark"] .order-success-page,
+  html[data-theme="dark"] .customer-aba-payment,
+  html[data-theme="dark"] .customer-auth-page,
+  html[data-theme="dark"] .login-page,
+  html[data-theme="dark"] .bbs-register-page,
+  html[data-theme="dark"] .bbs-google-complete,
+  html[data-theme="dark"] .customer-profile-photo-dialog {
+    color: var(--bbs-text);
+  }
+
+  html[data-theme="dark"] .login-page,
+  html[data-theme="dark"] .bbs-register-page {
+    background: var(--bbs-page-bg);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.card, .card-header, .checkout-blue-card, .checkout-card, .checkout-form-section, .my-profile-card, .order-success-card, .success-section, .success-bank-card, .payment-simulator-card, .login-shell, .login-card, .bbs-register-card, .admin-order-detail-header, .admin-order-detail-card, .admin-order-detail-items-table) {
+    background: var(--bbs-surface); color: var(--bbs-text); border-color: var(--bbs-border); box-shadow: var(--bbs-shadow);
+  }
+
+  html[data-theme="dark"] .my-profile.profile-action-modal,
+  html[data-theme="dark"] .customer-profile-photo-dialog,
+  html[data-theme="dark"] .bbs-google-complete {
+    background: var(--bbs-surface); color: var(--bbs-text); border-color: var(--bbs-border); box-shadow: var(--bbs-shadow);
+  }
+
+  html[data-theme="dark"] .my-profile.profile-action-modal::backdrop,
+  html[data-theme="dark"] .customer-profile-photo-dialog::backdrop {
+    background: rgba(4, 10, 20, .72);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.profile-action-header, .cart-total-line, .summary-line, .summary-total, .summary-shipping-block, .order-review-line, .payment-method-option, .admin-order-detail-item-row, .admin-order-detail-items-table, .admin-order-detail-totals > div) {
+    border-color: var(--bbs-border);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.checkout-item-row, .saved-address-card, .saved-address-confirm, .account-recovery-destination, .shipping-brand-option, .order-radio-line, .payment-method-box, .success-detail-item, .success-order-item, .payment-simulator-grid div, .admin-order-detail-stack > div, .admin-order-detail-item-row, .admin-order-detail-totals .grand) {
+    background: var(--bbs-surface-elevated); color: var(--bbs-text); border-color: var(--bbs-border);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(h1, h2, h3, label, .checkout-heading, .checkout-title, .cart-summary-panel h2, .checkout-item-info h3, .checkout-brand-copy strong, .payment-method-option strong, .success-detail-item strong, .success-order-item strong, .success-bank-card p strong, .payment-simulator-grid strong, .login-field label, .bbs-register-field label, .admin-order-detail-stack strong, .admin-order-detail-totals strong) {
+    color: var(--bbs-text);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.checkout-item-info p, .cart-variant-sku, .shipping-option, .checkout-radio, .order-radio-line span, .payment-method-option span, .summary-line, .order-review-line, .admin-order-detail-item-row, .admin-order-detail-sku-cell, .admin-order-detail-variant-cell, .login-register, .profile-photo-filename) {
+    color: var(--bbs-text-secondary);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.checkout-helper, .checkout-muted, .checkout-privacy-note, .checkout-card-header p, .cart-variant-details, .payment-method-option p, .repeat-offer-line span:first-child, .account-help, dt, .success-hero p, .success-detail-item > span, .success-bank-card p span, .success-contact-caption, .success-order-item span, .payment-simulator-header p, .payment-simulator-grid span, .login-card-header p, .login-secure-note, .login-input-wrap > i, .bbs-register-header p, .bbs-google-hint, .bbs-google-divider, .admin-order-detail-stack span, .admin-order-detail-totals span) {
+    color: var(--bbs-text-muted);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.cart-variant-price, .cart-total-line, .summary-total, .order-review-total, .order-review-total span, .order-review-total strong, .success-section h2, .success-bank-card h3, .success-order-item small, .login-form-row a, .login-register a, .bbs-register-login a) {
+    color: var(--bbs-link);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.repeat-offer-line strong, .account-status, .account-verified, .profile-photo-status, .login-secure-note i) {
+    color: var(--bbs-success);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.account-error, .profile-photo-error, .bbs-register-error, .login-error) {
+    color: var(--bbs-danger);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.checkout-notice, .success-payment-note, .success-section-header > span, .payment-simulator-status, .payment-simulator-badge, .login-form-icon, .bbs-register-icon) {
+    background: var(--bbs-surface-elevated); color: var(--bbs-link); border-color: var(--bbs-border);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(input:not([type=radio]):not([type=checkbox]):not([type=range]), select, textarea) {
+    background-color: var(--bbs-input-bg); color: var(--bbs-input-text); border-color: var(--bbs-input-border); caret-color: var(--bbs-input-text);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) input::placeholder,
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) textarea::placeholder {
+    color: var(--bbs-input-placeholder); opacity: 1;
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(select option) {
+    background: var(--bbs-input-bg); color: var(--bbs-input-text);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(input[readonly], input:disabled, select:disabled, textarea:disabled) {
+    background-color: var(--bbs-surface-elevated); color: var(--bbs-text-muted); border-color: var(--bbs-border); opacity: 1;
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(input[type=checkbox], input[type=radio], input[type=range]) {
+    accent-color: var(--bbs-focus);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.login-input-wrap, .bbs-register-input) {
+    background: var(--bbs-input-bg); border-color: var(--bbs-input-border);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.login-input-wrap:focus-within, .bbs-register-input:focus-within) {
+    background: var(--bbs-input-bg); border-color: var(--bbs-focus); box-shadow: 0 0 0 2px var(--bbs-focus);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(input:focus, select:focus, textarea:focus) {
+    border-color: var(--bbs-focus);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(input[aria-invalid=true], select[aria-invalid=true], textarea[aria-invalid=true], .is-invalid) {
+    border-color: var(--bbs-danger);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible) {
+    outline: 2px solid var(--bbs-focus); outline-offset: 3px;
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus) {
+    -webkit-text-fill-color: var(--bbs-input-text); caret-color: var(--bbs-input-text); box-shadow: 0 0 0 1000px var(--bbs-input-bg) inset;
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(input:autofill) {
+    color: var(--bbs-input-text); background-color: var(--bbs-input-bg);
+  }
+
+  html[data-theme="dark"] .checkout-page .checkout-card select {
+    background-image: linear-gradient(45deg, transparent 50%, var(--bbs-link) 50%), linear-gradient(135deg, var(--bbs-link) 50%, transparent 50%);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.form-select) {
+    --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23a8b7cb' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  }
+
+  html[data-theme="dark"] .checkout-page :is(.shipping-brand-option, .order-radio-line):has(input:checked) {
+    background: var(--bbs-surface); border-color: var(--bbs-focus); box-shadow: 0 0 0 2px var(--bbs-focus);
+  }
+
+  html[data-theme="dark"] .checkout-page .payment-method-option:has(input:checked) {
+    border-color: var(--bbs-focus);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.qty-button, .success-btn-outline, .success-qr-close, .payment-simulator-secondary, .bbs-google-button, .login-visibility-btn, .bbs-register-visibility) {
+    background: var(--bbs-surface-elevated); color: var(--bbs-link); border-color: var(--bbs-border-strong);
+  }
+
+  html[data-theme="dark"] .my-profile button,
+  html[data-theme="dark"] .customer-profile-photo-dialog button {
+    background: var(--bbs-surface-elevated); color: var(--bbs-link); border-color: var(--bbs-border-strong);
+  }
+
+  html[data-theme="dark"] .my-profile button.account-primary,
+  html[data-theme="dark"] .customer-profile-photo-dialog .profile-photo-save {
+    background: var(--bbs-primary); border-color: var(--bbs-primary); color: var(--bbs-text-inverse);
+  }
+
+  html[data-theme="dark"] .my-profile button.account-primary:hover,
+  html[data-theme="dark"] .customer-profile-photo-dialog .profile-photo-save:hover {
+    background: var(--bbs-primary-hover);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.qty-danger-button, .checkout-outline-danger, .profile-photo-remove) {
+    background: var(--bbs-surface-elevated); color: var(--bbs-danger); border-color: var(--bbs-danger);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.qty-danger-button:hover, .checkout-outline-danger:hover) {
+    background: var(--bbs-danger); color: var(--bbs-page-bg);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.btn-outline-secondary, .btn-outline-primary, .btn-outline-success) {
+    --bs-btn-color: var(--bbs-link); --bs-btn-border-color: var(--bbs-border-strong); --bs-btn-hover-bg: var(--bbs-primary); --bs-btn-hover-color: var(--bbs-text-inverse); --bs-btn-hover-border-color: var(--bbs-focus); --bs-btn-disabled-color: var(--bbs-text-muted);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.btn-link, a:not([class])) {
+    color: var(--bbs-link);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.saved-address-default, .success-check) {
+    background: var(--bbs-surface-elevated); color: var(--bbs-success);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.text-muted) {
+    color: var(--bbs-text-muted) !important;
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.text-secondary) {
+    color: var(--bbs-text-secondary) !important;
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.text-primary) {
+    color: var(--bbs-link) !important;
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.text-success) {
+    color: var(--bbs-success) !important;
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.text-warning) {
+    color: var(--bbs-warning) !important;
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.text-danger) {
+    color: var(--bbs-danger) !important;
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.success-money) {
+    color: var(--bbs-success) !important;
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.success-status-completed) {
+    color: var(--bbs-success) !important;
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.success-status-pending) {
+    color: var(--bbs-warning) !important;
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.success-status-cancelled) {
+    color: var(--bbs-danger) !important;
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.alert-success) {
+    --bs-alert-bg: var(--bbs-surface-elevated); --bs-alert-color: var(--bbs-success); --bs-alert-border-color: var(--bbs-border);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.badge.bg-success) {
+    background: var(--bbs-surface-elevated) !important; color: var(--bbs-success) !important; border: 1px solid currentColor;
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.alert-warning) {
+    --bs-alert-bg: var(--bbs-surface-elevated); --bs-alert-color: var(--bbs-warning); --bs-alert-border-color: var(--bbs-border);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.badge.bg-warning) {
+    background: var(--bbs-surface-elevated) !important; color: var(--bbs-warning) !important; border: 1px solid currentColor;
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.alert-danger) {
+    --bs-alert-bg: var(--bbs-surface-elevated); --bs-alert-color: var(--bbs-danger); --bs-alert-border-color: var(--bbs-border);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.badge.bg-danger) {
+    background: var(--bbs-surface-elevated) !important; color: var(--bbs-danger) !important; border: 1px solid currentColor;
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.alert-info) {
+    --bs-alert-bg: var(--bbs-surface-elevated); --bs-alert-color: var(--bbs-link); --bs-alert-border-color: var(--bbs-border);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.badge.bg-info) {
+    background: var(--bbs-surface-elevated) !important; color: var(--bbs-link) !important; border: 1px solid currentColor;
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.success-status-completed, .success-status-pending, .success-status-cancelled) {
+    background: var(--bbs-surface-elevated);
+  }
+
+  html[data-theme="dark"] .customer-order-history .table {
+    --bs-table-bg: var(--bbs-surface); --bs-table-color: var(--bbs-text); --bs-table-border-color: var(--bbs-border); --bs-table-striped-bg: var(--bbs-surface-elevated); --bs-table-striped-color: var(--bbs-text);
+  }
+
+  html[data-theme="dark"] .customer-order-detail {
+    --bbs-order-blue: var(--bbs-primary); --bbs-order-blue-dark: var(--bbs-link); --bbs-order-blue-soft: var(--bbs-surface-elevated); --bbs-order-ink: var(--bbs-text); --bbs-order-muted: var(--bbs-text-muted); --bbs-order-border: var(--bbs-border);
+  }
+
+  html[data-theme="dark"] .customer-order-detail .admin-order-detail-status.success {
+    background: var(--bbs-surface-elevated); color: var(--bbs-success);
+  }
+
+  html[data-theme="dark"] .customer-order-detail .admin-order-detail-status.warning {
+    background: var(--bbs-surface-elevated); color: var(--bbs-warning);
+  }
+
+  html[data-theme="dark"] .customer-order-detail .admin-order-detail-status.danger {
+    background: var(--bbs-surface-elevated); color: var(--bbs-danger);
+  }
+
+  html[data-theme="dark"] .customer-order-detail .admin-order-detail-items-head {
+    background: var(--bbs-primary); color: var(--bbs-text-inverse);
+  }
+
+  html[data-theme="dark"] .customer-order-detail .admin-order-detail-actions .btn {
+    background: var(--bbs-surface-elevated); color: var(--bbs-link); border-color: var(--bbs-border-strong);
+  }
+
+  html[data-theme="dark"] .customer-order-detail .admin-order-detail-item-row > div::before {
+    color: var(--bbs-text-muted);
+  }
+
+  html[data-theme="dark"] .customer-aba-payment .payment-simulator-status.status-approved {
+    background: var(--bbs-surface-elevated); color: var(--bbs-success);
+  }
+
+  html[data-theme="dark"] .customer-aba-payment .payment-simulator-status.status-declined {
+    background: var(--bbs-surface-elevated); color: var(--bbs-danger);
+  }
+
+  html[data-theme="dark"] .customer-profile-photo-dialog :is(.profile-photo-preview, .profile-crop-stage) {
+    background: var(--bbs-surface-elevated); color: var(--bbs-link);
+  }
+
+  html[data-theme="dark"] .customer-aba-payment .aba-payment-qr,
+  html[data-theme="dark"] .customer-aba-payment .aba-payment-qr img,
+  html[data-theme="dark"] .order-success-page .success-qr-button,
+  html[data-theme="dark"] .order-success-page .success-qr-modal-card img {
+    background: #ffffff;
+  }
+
+  html[data-theme="dark"] .order-success-page .success-qr-modal-card {
+    background: var(--bbs-surface); color: var(--bbs-text); box-shadow: var(--bbs-shadow);
+  }
+
+  html[data-theme="dark"] .order-success-page .success-qr-modal-card h2 {
+    color: var(--bbs-text);
+  }
+
+  html[data-theme="dark"] .order-success-page .success-qr-modal-card p {
+    color: var(--bbs-text-muted);
+  }
+
+  html[data-theme="dark"] .bbs-google-divider::before, html[data-theme="dark"] .bbs-google-divider::after {
+    background: var(--bbs-border);
+  }
+
+  html[data-theme="dark"] .customer-auth-page {
+    --bbs-auth-success-bg: var(--bbs-surface-elevated); --bbs-auth-success-text: var(--bbs-success); --bbs-auth-focus: var(--bbs-focus); --bbs-auth-border: var(--bbs-input-border);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.order-review-table, .shipping-method-card, .bbs-register-alert) {
+    background: var(--bbs-surface-elevated); border-color: var(--bbs-border); color: var(--bbs-text);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.order-review-head, .order-review-row span, .order-review-row strong, .order-review-line strong, .order-product-link, .shipping-method-card strong) {
+    color: var(--bbs-text);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.order-review-line span, .order-review-shipment > span, .order-variant-sku, .order-variant-details, .order-product-summary small, .shipping-method-card p, .bbs-register-login) {
+    color: var(--bbs-text-muted);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.order-variant-row b, .order-variant-row em) {
+    color: var(--bbs-link);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.order-review-head, .order-review-row, .order-review-line, .order-variant-row, .order-review-shipment) {
+    border-color: var(--bbs-border);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.browse-more-products-btn) {
+    background: var(--bbs-surface-elevated); color: var(--bbs-link); border-color: var(--bbs-border-strong);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.bbs-register-alert, .bbs-register-field-error) {
+    color: var(--bbs-danger);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.bbs-register-input--invalid) {
+    border-color: var(--bbs-danger);
+  }
+
+  html[data-theme="dark"] :is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog) :is(.bbs-google-button:hover:not(:disabled), .qty-button:hover:not(:disabled), .browse-more-products-btn:hover) {
+    background: var(--bbs-surface); border-color: var(--bbs-focus); color: var(--bbs-link);
+  }
+
+  html[data-theme="dark"] .my-profile button:hover:not(:disabled):not(.account-primary) {
+    background: var(--bbs-surface); border-color: var(--bbs-focus);
+  }
+
+  html[data-theme="dark"] body:has(:is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog)) .app-toast {
+    background: var(--bbs-surface-elevated) !important; color: var(--bbs-text) !important; border-color: var(--bbs-border) !important; box-shadow: var(--bbs-shadow) !important; --toastify-text-color-light: var(--bbs-text);
+  }
+
+  html[data-theme="dark"] .customer-order-history .order-delivery-summary {
+    color: var(--bbs-text-secondary);
+  }
+
+  html[data-theme="dark"] .customer-order-history .order-delivery-summary small {
+    color: var(--bbs-text-muted);
+  }
+
+  html[data-theme="dark"] .customer-order-history .order-delivery-summary strong {
+    color: var(--bbs-text-secondary);
+  }
+
+  html[data-theme="dark"] .customer-order-detail .admin-order-detail-hero-icon {
+    background: var(--bbs-surface-elevated); color: var(--bbs-link);
+  }
+
+  html[data-theme="dark"] .customer-order-detail .admin-panel-kicker {
+    color: var(--bbs-link);
+  }
+
+  html[data-theme="dark"] .bbs-register-page .bbs-register-login {
+    border-color: var(--bbs-border);
+  }
+
+  html[data-theme="dark"] body:has(:is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog)) .app-confirm-title {
+    color: var(--bbs-text);
+  }
+
+  html[data-theme="dark"] body:has(:is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog)) .app-confirm-message {
+    color: var(--bbs-text-secondary);
+  }
+
+  html[data-theme="dark"] body:has(:is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog)) .app-confirm-cancel {
+    background: var(--bbs-surface); color: var(--bbs-text);
+  }
+
+  html[data-theme="dark"] body:has(:is(.cart-page, .checkout-page, .my-profile, .customer-order-history, .customer-order-detail, .order-success-page, .customer-aba-payment, .customer-auth-page, .login-page, .bbs-register-page, .bbs-google-complete, .customer-profile-photo-dialog)) .Toastify__close-button {
+    color: var(--bbs-text); opacity: 1;
+  }
+}

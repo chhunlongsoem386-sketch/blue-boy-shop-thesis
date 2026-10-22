@@ -1,0 +1,166 @@
+.shipping-address-page { display: flex; flex-direction: column; min-height: calc(100dvh - 145px); width: min(720px, 100%); margin: 0 auto; padding: 24px 18px 36px; color: var(--bbs-text); }
+.telegram-profile-address.shipping-address-page { display: flex; min-height: calc(100dvh - 70px); width: min(720px, 100%); padding: 16px 12px 28px; background: var(--bbs-page-bg); color: var(--bbs-text); text-align: left; }
+.shipping-address-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.shipping-address-header h1 { font-size: clamp(1.25rem, 4vw, 1.7rem); margin: 0; font-weight: 750; line-height: 1.6; }
+.shipping-address-header > a, .shipping-address-edit, .my-profile.profile-dashboard .profile-dashboard-header > button { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 12px; color: var(--bbs-link); background: var(--bbs-surface-elevated); text-decoration: none; }
+.shipping-address-page button, .shipping-address-page input, .shipping-address-page textarea, .shipping-location-picker button { font: inherit; }
+.shipping-address-card { display: flex; align-items: flex-start; gap: 14px; border: 1px solid var(--bbs-border); border-radius: 16px; background: var(--bbs-surface); color: var(--bbs-text); overflow-wrap: anywhere; }
+.shipping-address-card.is-selected { border: 2px solid var(--bbs-primary); }
+.shipping-address-card > span { min-width: 0; }
+.checkout-address-link { align-items: center; padding: 18px; text-decoration: none; }
+.checkout-address-link:hover { border-color: var(--bbs-primary); color: var(--bbs-text); }
+.checkout-address-link > span { flex: 1; }
+.shipping-address-icon { font-size: 24px; color: var(--bbs-link); }
+.shipping-address-details { display: flex; flex-direction: column; gap: 5px; text-align: left; line-height: 1.65; }
+.shipping-address-label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 5px; }
+.shipping-address-badge { padding: 2px 8px; border-radius: 6px; background: var(--bbs-surface-elevated); color: var(--bbs-link); border: 1px solid var(--bbs-border); font-size: .75rem; }
+.shipping-address-muted { color: var(--bbs-text-muted); font-size: .9rem; }
+.shipping-address-list { display: grid; gap: 14px; }
+.shipping-address-select { background: transparent; color: inherit; border: 0; text-align: left; flex: 1; min-width: 0; padding: 18px; border-radius: 14px; }
+.shipping-address-select:disabled { opacity: .8; }
+.shipping-address-edit { margin: 10px 10px 0 0; }
+.shipping-address-selection { display: block; margin-top: 12px; color: var(--bbs-link); font-size: .85rem; }
+.shipping-address-panel { border: 1px solid var(--bbs-border); background: var(--bbs-surface); border-radius: 16px; padding: 20px; margin: 0 0 16px; min-width: 0; }
+.shipping-address-empty { text-align: center; padding: 38px 20px; }
+.shipping-address-empty > i { display: block; font-size: 38px; color: var(--bbs-link); margin-bottom: 12px; }
+.shipping-address-empty h2 { font-size: 1.15rem; }
+.shipping-address-form legend { float: none; width: auto; padding: 0 6px; margin: 0; font-weight: 700; font-size: 1rem; }
+.shipping-address-form label { display: block; font-size: .9rem; margin: 14px 0 6px; line-height: 1.65; }
+.shipping-address-form input:not([type=radio]):not([type=checkbox]), .shipping-address-form textarea, .shipping-location-trigger { width: 100%; min-height: 48px; border: 1px solid var(--bbs-input-border); border-radius: 10px; background: var(--bbs-input-bg); color: var(--bbs-input-text); padding: 10px 12px; }
+.shipping-address-form textarea { min-height: 88px; resize: vertical; }
+.shipping-address-form [aria-invalid=true] { border-color: var(--bbs-danger) !important; }
+.shipping-address-label-options { display: flex; flex-wrap: wrap; gap: 10px; }
+.shipping-address-label-options label { cursor: pointer; }
+.shipping-address-label-options input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.shipping-address-label-options span { display: block; padding: 10px 22px; border: 1px solid var(--bbs-border-strong); border-radius: 10px; min-height: 44px; }
+.shipping-address-label-options input:checked + span { border-color: var(--bbs-primary); color: var(--bbs-link); background: var(--bbs-surface-elevated); }
+.shipping-address-label-options input:focus-visible + span { outline: 3px solid var(--bbs-focus); outline-offset: 3px; }
+.shipping-address-phone { display: flex; align-items: center; border: 1px solid var(--bbs-input-border); border-radius: 10px; background: var(--bbs-input-bg); }
+.shipping-address-phone > span { padding: 0 12px; border-right: 1px solid var(--bbs-border); }
+.shipping-address-form .shipping-address-phone input { border: 0; min-width: 0; }
+.shipping-address-form .shipping-address-default { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.shipping-address-default input { width: 20px; height: 20px; accent-color: var(--bbs-primary); }
+.shipping-address-page > .shipping-address-actions { margin-top: auto; }
+.shipping-address-actions { position: sticky; bottom: 0; z-index: 5; padding: 16px 0 max(16px, env(safe-area-inset-bottom)); margin-top: 20px; background: var(--bbs-page-bg); }
+.shipping-address-primary, .shipping-address-secondary { display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; min-height: 48px; padding: 12px 18px; text-decoration: none; text-align: center; line-height: 1.6; }
+.shipping-address-primary { width: 100%; background: var(--bbs-primary); color: white; border: 1px solid var(--bbs-primary); font-weight: 650; }
+.shipping-address-primary:hover { color: white; background: var(--bbs-primary-hover); }
+.shipping-address-primary:disabled { opacity: .6; cursor: wait; }
+.shipping-address-secondary { background: var(--bbs-surface); color: var(--bbs-link); border: 1px solid var(--bbs-border-strong); }
+.shipping-address-error { display: block; color: var(--bbs-danger); margin-top: 10px; line-height: 1.7; }
+.shipping-address-page :focus-visible, .shipping-address-section :focus-visible, .shipping-location-picker :focus-visible { outline: 3px solid var(--bbs-focus); outline-offset: 3px; }
+.shipping-location-trigger { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; line-height: 1.7; }
+.shipping-location-trigger span { min-width: 0; overflow-wrap: anywhere; }
+.shipping-location-picker { color: var(--bbs-text); }
+.shipping-location-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 18px; }
+.shipping-location-steps button { min-width: 0; min-height: 44px; background: var(--bbs-surface); color: var(--bbs-text-secondary); border: 1px solid var(--bbs-border); padding: 8px; border-radius: 8px; }
+.shipping-location-steps button[aria-current=step] { color: var(--bbs-link); border-color: var(--bbs-primary); }
+.shipping-location-steps button:disabled { opacity: .5; }
+.shipping-location-picker h3 { font-size: 1.1rem; }
+.shipping-location-options { display: grid; gap: 4px; }
+.shipping-location-options button { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; text-align: left; background: var(--bbs-surface); color: var(--bbs-text); border: 0; border-bottom: 1px solid var(--bbs-border); border-radius: 6px; padding: 12px; }
+.shipping-location-options button[aria-pressed=true] { color: var(--bbs-link); background: var(--bbs-surface-elevated); }
+@media (max-width: 600px) {
+  .shipping-address-page { padding: 18px 12px 24px; }
+  .shipping-address-panel { padding: 16px; }
+  .checkout-address-link { padding: 14px; gap: 10px; }
+  .shipping-address-form input, .shipping-address-form textarea { font-size: 16px !important; }
+}
+
+.shipping-address-management-body { flex: 1; min-width: 0; padding: 18px; }
+.shipping-address-management-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.shipping-address-management-actions button { min-height: 44px; font-size: 14px; }
+.profile-address-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--bbs-text); text-decoration: none; min-height: 44px; }
+.profile-address-summary > span { display: grid; gap: 6px; min-width: 0; }
+.profile-address-summary small { color: var(--bbs-text-muted); overflow-wrap: anywhere; }
+.profile-address-summary:hover { color: var(--bbs-link); }
+
+/* Shared create/edit presentation, isolated from address selection cards. */
+.shipping-address-editor { padding-top: 18px; }
+.shipping-address-editor .shipping-address-header { gap: 10px; margin-bottom: 16px; }
+.shipping-address-editor .shipping-address-header h1 { min-width: 0; font-size: clamp(22px, 4vw, 26px); line-height: 1.45; overflow-wrap: anywhere; }
+.shipping-address-editor .shipping-address-header > a { border: 1px solid var(--bbs-border); }
+.shipping-address-editor .shipping-address-panel { padding: 12px 14px; margin-bottom: 12px; }
+.shipping-address-editor legend { font-size: 18px; line-height: 1.5; }
+.shipping-address-editor label { font-size: 14px; margin: 8px 0 4px; }
+.shipping-address-editor input:not([type=radio]):not([type=checkbox]), .shipping-address-editor textarea { font-size: 16px; min-height: 44px; padding: 8px 10px; }
+.shipping-address-editor textarea { min-height: 64px; field-sizing: content; resize: vertical; }
+.shipping-address-editor .shipping-address-label-options { gap: 6px; }
+.shipping-address-editor .shipping-address-label-options label { margin: 4px 0 0; }
+.shipping-address-editor .shipping-address-label-options span { padding: 8px 14px; font-size: 15px; }
+.shipping-address-editor .shipping-location-trigger { min-height: 44px; padding: 8px 10px; font-size: 15px; }
+.shipping-address-editor :is(.shipping-address-muted, .shipping-address-error) { font-size: 13px; line-height: 1.6; }
+.shipping-address-editor .shipping-address-error { margin-top: 4px; }
+.shipping-address-editor .shipping-address-default { justify-content: space-between; gap: 12px; margin-bottom: 0; }
+.shipping-address-editor .shipping-address-default input { appearance: none; position: relative; width: 40px; height: 24px; flex: 0 0 40px; border: 1px solid var(--bbs-border-strong); border-radius: 20px; background: var(--bbs-text-muted); cursor: pointer; }
+.shipping-address-editor .shipping-address-default input::before { content: ''; display: block; position: absolute; width: 18px; height: 18px; top: 2px; left: 2px; background: white; border-radius: 50%; }
+.shipping-address-editor .shipping-address-default input:checked { background: var(--bbs-primary); border-color: var(--bbs-primary); }
+.shipping-address-editor .shipping-address-default input:checked::before { left: 18px; }
+.shipping-address-editor .shipping-address-default input:disabled { opacity: .65; cursor: default; }
+.shipping-address-editor .shipping-address-actions { padding: 10px 0 max(10px, env(safe-area-inset-bottom)); margin-top: 10px; }
+.shipping-address-editor .shipping-address-primary { min-height: 48px; padding: 10px 14px; font-size: 16px; }
+.shipping-address-delete { color: var(--bbs-danger); }
+.shipping-address-editor-delete { display: flex; justify-content: flex-start; margin: 8px 0; }
+.shipping-address-editor-delete button { font-size: 14px; min-height: 44px; padding: 8px 12px; }
+@media (max-width: 767.98px) {
+  .shipping-address-editor .shipping-address-form { padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
+  .shipping-address-editor .shipping-address-actions { position: fixed; bottom: 0; left: 0; right: 0; z-index: 10850; margin: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--bbs-border); }
+  .shipping-address-editor .shipping-address-actions > * { max-width: 684px; margin: 0 auto; }
+  .shipping-address-editor :is(input, textarea, button) { scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+  body:has(.shipping-address-editor) .side-quick-actions { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Recipient names remain readable without widening the address card. */
+.shipping-address-details { min-width: 0; overflow-wrap: anywhere; }
+.shipping-address-label > strong { min-width: 0; max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+
+/* Saved address manager: raised cards with a dedicated edit rail. */
+.shipping-address-header--management { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; }
+.shipping-address-header--management h1 { min-width: 0; overflow-wrap: anywhere; }
+.shipping-address-header-action { width: max-content; min-width: max-content; max-width: 100%; min-height: 44px; padding: 8px 16px; flex: 0 0 auto; white-space: nowrap; }
+.shipping-address-card--management { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: start; gap: 10px 12px; padding: 14px; border-radius: 18px; background: linear-gradient(160deg, var(--bbs-surface-elevated), var(--bbs-surface) 62%); box-shadow: 0 4px 14px rgba(25, 50, 77, .07), inset 0 1px 0 rgba(255, 255, 255, .72); }
+.shipping-address-card--management.is-default { border-color: var(--bbs-primary); box-shadow: 0 6px 18px rgba(25, 50, 77, .1), inset 0 1px 0 rgba(255, 255, 255, .78); }
+.shipping-address-management-body { min-width: 0; padding: 2px 0 0; }
+.shipping-address-details--management { gap: 7px; line-height: 1.6; }
+.shipping-address-details--management > :nth-child(2) { color: var(--bbs-text-secondary); font-weight: 550; }
+.shipping-address-badge--default { border-radius: 999px; color: var(--bbs-success); background: var(--bbs-surface-elevated); border-color: var(--bbs-border); font-weight: 700; }
+.shipping-address-hierarchy { display: block; color: var(--bbs-text-secondary); line-height: 1.75; }
+.shipping-address-detail-line, .shipping-address-contact { display: flex; align-items: flex-start; gap: 7px; min-width: 0; overflow-wrap: anywhere; }
+.shipping-address-detail-line > i, .shipping-address-contact > i { flex: 0 0 auto; margin-top: .25em; color: var(--bbs-link); }
+.shipping-address-contact-label { color: var(--bbs-text-muted); }
+.shipping-address-card--management .shipping-address-edit { grid-column: 2; grid-row: 1; margin: 0; border: 1px solid var(--bbs-border); box-shadow: 0 2px 7px rgba(25, 50, 77, .06); }
+.shipping-address-management-actions { align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--bbs-border); }
+.shipping-address-management-actions button { min-width: 44px; min-height: 44px; padding: 8px 12px; border-radius: 10px; }
+.shipping-address-management-actions .shipping-address-secondary:not(.shipping-address-delete) { color: var(--bbs-link); background: var(--bbs-surface-elevated); }
+.shipping-address-management-actions .shipping-address-delete { color: var(--bbs-danger); background: transparent; border-color: var(--bbs-border); }
+.shipping-address-management-actions .shipping-address-delete:hover { background: var(--bbs-surface-elevated); border-color: var(--bbs-danger); }
+.shipping-address-management-page .shipping-address-actions { margin-top: 12px; }
+
+/* Shared create/edit cards keep their existing form structure and controls. */
+.shipping-address-editor .shipping-address-panel { background: linear-gradient(165deg, var(--bbs-surface-elevated), var(--bbs-surface) 65%); box-shadow: 0 3px 12px rgba(25, 50, 77, .055), inset 0 1px 0 rgba(255, 255, 255, .65); }
+html[data-theme="dark"] .shipping-address-card--management { background: linear-gradient(160deg, var(--bbs-surface-elevated), var(--bbs-surface) 62%); border-color: var(--bbs-border); box-shadow: 0 5px 16px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(191, 219, 254, .06); }
+html[data-theme="dark"] .shipping-address-card--management.is-default { border-color: var(--bbs-primary); box-shadow: 0 6px 18px rgba(0, 0, 0, .26), inset 0 1px 0 rgba(191, 219, 254, .08); }
+html[data-theme="dark"] .shipping-address-card--management .shipping-address-edit { box-shadow: none; }
+html[data-theme="dark"] .shipping-address-editor .shipping-address-panel { box-shadow: 0 4px 14px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(191, 219, 254, .05); }
+.telegram-profile-address[data-telegram-theme="dark"] .shipping-address-card--management {
+  background: linear-gradient(160deg, var(--bbs-surface-elevated), var(--bbs-surface) 62%);
+  border-color: var(--bbs-border);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(191, 219, 254, .06);
+}
+.telegram-profile-address[data-telegram-theme="dark"] .shipping-address-card--management.is-default {
+  border-color: var(--bbs-primary);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .26), inset 0 1px 0 rgba(191, 219, 254, .08);
+}
+.telegram-profile-address[data-telegram-theme="dark"] .shipping-address-card--management .shipping-address-edit { box-shadow: none; }
+.telegram-profile-address[data-telegram-theme="dark"] .shipping-address-editor .shipping-address-panel {
+  background: linear-gradient(165deg, var(--bbs-surface-elevated), var(--bbs-surface) 65%);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(191, 219, 254, .05);
+}
+@media (max-width: 600px) {
+  .shipping-address-header--management { grid-template-columns: 44px minmax(0, 1fr); gap: 8px 10px; margin-bottom: 18px; }
+  .shipping-address-header--management .shipping-address-header-action { grid-column: 1 / -1; justify-self: start; margin-left: 54px; max-width: calc(100% - 54px); }
+  .shipping-address-card--management { gap: 8px 10px; padding: 12px; }
+  .shipping-address-management-actions { gap: 8px; }
+  .shipping-address-management-actions button { flex: 1 1 135px; }
+  .shipping-address-management-actions .shipping-address-delete { flex: 0 1 auto; margin-left: auto; }
+}

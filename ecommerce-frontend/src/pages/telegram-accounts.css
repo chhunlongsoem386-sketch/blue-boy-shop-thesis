@@ -1,0 +1,18 @@
+/* Navigation hub only; existing add/manage feature pages keep their own styles. */
+.telegram-accounts { box-sizing: border-box; padding-block: 16px; }
+.telegram-accounts__content { display: grid; gap: 12px; margin-top: 12px; overflow-wrap: anywhere; }
+.telegram-accounts__content p { margin: 0; }
+.telegram-accounts__row {
+  display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 60px;
+  box-sizing: border-box; padding: 12px; border: 1px solid var(--bbs-border); border-radius: 12px;
+  background: var(--bbs-page-bg); color: var(--bbs-text); text-align: start; text-decoration: none;
+}
+.telegram-accounts__row > .bi { color: var(--bbs-text-secondary); }
+.telegram-accounts__text { display: grid; gap: 4px; flex: 1; min-width: 0; line-height: 1.6; }
+.telegram-accounts__text strong { font-size: .9375rem; font-weight: 600; }
+.telegram-accounts__text > span { color: var(--bbs-text-secondary); font-size: .8125rem; }
+.telegram-accounts__row .bi-chevron-right { font-size: 14px; color: var(--bbs-link); }
+.telegram-accounts__row:hover { border-color: var(--bbs-link); }
+.telegram-accounts__row:active { filter: brightness(.95); }
+.telegram-accounts__row:focus-visible { outline: 2px solid var(--bbs-link); outline-offset: 2px; }
+.telegram-accounts .telegram-mini-app__connect-back { margin-top: 0; }

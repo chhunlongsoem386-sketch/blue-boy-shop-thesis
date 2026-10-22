@@ -1,0 +1,57 @@
+.telegram-registration .telegram-mini-app__card { overflow-wrap: anywhere; }
+.telegram-registration .telegram-mini-app__link-form { margin-bottom: 16px; }
+.telegram-registration__actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.telegram-registration__actions button {
+  flex: 1; min-height: 44px; padding: 10px; border: 1px solid var(--bbs-border);
+  border-radius: 10px; background: var(--bbs-surface); color: var(--bbs-text); font: inherit;
+}
+.telegram-registration__actions button:disabled { opacity: .65; }
+.telegram-registration :focus-visible { outline: 2px solid var(--bbs-link); outline-offset: 2px; }
+.telegram-registration__email-suggestion { margin-top: 8px; font-size: .875rem; }
+.telegram-registration__email-suggestion p { margin: 0 0 6px; }
+.telegram-registration .telegram-registration__email-suggestion button {
+  width: auto; background: var(--bbs-surface); color: var(--bbs-link);
+  border: 1px solid var(--bbs-border); min-height: 44px;
+}
+
+/* Create Account uses the shared premium account surface with compact spacing. */
+.telegram-registration--create .telegram-mini-app__connect-heading { margin-top: 12px; }
+.telegram-registration--create .telegram-mini-app__connect-heading p { margin: 0; }
+.telegram-registration--create .telegram-mini-app__connect-trust { margin-bottom: 0; }
+.telegram-registration--create .telegram-mini-app__link-form { margin: 12px 0 0; gap: 10px; }
+.telegram-registration--create .telegram-mini-app__connect-field { gap: 5px; }
+.telegram-registration--create .telegram-mini-app__connect-error { margin: 0; }
+.telegram-registration--create .telegram-mini-app__connect-input:has([aria-invalid="true"]) {
+  border-color: var(--connect-error);
+}
+.telegram-registration--create .telegram-registration__email-suggestion { margin-top: 0; }
+.telegram-registration--create .telegram-registration__email-suggestion button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+/* Only the active verification form opts in; completion/restart stay unchanged. */
+.telegram-registration--verify .telegram-mini-app__connect-heading { margin-top: 12px; }
+.telegram-registration--verify .telegram-mini-app__connect-heading h2 { font-size: 1.25rem; }
+.telegram-registration--verify .telegram-registration__destination { margin: 6px 0 12px; font-size: .875rem; line-height: 1.6; }
+.telegram-registration__destination strong { display: block; margin-top: 3px; color: var(--bbs-text); font-weight: 600; overflow-wrap: anywhere; }
+.telegram-registration--verify .telegram-mini-app__link-form { margin: 12px 0; gap: 12px; }
+.telegram-registration--verify .telegram-mini-app__connect-trust { margin: 0; }
+.telegram-registration--verify .telegram-mini-app__connect-error,
+.telegram-registration--verify .telegram-registration__notice { margin: 8px 0; }
+.telegram-registration--verify #telegram-verification-code { letter-spacing: .18em; font-variant-numeric: tabular-nums; }
+.telegram-registration--verify .telegram-registration__verify-actions { display: grid; justify-items: center; gap: 2px; margin: 14px 0 0; }
+.telegram-registration__verify-actions p { margin: 0; font-size: .8125rem; line-height: 1.6; }
+.telegram-registration__verify-actions button {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  max-width: 100%; min-height: 44px; padding: 8px 12px;
+  border-color: transparent; background: transparent; font-size: .875rem; line-height: 1.5;
+  white-space: normal; overflow-wrap: anywhere;
+}
+.telegram-registration__verify-actions button span { min-width: 0; }
+.telegram-registration__verify-actions button:not(:disabled):hover { background: var(--bbs-page-bg); }
+.telegram-registration__verify-actions button:not(:disabled):active { filter: brightness(.94); }
+.telegram-registration__verify-actions button:disabled { cursor: not-allowed; }
+#telegram-verification-cooldown { font-variant-numeric: tabular-nums; }

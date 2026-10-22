@@ -1,0 +1,9 @@
+.telegram-order-detail__back { margin-bottom: 12px; }
+.telegram-order-detail h1 { margin: 0; font-size: 1.5rem; }
+.telegram-order-detail .telegram-orders__card > h2 { margin-bottom: 14px; }
+.telegram-order-detail__items { display: grid; gap: 16px; }
+.telegram-order-detail__item { min-width: 0; padding-top: 14px; border-top: 1px solid var(--bbs-border); }
+.telegram-order-detail__item h3 { margin: 0 0 10px; font-size: 1rem; }
+.telegram-order-detail .telegram-orders__card dd { flex: 1 1 120px; text-align: right; }
+.telegram-order-detail__total { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--bbs-border); }
+.telegram-order-detail__carrier { display: block; margin-top: 3px; color: var(--bbs-text-secondary); font-size: .8125rem; font-weight: 400; }

@@ -1,0 +1,29 @@
+/* Content-sized address selection; the shared full-height entry shell is not needed here. */
+.telegram-mini-app.telegram-checkout-shipping-address { display: block; min-height: 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px)); text-align: left; }
+.telegram-checkout-shipping-address__content { max-width: 600px; min-width: 0; margin: 0 auto; overflow-wrap: anywhere; line-height: 1.6; }
+.telegram-checkout-shipping-address h1 { margin: 8px 0 16px; font-size: 1.5rem; font-weight: 700; line-height: 1.4; }
+.telegram-checkout-shipping-address a { display: inline-flex; align-items: center; min-height: 44px; color: var(--bbs-link); text-decoration: none; }
+.telegram-checkout-shipping-address a:hover, .telegram-checkout-shipping-address a:active { text-decoration: none; }
+.telegram-checkout-shipping-address__back { gap: 8px; padding: 6px 8px; border-radius: 10px; font-size: .875rem; font-weight: 600; }
+.telegram-checkout-shipping-address__back:hover, .telegram-checkout-shipping-address__back:active { background: var(--bbs-surface); }
+.telegram-checkout-shipping-address button { min-height: 44px; padding: 10px 12px; border: 1px solid var(--bbs-border); border-radius: 14px; background: var(--bbs-surface); color: var(--bbs-text); font: inherit; }
+.telegram-checkout-shipping-address__list { display: grid; gap: 10px; }
+.telegram-checkout-shipping-address__row { position: relative; min-width: 0; }
+.telegram-checkout-shipping-address a.telegram-checkout-shipping-address__edit { position: absolute; top: 6px; right: 6px; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid transparent; border-radius: 10px; background: transparent; font-size: 1rem; }
+.telegram-checkout-shipping-address a.telegram-checkout-shipping-address__edit:hover, .telegram-checkout-shipping-address a.telegram-checkout-shipping-address__edit:active { border-color: var(--bbs-border); background: var(--bbs-page-bg); }
+.telegram-checkout-shipping-address .telegram-checkout-shipping-address__card { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-width: 0; text-align: left; cursor: pointer; border: 2px solid var(--bbs-border); font-size: .875rem; line-height: 1.6; }
+.telegram-checkout-shipping-address .telegram-checkout-shipping-address__card.is-selected { border-color: var(--bbs-link); background: var(--bbs-page-bg); }
+.telegram-checkout-shipping-address__indicator { display: inline-flex; flex: 0 0 20px; align-items: center; justify-content: center; width: 20px; height: 24px; color: var(--bbs-text-secondary); font-size: 1.125rem; }
+.telegram-checkout-shipping-address .is-selected .telegram-checkout-shipping-address__indicator { color: var(--bbs-link); }
+.telegram-checkout-shipping-address__details { display: grid; flex: 1; min-width: 0; gap: 3px; }
+/* Reserve the Edit touch target independently of translated badge/name widths. */
+.telegram-checkout-shipping-address__label { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; min-width: 0; min-height: 34px; padding-right: 44px; }
+.telegram-checkout-shipping-address__label > strong { min-width: 0; max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: .9375rem; font-weight: 650; }
+.telegram-checkout-shipping-address__default { padding: 1px 6px; border: 1px solid var(--bbs-border); border-radius: 6px; color: var(--bbs-text-secondary); font-size: .75rem; }
+.telegram-checkout-shipping-address__phone, .telegram-checkout-shipping-address__muted { color: var(--bbs-text-secondary); }
+.telegram-checkout-shipping-address__selected { color: var(--bbs-link); font-size: .75rem; font-weight: 600; }
+.telegram-checkout-shipping-address a.telegram-checkout-shipping-address__create { justify-content: center; gap: 8px; width: 100%; margin-top: 14px; padding: 10px 14px; border: 1px solid var(--bbs-link); border-radius: 12px; background: var(--bbs-surface); color: var(--bbs-link); font-size: .9375rem; font-weight: 600; text-align: center; line-height: 1.6; }
+.telegram-checkout-shipping-address__create > .bi { flex-shrink: 0; }
+.telegram-checkout-shipping-address a.telegram-checkout-shipping-address__create:hover, .telegram-checkout-shipping-address a.telegram-checkout-shipping-address__create:active { background: var(--bbs-page-bg); }
+.telegram-checkout-shipping-address .telegram-checkout-shipping-address__card:disabled { opacity: .65; cursor: default; }
+.telegram-checkout-shipping-address :focus-visible { outline: 2px solid var(--bbs-link); outline-offset: 3px; }

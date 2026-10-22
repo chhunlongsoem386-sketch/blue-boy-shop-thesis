@@ -1,0 +1,114 @@
+/* Customer checkout typography; cart, address pages and dialogs stay unchanged. */
+.checkout-page .checkout-card h2 {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.checkout-page .order-review-line span,
+.checkout-page .order-review-line strong,
+.checkout-page .order-review-shipment > span { font-weight: 700; }
+
+/* Match the compact Shipping Address back action without styling other pages. */
+.checkout-page .checkout-page-header {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.checkout-page .checkout-back-button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  color: var(--bbs-link);
+  background: var(--bbs-surface-elevated);
+}
+.checkout-page .checkout-back-button:focus-visible {
+  outline: 3px solid var(--bbs-focus);
+  outline-offset: 3px;
+}
+
+@media (max-width: 767.98px) {
+  .checkout-page:has(.checkout-back-button) {
+    margin-top: 18px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .checkout-page .checkout-title {
+    font-size: 24px;
+    font-weight: 750;
+    line-height: 1.4;
+  }
+
+  .checkout-page .checkout-page-header {
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .checkout-page .checkout-grid { gap: 14px; }
+  .checkout-page .checkout-card { padding: 12px; }
+  .checkout-page .checkout-form-section { padding: 12px; margin-bottom: 10px; }
+  .checkout-page .checkout-form-section:last-child { margin-bottom: 0; }
+
+  .checkout-page .checkout-card h2 {
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .checkout-page .checkout-form-section h2 { margin-bottom: 8px; }
+  .checkout-page .checkout-2cols { gap: 8px; }
+  .checkout-page .checkout-address-link { padding: 10px; gap: 8px; }
+  .checkout-page .shipping-address-details { font-size: 14px; line-height: 1.65; gap: 3px; }
+  .checkout-page .shipping-address-label { margin-bottom: 3px; gap: 6px; }
+  .checkout-page .shipping-address-muted { font-size: 14px; }
+  .checkout-page .shipping-address-badge { font-size: 13px; }
+
+  .checkout-page .shipping-brand-options { gap: 6px; }
+  .checkout-page .checkout-card .shipping-brand-option { min-height: 48px; padding: 8px 10px; gap: 8px; }
+  .checkout-page .checkout-brand-copy strong,
+  .checkout-page .payment-method-option strong,
+  .checkout-page .order-product-link { font-size: 15px; font-weight: 700; line-height: 1.5; }
+
+  .checkout-page .checkout-card input:not([type=radio]),
+  .checkout-page .checkout-card textarea { padding: 8px 10px; min-height: 44px; line-height: 1.6; }
+  .checkout-page .checkout-card textarea { min-height: 64px; }
+
+  .checkout-page .order-review-table { padding: 10px; margin-top: 10px; }
+  .checkout-page .order-summary-loading,
+  .checkout-page .order-summary-empty { min-height: 82px; margin-top: 10px; padding: 14px; }
+  .checkout-page .order-review-head { font-size: 13px; padding-bottom: 6px; }
+  .checkout-page .order-review-row,
+  .checkout-page .order-review-line,
+  .checkout-page .order-review-shipment { padding: 8px 0; gap: 6px; }
+  .checkout-page .order-review-line { grid-template-columns: minmax(0, 1fr) auto; }
+  .checkout-page .order-review-line strong { text-align: right; }
+  .checkout-page .repeat-offer-line { grid-template-columns: minmax(0, 1fr) minmax(70px, 38%); }
+  .checkout-page .order-review-line span,
+  .checkout-page .order-review-shipment > span,
+  .checkout-page .order-radio-line span { font-size: 14px; line-height: 1.6; }
+  .checkout-page .order-variant-list { gap: 4px; margin-top: 5px; }
+  .checkout-page .order-variant-row { padding: 5px 0; }
+  .checkout-page .order-variant-row em,
+  .checkout-page .order-review-row > strong,
+  .checkout-page .order-review-line strong { font-size: 15px; }
+  .checkout-page .order-review-total span,
+  .checkout-page .order-review-total strong { font-size: 18px; }
+
+  .checkout-page .payment-method-box { padding: 12px; margin-top: 12px; }
+  .checkout-page .checkout-card .payment-method-option { min-height: 48px; padding: 10px 0; gap: 8px; }
+  .checkout-page .checkout-card .payment-method-option:first-child { padding-top: 0; }
+  .checkout-page .payment-method-option p { font-size: 14px; line-height: 1.6; margin-top: 4px; }
+  .checkout-page .checkout-card .order-radio-line { padding: 8px; gap: 8px; }
+  .checkout-page .order-shipping-options { gap: 6px; }
+  .checkout-page .checkout-helper,
+  .checkout-page .order-shipping-options small,
+  .checkout-page .checkout-privacy-note { font-size: 13px; line-height: 1.6; }
+  .checkout-page .checkout-privacy-note { margin-top: 10px; }
+  .checkout-page .place-order-btn { font-size: 16px; min-height: 48px; padding: 10px 14px; margin-top: 12px; }
+}

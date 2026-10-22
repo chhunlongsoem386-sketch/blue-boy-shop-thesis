@@ -1,0 +1,28 @@
+/* Choice hub only: forms, success screens and other Google callers stay unchanged. */
+.telegram-registration--add-hub .telegram-mini-app__connect { display: grid; gap: 10px; margin-top: 12px; }
+.telegram-registration--add-hub .telegram-mini-app__connect > p { margin: 0; font-size: .875rem; }
+.telegram-add-hub__notice { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--bbs-border); border-radius: 10px; background: var(--bbs-page-bg); }
+.telegram-add-hub__notice span { min-width: 0; }
+.telegram-registration--add-hub .telegram-add-hub__choice {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0;
+  box-sizing: border-box; min-height: 60px; padding: 10px 12px;
+  border: 1px solid var(--bbs-border); border-radius: 12px;
+  background: var(--bbs-page-bg); color: var(--bbs-text); text-align: start; text-decoration: none;
+  white-space: normal; overflow-wrap: anywhere; font: inherit;
+}
+.telegram-add-hub__choice-text { display: grid; gap: 3px; flex: 1; min-width: 0; line-height: 1.6; }
+.telegram-add-hub__choice-text strong { font-size: .9375rem; font-weight: 600; }
+.telegram-add-hub__choice-text > span { color: var(--bbs-text-secondary); font-size: .8125rem; font-weight: 400; }
+.telegram-add-hub__choice > .bi { color: var(--bbs-text-secondary); }
+.telegram-add-hub__choice .bi-chevron-right { font-size: 14px; color: var(--bbs-link); }
+.telegram-registration--add-hub .telegram-add-hub__google { border-color: var(--bbs-link); }
+.telegram-add-hub__google .bi-google { color: var(--bbs-link); }
+.telegram-registration--add-hub .telegram-add-hub__choice:not(:disabled):hover { border-color: var(--bbs-link); filter: brightness(1.04); }
+.telegram-registration--add-hub .telegram-add-hub__choice:not(:disabled):active { filter: brightness(.95); }
+.telegram-registration--add-hub .telegram-mini-app__connect-back { margin-top: 0; }
+
+/* Signed-in existing-account form opts into the same premium field styles. */
+.telegram-registration--add-existing .telegram-mini-app__connect { margin-top: 12px; }
+.telegram-registration--add-existing .telegram-mini-app__connect > p { margin: 6px 0 12px; font-size: .875rem; }
+.telegram-registration--add-existing .telegram-mini-app__link-form { margin: 0; }
+.telegram-registration--add-existing .telegram-mini-app__connect-trust { margin-bottom: 0; }
