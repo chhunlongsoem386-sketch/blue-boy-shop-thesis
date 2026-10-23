@@ -7,6 +7,7 @@ import ProductForm from "./components/ProductForm";
 ﻿import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { useRef } from "react";
 import axios from "axios";
+import { resolveBackendMediaUrl } from "./utils/mediaUrl";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from 'react-toastify';
 import langData, { getCategoryDisplayName } from "./lang";
@@ -1270,7 +1271,7 @@ const deleteCategory = async (id) => {
                   )}
 
                   <img
-                    src={product.image_url}
+                    src={resolveBackendMediaUrl(product.image_url)}
                     alt={product.name}
                     loading="eager"
                     decoding="async"
@@ -1317,7 +1318,7 @@ const deleteCategory = async (id) => {
               const fallbackProduct = products.find(
                 (product) => Number(product.category_id) === Number(category.id)
               );
-              const imageUrl = category.image_url || fallbackProduct?.image_url;
+              const imageUrl = resolveBackendMediaUrl(category.image_url || fallbackProduct?.image_url);
               const isActive = String(selectedCategory) === String(category.id);
 
               return (
@@ -1677,7 +1678,7 @@ const deleteCategory = async (id) => {
                       >
                         <span className="shop-product-image-wrap">
                           {p.image_url ? (
-                            <img src={p.image_url} alt={p.name} />
+                            <img src={resolveBackendMediaUrl(p.image_url)} alt={p.name} />
                           ) : (
                             <span className="shop-product-placeholder">
                               {(p.name || "?").charAt(0)}
@@ -1757,7 +1758,7 @@ const deleteCategory = async (id) => {
                     }}
                   >
                     <img
-                      src={p.image_url}
+                      src={resolveBackendMediaUrl(p.image_url)}
                       alt={p.name}
                       style={{
                         width: "100%",

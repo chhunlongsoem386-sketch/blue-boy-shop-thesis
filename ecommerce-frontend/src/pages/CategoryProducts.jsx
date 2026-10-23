@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import langData, { getCategoryDisplayName } from "../lang";
+import { resolveBackendMediaUrl } from "../utils/mediaUrl";
 
 function CategoryProducts({ lang }) {
   const { id } = useParams();
@@ -278,7 +279,7 @@ function CategoryProducts({ lang }) {
                     >
                       <span className="category-product-image">
                         {product.image_url ? (
-                          <img src={product.image_url} alt={product.name} />
+                          <img src={resolveBackendMediaUrl(product.image_url)} alt={product.name} />
                         ) : (
                           <span>{(product.name || "?").charAt(0)}</span>
                         )}

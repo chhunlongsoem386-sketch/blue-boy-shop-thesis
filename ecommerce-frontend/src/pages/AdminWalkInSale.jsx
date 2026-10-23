@@ -5,6 +5,7 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import langData from "../lang";
 import { notify } from "../utils/notify";
 import { WALK_IN_CART_HANDOFF_KEY } from "../utils/checkout";
+import { resolveBackendMediaUrl } from "../utils/mediaUrl";
 
 const getStoredUser = () => {
   try {
@@ -38,7 +39,7 @@ function WalkInProductThumbnail({ product, variant }) {
   return (
     <span className="walk-in-item-thumbnail">
       {source ? (
-        <img key={source} src={source} alt={description}
+        <img key={source} src={resolveBackendMediaUrl(source)} alt={description}
           onError={() => setFailedSources((current) => [...current, source])} />
       ) : <i className="bi bi-box-seam" aria-hidden="true" />}
     </span>

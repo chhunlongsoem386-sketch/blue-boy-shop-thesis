@@ -1,4 +1,5 @@
 import { ProductVariantToggle } from "./admin/ProductVariantSummary";
+import { resolveBackendMediaUrl } from "../utils/mediaUrl";
 
 export default function AdminProductCell({
   product,
@@ -13,7 +14,7 @@ export default function AdminProductCell({
     <div className="inventory-product-cell">
       <span className="inventory-product-image">
         {product.image_url ? (
-          <img src={product.image_url} alt={product.name} />
+          <img src={resolveBackendMediaUrl(product.image_url)} alt={product.name} />
         ) : (
           <i className="bi bi-image" aria-hidden="true" />
         )}

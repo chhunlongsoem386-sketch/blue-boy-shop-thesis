@@ -3,6 +3,7 @@ import "./home-shop.css";
 import { ProductDetailDisclosure, ProductMobilePurchase } from "./components/ProductDetailPresentation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
+import { resolveBackendMediaUrl } from "./utils/mediaUrl";
 import { Link, useParams } from "react-router-dom";
 import langData, { getCategoryDisplayName } from "./lang";
 import { notify } from "./utils/notify";
@@ -77,7 +78,7 @@ function ProductDetail({ lang }) {
         const currentFamilyKey = getProductFamilyKey(currentProduct);
 
         setProduct(currentProduct);
-        setMainImage(currentProduct.image_url || "");
+        setMainImage(resolveBackendMediaUrl(currentProduct.image_url || ""));
         const firstRealVariant =
           (currentProduct.variants || []).find(
             (variant) =>
@@ -201,7 +202,7 @@ function ProductDetail({ lang }) {
       ...(product.gallery || []).map((img) => img.image_url),
     ]
       .filter(Boolean)
-      .map((url) => ({ type: "image", url }));
+      .map((url) => ({ type: "image", url: resolveBackendMediaUrl(url) }));
 
     if (product.video_url) {
       imageItems.push({ type: "video", url: product.video_url });
@@ -756,7 +757,7 @@ function ProductDetail({ lang }) {
                 key={item.id}
               >
                 <span className="product-similar-image shop-product-image-wrap">
-                  {item.image_url && <img src={item.image_url} alt={item.name} />}
+                  {item.image_url && <img src={resolveBackendMediaUrl(item.image_url)} alt={item.name} />}
                 </span>
                 <span className="product-similar-name shop-product-name">{item.name}</span>
                 <span className="product-similar-price shop-product-price">

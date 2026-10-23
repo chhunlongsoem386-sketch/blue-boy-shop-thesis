@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { useTelegramLanguage } from "../context/useTelegramLanguage";
+import { resolveBackendMediaUrl } from "../utils/mediaUrl";
 
 export default function ShopProductCard({ product }) {
   const { t } = useTelegramLanguage();
   const [failedImage, setFailedImage] = useState(null);
+  const imageUrl = resolveBackendMediaUrl(product.image_url);
   const price = Number(product.selling_price ?? 0);
   const original = Number(product.original_price || 0);
   const discounted = original > price;
   return (
     <article className="telegram-shop__card">
       <div className="telegram-shop__card-media">
-        {product.image_url && failedImage !== product.image_url ? (
-          <img src={product.image_url} alt={product.name} loading="lazy" onError={() => setFailedImage(product.image_url)} />
+        {imageUrl && failedImage !== imageUrl ? (
+          <img src={imageUrl} alt={product.name} loading="lazy" onError={() => setFailedImage(imageUrl)} />
         ) : <div className="telegram-shop__placeholder" role="img" aria-label={t.noProductImage}>{(product.name || "?").charAt(0)}</div>}
       </div>
       <div className="telegram-shop__card-body">

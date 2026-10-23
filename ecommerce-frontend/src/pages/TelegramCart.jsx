@@ -5,6 +5,7 @@ import { safeLocalStorageGet } from "../utils/safeStorage.js";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
+import { resolveBackendMediaUrl } from "../utils/mediaUrl";
 import { useTelegramLanguage } from "../context/useTelegramLanguage";
 import { invalidateTelegramSessionIfCurrent, verifyTelegramSession } from "../utils/telegramSession";
 import { playError, playSuccess } from "../utils/sounds";
@@ -70,7 +71,7 @@ function CartLine({ item, session, onUpdated, onRemoved, onExpired }) {
   };
   const [failedImage, setFailedImage] = useState(null);
   const product = item.product;
-  const image = product?.image_url;
+  const image = resolveBackendMediaUrl(product?.image_url);
   const name = product?.name || t.unknownProduct;
   return <article className="telegram-cart__item">
     <div className="telegram-cart__media">

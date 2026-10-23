@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import { confirmToast } from "../utils/notify";
 import langData, { getCategoryDisplayName } from "../lang";
 import { playError, playSuccess } from "../utils/sounds";
+import { resolveBackendMediaUrl } from "../utils/mediaUrl";
 import "../admin-products-cleanup.css";
 import "./admin-categories-cleanup.css";
 
@@ -594,7 +595,7 @@ function AdminCategories({ lang }) {
                             <span className="admin-category-thumb-wrap">
                               {category.image_url ? (
                                 <img
-                                  src={category.image_url}
+                                  src={resolveBackendMediaUrl(category.image_url)}
                                   alt={displayCategory(category)}
                                   className="admin-category-thumb"
                                 />
@@ -674,7 +675,7 @@ function AdminCategories({ lang }) {
                     <span className="admin-category-thumb-wrap">
                       {category.image_url ? (
                         <img
-                          src={category.image_url}
+                          src={resolveBackendMediaUrl(category.image_url)}
                           alt={displayCategory(category)}
                           className="admin-category-thumb"
                         />
@@ -820,7 +821,7 @@ function AdminCategories({ lang }) {
                             <div className="admin-category-product-identity">
                               <span className="admin-category-product-image">
                                 {product.image_url ? (
-                                  <img src={product.image_url} alt={product.name} />
+                                  <img src={resolveBackendMediaUrl(product.image_url)} alt={product.name} />
                                 ) : (
                                   <span>{(product.name || "?").charAt(0)}</span>
                                 )}
@@ -885,7 +886,7 @@ function AdminCategories({ lang }) {
                       <div className="admin-category-product-mobile-head">
                         <span className="admin-category-product-image">
                           {product.image_url ? (
-                            <img src={product.image_url} alt={product.name} />
+                            <img src={resolveBackendMediaUrl(product.image_url)} alt={product.name} />
                           ) : (
                             <span>{(product.name || "?").charAt(0)}</span>
                           )}

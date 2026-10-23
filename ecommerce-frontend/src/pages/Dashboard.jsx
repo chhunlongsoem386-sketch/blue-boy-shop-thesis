@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "../context/useTheme.js";
 import axios from "axios";
+import { resolveBackendMediaUrl } from "../utils/mediaUrl";
 import langData from "../lang";
 import "../styles/dashboard-compact.css";
 import { getOrderCustomerName } from "../utils/orderDisplay";
@@ -908,7 +909,7 @@ function Dashboard({ lang }) {
                     <span className="admin-dashboard-product-info">
                       {product.image_url && <span className="admin-dashboard-product-thumb">
                         <i className="bi bi-image" aria-hidden="true" />
-                        <img src={product.image_url} alt="" loading="lazy" onError={(event) => { event.currentTarget.hidden = true; }} />
+                        <img src={resolveBackendMediaUrl(product.image_url)} alt="" loading="lazy" onError={(event) => { event.currentTarget.hidden = true; }} />
                       </span>}
                       <span><strong>{product.name}</strong>{product.product_code && <small>{product.product_code}</small>}</span>
                     </span>

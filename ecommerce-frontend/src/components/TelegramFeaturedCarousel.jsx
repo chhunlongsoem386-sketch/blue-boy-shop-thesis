@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { getCategoryDisplayName } from "../lang";
 import { useTelegramLanguage } from "../context/useTelegramLanguage";
+import { resolveBackendMediaUrl } from "../utils/mediaUrl";
 import "./telegram-featured-carousel.css";
 
 const AUTO_ADVANCE_MS = 5000;
@@ -28,6 +29,7 @@ export default function TelegramFeaturedCarousel({ products = [] }) {
   const index = Math.max(0, slides.findIndex(product => product.id === selectedId));
   const product = slides[index];
   const multiple = slides.length > 1;
+  const imageUrl = resolveBackendMediaUrl(product?.image_url);
 
   useEffect(() => {
     const visibilityChanged = () => setPageHidden(document.hidden);
@@ -109,8 +111,8 @@ export default function TelegramFeaturedCarousel({ products = [] }) {
           <span className="telegram-featured__action">{t.shopNow}<i className="bi bi-arrow-right" aria-hidden="true" /></span>
         </div>
         <div className="telegram-featured__image">
-          {failedImage !== product.image_url
-            ? <img src={product.image_url} alt={product.name} draggable="false" decoding="async" onError={() => setFailedImage(product.image_url)} />
+          {failedImage !== imageUrl
+            ? <img src={imageUrl} alt={product.name} draggable="false" decoding="async" onError={() => setFailedImage(imageUrl)} />
             : <span className="telegram-featured__fallback" role="img" aria-label={t.noProductImage}>{(product.name || "?").charAt(0)}</span>}
           {discounted && <span className="telegram-featured__discount">-{Math.round(((original - price) / original) * 100)}%</span>}
         </div>

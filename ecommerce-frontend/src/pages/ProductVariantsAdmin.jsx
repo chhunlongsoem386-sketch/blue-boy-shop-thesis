@@ -5,6 +5,7 @@ import langData, { getCategoryDisplayName } from "../lang";
 import ProductVariantManager from "../components/ProductVariantManager";
 import { isVariantProductSnapshot } from "../utils/productVariantBatch";
 import { formatVariantText } from "../utils/variantText";
+import { resolveBackendMediaUrl } from "../utils/mediaUrl";
 import "../styles/product-editor.css";
 import "./product-variants-admin.css";
 
@@ -55,7 +56,7 @@ function ProductVariantsPage({ id, lang }) {
     {status === "ready" ? <>
       <section className="admin-panel product-variants-context" aria-label={t.parentProduct}>
         <span className="inventory-product-image">
-          {product.image_url ? <img src={product.image_url} alt={product.name} /> : <i className="bi bi-image" aria-hidden="true" />}
+          {product.image_url ? <img src={resolveBackendMediaUrl(product.image_url)} alt={product.name} /> : <i className="bi bi-image" aria-hidden="true" />}
         </span>
         <div className="product-variants-context-body">
           <h2>{product.name}</h2>

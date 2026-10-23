@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { MoneyField, PricingPreview } from "./ProductPricingFields";
 import { formatVariantText } from "../utils/variantText";
+import { resolveBackendMediaUrl } from "../utils/mediaUrl";
 import "../styles/product-editor.css";
 
 const priceFields = ["selling_price", "original_price", "purchase_cost"];
@@ -206,7 +207,7 @@ export default function ProductForm({ t, editingId, form, handleSubmit, handleCh
                               <i className="bi bi-card-image" aria-hidden="true"></i>
                               {image.label}
                             </span>
-                            <img src={image.url} alt={image.label} />
+                            <img src={resolveBackendMediaUrl(image.url)} alt={image.label} />
                             <small>{t.currentMediaAlreadySaved}</small>
                           </div>
                         ))}
@@ -217,7 +218,7 @@ export default function ProductForm({ t, editingId, form, handleSubmit, handleCh
                               <i className="bi bi-images" aria-hidden="true"></i>
                               {image.label}
                             </span>
-                            <img src={image.url} alt={image.label} />
+                            <img src={resolveBackendMediaUrl(image.url)} alt={image.label} />
                             <small>{t.currentMediaAlreadySaved}</small>
                           </div>
                         ))}

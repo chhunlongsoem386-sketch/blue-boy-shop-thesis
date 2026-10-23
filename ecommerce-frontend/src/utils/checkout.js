@@ -1,4 +1,4 @@
-import axios from "axios";
+import { resolveBackendMediaUrl } from "./mediaUrl";
 
 export const CHECKOUT_DRAFT_KEY = "checkoutDraft";
 export const WALK_IN_CART_HANDOFF_KEY = "walkInCartHandoff";
@@ -143,13 +143,17 @@ export const saveCheckoutDraft = (form) => {
 
 export const resolveCartImageUrl = (item) => {
   const image = item?.image_url || item?.image;
-  if (!image) return "";
-  if (image.startsWith("http") || image.startsWith("data:")) return image;
+  if (image == null || image === "") return "";
+  if (typeof image !== "string") return "";
+  if (/^(?:https?:|data:|blob:|\/\/)/i.test(image)) {
+    return resolveBackendMediaUrl(image);
+  }
 
-  const backendBase = (axios.defaults.baseURL || "").replace(/\/api\/?$/, "");
   const cleanImage = image.replace(/^\/+/, "");
-  if (cleanImage.startsWith("storage/")) return `${backendBase}/${cleanImage}`;
-  return `${backendBase}/storage/${cleanImage}`;
+  const storagePath = /^storage\//i.test(cleanImage)
+    ? cleanImage
+    : `storage/${cleanImage}`;
+  return resolveBackendMediaUrl(storagePath);
 };
 
 export const formatDbCart = (items = []) =>

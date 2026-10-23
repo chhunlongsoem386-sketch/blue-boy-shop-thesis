@@ -1,6 +1,7 @@
 ﻿import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
+import { resolveBackendMediaUrl } from "../utils/mediaUrl";
 import langData, { getCategoryDisplayName } from "../lang";
 import SoundToggle from "./SoundToggle";
 import UserAvatar from "./UserAvatar";
@@ -416,7 +417,7 @@ function Navbar({ lang, setLang }) {
                     onClick={closeMenus}
                   >
                     {category.image_url ? (
-                      <img src={category.image_url} alt="" />
+                      <img src={resolveBackendMediaUrl(category.image_url)} alt="" />
                     ) : (
                       <i className="bi bi-grid-1x2-fill"></i>
                     )}
@@ -821,7 +822,7 @@ function Navbar({ lang, setLang }) {
                     >
                       {category.image_url ? (
                         <img
-                          src={category.image_url}
+                          src={resolveBackendMediaUrl(category.image_url)}
                           alt=""
                           style={{
                             width: "32px",

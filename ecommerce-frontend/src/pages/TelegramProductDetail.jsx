@@ -4,6 +4,7 @@ import { readyTelegram } from "../utils/telegramBridge";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import axios from "axios";
+import { resolveBackendMediaUrl } from "../utils/mediaUrl";
 import { useTelegramLanguage } from "../context/useTelegramLanguage";
 import TelegramAddToCart from "../components/TelegramAddToCart";
 import ProductMediaViewer from "../components/ProductMediaViewer";
@@ -35,7 +36,7 @@ function ProductContent({ product, theme }) {
   const price = Number(selected?.selling_price ?? product.selling_price ?? 0);
   const original = Number(selected?.original_price ?? product.original_price ?? 0);
   const stock = Number(selected?.stock_quantity ?? product.stock ?? 0);
-  const images = [...new Set([product.image_url, product.detail_image_1_url, product.detail_image_2_url, product.detail_image_3_url, ...(product.gallery || []).map((image) => image.image_url)].filter(Boolean))];
+  const images = [...new Set([product.image_url, product.detail_image_1_url, product.detail_image_2_url, product.detail_image_3_url, ...(product.gallery || []).map((image) => image.image_url)].filter(Boolean).map(resolveBackendMediaUrl))];
   const [image, setImage] = useState(images[0]);
   const [failed, setFailed] = useState(null);
   const [viewerOpen, setViewerOpen] = useState(false);

@@ -6,6 +6,7 @@ import langData, { getCategoryDisplayName } from "../lang";
 import { playError, playSuccess } from "../utils/sounds";
 import ProductVariantSummary, { ProductVariantToggle } from "../components/admin/ProductVariantSummary";
 import { DEFAULT_LOW_STOCK_THRESHOLD, getVariantStockStatusKey } from "../utils/variantStockStatus";
+import { resolveBackendMediaUrl } from "../utils/mediaUrl";
 import "./admin-inventory.css";
 
 const getVariants = (product) => (Array.isArray(product?.variants) ? product.variants : []);
@@ -495,7 +496,7 @@ function AdminInventory({ lang }) {
                         >
                           <span className="inventory-attention-image">
                             {product.image_url ? (
-                              <img src={product.image_url} alt={product.name} />
+                              <img src={resolveBackendMediaUrl(product.image_url)} alt={product.name} />
                             ) : (
                               <i className="bi bi-image" aria-hidden="true"></i>
                             )}
@@ -675,7 +676,7 @@ function AdminInventory({ lang }) {
                         <div className="inventory-product-cell">
                           <span className="inventory-product-image">
                             {product.image_url ? (
-                              <img src={product.image_url} alt={product.name} />
+                              <img src={resolveBackendMediaUrl(product.image_url)} alt={product.name} />
                             ) : (
                               <i className="bi bi-image" aria-hidden="true"></i>
                             )}
@@ -777,7 +778,7 @@ function AdminInventory({ lang }) {
               <div className="inventory-modal-product">
                 <span className="inventory-product-image">
                   {selectedProduct.image_url ? (
-                    <img src={selectedProduct.image_url} alt={selectedProduct.name} />
+                    <img src={resolveBackendMediaUrl(selectedProduct.image_url)} alt={selectedProduct.name} />
                   ) : (
                     <i className="bi bi-image" aria-hidden="true"></i>
                   )}

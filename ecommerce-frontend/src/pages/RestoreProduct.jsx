@@ -4,6 +4,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import langData, { getCategoryDisplayName } from "../lang";
 import { confirmToast } from "../utils/notify";
+import { resolveBackendMediaUrl } from "../utils/mediaUrl";
 
 function RestoreProduct({ lang }) {
   const t = langData[lang] || langData.EN;
@@ -262,7 +263,7 @@ function RestoreProduct({ lang }) {
                         <span className="admin-product-table-image">
                       {product.image_url ? (
                         <img
-                          src={product.image_url}
+                          src={resolveBackendMediaUrl(product.image_url)}
                           alt={product.name}
                         />
                       ) : (
