@@ -2,6 +2,7 @@ import axios from "axios";
 
 export const TELEGRAM_GOOGLE_PENDING_KEY = "bbs.telegramGoogleLinkPending";
 export const TELEGRAM_GOOGLE_DESTINATION_ERROR = "telegramGoogleUnavailable";
+export const TELEGRAM_GOOGLE_MAX_TTL_SECONDS = 900;
 const destinationError = () => Object.assign(new Error("Google sign-in is temporarily unavailable."), { code: TELEGRAM_GOOGLE_DESTINATION_ERROR });
 
 function trustedBrowserOrigin() {
@@ -43,7 +44,7 @@ export function readTelegramGooglePending() {
 
 export function saveTelegramGooglePending(data) {
   if (!hex(data?.challenge_id) || !hex(data?.challenge_secret) || !Number.isFinite(data?.expires_in)
-    || data.expires_in <= 0 || data.expires_in > 300) throw new Error("Invalid Google connection response");
+    || data.expires_in <= 0 || data.expires_in > TELEGRAM_GOOGLE_MAX_TTL_SECONDS) throw new Error("Invalid Google connection response");
   const origin = trustedBrowserOrigin();
   let url;
   try { url = new URL(data.browser_start_url); } catch { throw destinationError(); }

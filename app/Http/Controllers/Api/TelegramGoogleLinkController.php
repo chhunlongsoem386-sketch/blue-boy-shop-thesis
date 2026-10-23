@@ -50,7 +50,12 @@ class TelegramGoogleLinkController extends Controller
             return $this->error('telegramGoogleInvalidRequest', 422);
         }
         try {
-            $data = $this->validator->validate($request->input('init_data'));
+            // A new challenge must begin with fresh initData. Existing challenge
+            // status/confirmation still verify Telegram's signature and subject,
+            // while the short-lived challenge supplies the freshness boundary.
+            $data = $action === 'start'
+                ? $this->validator->validate($request->input('init_data'))
+                : $this->validator->validateGoogleLinkContinuation($request->input('init_data'));
             $subject = $data['telegram_user_id'] ?? null;
             if (! $subject) {
                 throw new DomainException;
@@ -72,6 +77,7 @@ class TelegramGoogleLinkController extends Controller
                     return $this->error('telegramGoogleLimited', 429);
                 }
                 RateLimiter::hit($key, 300);
+                $ttl = TelegramGoogleLinkService::ttlSeconds();
                 $result = $this->links->start($subject, TelegramGoogleLinkIntent::resolveLocale($request->input('locale'), $data['language_code'] ?? null));
                 $origin = $uri['scheme'].'://'.$uri['host'].(isset($uri['port']) ? ':'.$uri['port'] : '');
 
@@ -79,7 +85,7 @@ class TelegramGoogleLinkController extends Controller
                     'challenge_id' => $result['intent']->public_id,
                     'challenge_secret' => $result['secret'],
                     'browser_start_url' => $origin.'/auth/google/telegram/'.$result['intent']->public_id,
-                    'expires_in' => TelegramGoogleLinkService::TTL,
+                    'expires_in' => $ttl,
                 ], 201)->header('Cache-Control', 'no-store');
             }
             if ($action === 'status') {

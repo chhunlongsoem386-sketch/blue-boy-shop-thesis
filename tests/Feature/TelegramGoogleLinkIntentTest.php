@@ -35,7 +35,7 @@ class TelegramGoogleLinkIntentTest extends TestCase
         parent::setUp();
         $this->assertSame('sqlite', config('database.default'));
         $this->assertSame(':memory:', config('database.connections.sqlite.database'));
-        config(['services.telegram.bot_token' => 'fake-telegram-token', 'services.telegram.mini_app_auth_max_age' => 300]);
+        config(['services.telegram.bot_token' => 'fake-telegram-token', 'services.telegram.mini_app_auth_max_age' => 300, 'services.telegram.google_link_ttl_seconds' => 900]);
         config(['session.driver' => 'array', 'services.google' => [
             'client_id' => 'test-client', 'client_secret' => 'test-secret',
             'redirect' => 'https://api.example.test/auth/google/callback',
@@ -159,7 +159,7 @@ class TelegramGoogleLinkIntentTest extends TestCase
     {
         $intent = $this->intent();
         $this->assertSame(['challenge_id', 'challenge_secret', 'browser_start_url', 'expires_in'], array_keys($intent));
-        $this->assertSame(300, $intent['expires_in']);
+        $this->assertSame(900, $intent['expires_in']);
         $this->assertMatchesRegularExpression('/\A[a-f0-9]{64}\z/', $intent['challenge_id']);
         $this->assertNotSame($intent['challenge_id'], $intent['challenge_secret']);
         $this->assertSame('https://api.example.test/auth/google/telegram/'.$intent['challenge_id'], $intent['browser_start_url']);
@@ -168,7 +168,7 @@ class TelegramGoogleLinkIntentTest extends TestCase
         $this->assertSame('telegram-link', $row->purpose);
         $this->assertSame('123', $row->telegram_provider_subject);
         $this->assertSame('pending', $row->status);
-        $this->assertEqualsWithDelta(now()->addSeconds(300)->timestamp, $row->expires_at->timestamp, 1);
+        $this->assertEqualsWithDelta(now()->addSeconds(900)->timestamp, $row->expires_at->timestamp, 1);
         $this->assertArrayNotHasKey('password', $row->getAttributes());
         $stored = json_encode($row->getAttributes());
         foreach ([$this->signed(), $intent['challenge_secret'], 'fake-telegram-token', 'existing-password', 'access_token', 'init_data'] as $secret) {
@@ -340,7 +340,7 @@ class TelegramGoogleLinkIntentTest extends TestCase
         $this->noLogin();
     }
 
-    public function test_status_and_confirm_require_matching_subject_secret_and_fresh_signature(): void
+    public function test_status_and_confirm_require_matching_subject_secret_and_valid_signature(): void
     {
         $intent = $this->completed();
         $this->check($intent, '999')->assertForbidden();
@@ -348,11 +348,24 @@ class TelegramGoogleLinkIntentTest extends TestCase
         $this->check($wrong)->assertForbidden();
         $this->confirm($wrong)->assertForbidden();
         $this->confirm($intent, ['init_data' => $this->signed('999')])->assertForbidden();
-        $this->confirm($intent, ['init_data' => $this->signed('123', now()->timestamp - 301)])->assertUnauthorized();
-        $this->postJson('/api/telegram-mini-app/google-link/status', [...$this->credentials($intent), 'init_data' => 'invalid'])->assertUnauthorized();
+        $stale = $this->signed('123', now()->timestamp - 301);
+        $this->postJson('/api/telegram-mini-app/google-link/status', [...$this->credentials($intent), 'init_data' => $stale])->assertOk()->assertJsonPath('status', 'google_completed');
+        $invalidSignature = str_replace('user=', 'user=x', $this->signed());
+        $this->postJson('/api/telegram-mini-app/google-link/status', [...$this->credentials($intent), 'init_data' => $invalidSignature])->assertUnauthorized();
+        $this->confirm($intent, ['init_data' => $invalidSignature])->assertUnauthorized();
         $this->assertDatabaseCount('external_identities', 1);
         $this->assertNull(TelegramGoogleLinkIntent::sole()->consumed_at);
         $this->noLogin();
+    }
+
+    public function test_stale_init_data_is_accepted_only_for_the_valid_existing_google_link_challenge(): void
+    {
+        $intent = $this->completed();
+        $stale = $this->signed('123', now()->timestamp - 301);
+        $this->postJson('/api/telegram-mini-app/google-link/status', [...$this->credentials($intent), 'init_data' => $stale])
+            ->assertOk()->assertJsonPath('status', 'google_completed');
+        $this->confirm($intent, ['init_data' => $stale])->assertOk()->assertExactJson(['linked' => true]);
+        $this->confirm($intent)->assertStatus(409)->assertJsonPath('code', 'telegramGoogleConsumed');
     }
 
     public function test_confirm_links_once_consumes_and_rejects_replay_without_tokens(): void
@@ -392,7 +405,7 @@ class TelegramGoogleLinkIntentTest extends TestCase
     public function test_expiry_is_server_enforced_even_with_fresh_telegram_data_and_rows_retained(): void
     {
         $intent = $this->completed();
-        $this->travel(301)->seconds();
+        $this->travel(901)->seconds();
         $before = TelegramGoogleLinkIntent::sole()->getAttributes();
         $this->check($intent)->assertExactJson(['status' => 'expired']);
         $this->confirm($intent)->assertStatus(410)->assertJsonPath('code', 'telegramGoogleExpired');
@@ -514,7 +527,7 @@ class TelegramGoogleLinkIntentTest extends TestCase
     {
         $intent = $this->intent();
         $parameters = $this->begin($intent);
-        $this->travel(301)->seconds();
+        $this->travel(901)->seconds();
         $this->get('/auth/google/callback?code=mock-code&state='.$parameters['state'])->assertStatus(422);
         $this->assertSame(0, $this->http->count());
         $this->assertDatabaseCount('users', 0);
@@ -626,7 +639,7 @@ class TelegramGoogleLinkIntentTest extends TestCase
         $path = parse_url($second['browser_start_url'], PHP_URL_PATH);
         $this->post($path.'/start', ['unknown' => 'value'])->assertStatus(422)
             ->assertSee(__('telegram-google-link.failed', [], $locale))->assertDontSee('http-equiv="refresh"', false);
-        $this->travel(301)->seconds();
+        $this->travel(901)->seconds();
         $this->get($path)->assertStatus(410)->assertSee(__('telegram-google-link.expired', [], $locale))
             ->assertSee(__('telegram-google-link.open_shop', [], $locale))->assertDontSee('http-equiv="refresh"', false);
         $this->noLogin();

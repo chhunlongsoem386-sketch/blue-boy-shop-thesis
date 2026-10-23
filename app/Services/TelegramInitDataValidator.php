@@ -27,6 +27,19 @@ class TelegramInitDataValidator
         return $this->validateData($initData, false);
     }
 
+    /**
+     * Validate a return from the external Google browser for an already-started
+     * Telegram Google-link challenge. The caller must still verify the
+     * challenge secret, Telegram subject, status and challenge expiry.
+     *
+     * @throws DomainException Invalid Telegram data (messages contain no input).
+     * @throws LogicException Missing or invalid server configuration.
+     */
+    public function validateGoogleLinkContinuation(#[\SensitiveParameter] string $initData): array
+    {
+        return $this->validateData($initData, false);
+    }
+
     private function validateData(#[\SensitiveParameter] string $initData, bool $enforceMaxAge): array
     {
         if ($initData === '') {

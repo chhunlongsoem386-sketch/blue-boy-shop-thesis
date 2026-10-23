@@ -16,7 +16,7 @@ vi.mock("axios", () => ({ default: { defaults: { baseURL: "/api", headers: { com
 const t = langData.EN;
 const user = { id: 28, name: "Google Customer", email: "customer@gmail.com", role: "customer", email_verified_at: "2026-01-01" };
 const account = { name: user.name, email: user.email };
-const initial = { challenge_id: "a".repeat(64), challenge_secret: "b".repeat(64), expires_in: 300, browser_start_url: `https://api-bbs.teamkh.com/auth/google/telegram/${"a".repeat(64)}` };
+const initial = { challenge_id: "a".repeat(64), challenge_secret: "b".repeat(64), expires_in: 900, browser_start_url: `https://api-bbs.teamkh.com/auth/google/telegram/${"a".repeat(64)}` };
 let post, get, start, status, confirm, login, linked, listeners, webApp;
 beforeEach(() => {
   vi.stubEnv("VITE_TELEGRAM_GOOGLE_LINK_ORIGIN", "https://api-bbs.teamkh.com");
@@ -447,7 +447,7 @@ it("a completed status arriving after the local challenge deadline cannot confir
   await begin(); let resolve;
   status.mockImplementation(() => new Promise(done => { resolve = done; }));
   fireEvent.click(screen.getByRole("button", { name: t.telegramGoogleCheckStatus }));
-  vi.spyOn(Date, "now").mockReturnValue(Date.now() + 300001);
+  vi.spyOn(Date, "now").mockReturnValue(Date.now() + 900001);
   await act(async () => resolve({ data: { status: "google_completed", account } }));
   await screen.findByText(t.telegramGoogleExpired);
   expect(confirm).not.toHaveBeenCalled(); noLogin();

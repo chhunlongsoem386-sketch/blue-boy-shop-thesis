@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import axios from "axios";
-import { clearTelegramGooglePending, readTelegramGooglePending, saveTelegramGooglePending, TELEGRAM_GOOGLE_PENDING_KEY, telegramGoogleBrowserUrl, TELEGRAM_GOOGLE_DESTINATION_ERROR } from "./telegramGoogleLink";
+import { clearTelegramGooglePending, readTelegramGooglePending, saveTelegramGooglePending, TELEGRAM_GOOGLE_PENDING_KEY, TELEGRAM_GOOGLE_MAX_TTL_SECONDS, telegramGoogleBrowserUrl, TELEGRAM_GOOGLE_DESTINATION_ERROR } from "./telegramGoogleLink";
 
 const response = { challenge_id: "a".repeat(64), challenge_secret: "b".repeat(64), browser_start_url: `https://api-bbs.teamkh.com/auth/google/telegram/${"a".repeat(64)}`, expires_in: 300 };
 axios.defaults.baseURL = "/api";
@@ -22,10 +22,17 @@ it.each([
   { browser_start_url: "javascript:alert(1)" },
   { browser_start_url: "https://api-bbs.teamkh.com/auth/google/redirect" },
   { browser_start_url: "https://user:password@api.example.test/auth/google/telegram/" + "a".repeat(64) },
-  { expires_in: 0 }, { expires_in: 301 }, { challenge_secret: "bad" }, { challenge_id: "bad" },
+  { expires_in: 0 }, { expires_in: TELEGRAM_GOOGLE_MAX_TTL_SECONDS + 1 }, { challenge_secret: "bad" }, { challenge_id: "bad" },
 ])("rejects malformed or non-allowlisted browser start data: %j", override => {
   expect(() => saveTelegramGooglePending({ ...response, ...override })).toThrow();
   expect(sessionStorage.getItem(TELEGRAM_GOOGLE_PENDING_KEY)).toBeNull();
+});
+it("preserves a pending challenge for the configured 15-minute lifetime", () => {
+  const now = Date.now();
+  vi.spyOn(Date, "now").mockReturnValue(now);
+  const { intent } = saveTelegramGooglePending({ ...response, expires_in: TELEGRAM_GOOGLE_MAX_TTL_SECONDS });
+  expect(intent.expires_at).toBe(now + TELEGRAM_GOOGLE_MAX_TTL_SECONDS * 1000);
+  expect(readTelegramGooglePending()).toEqual({ kind: "pending", intent });
 });
 it("detects expired and lost context without guessing credentials", () => {
   const { intent } = saveTelegramGooglePending(response);

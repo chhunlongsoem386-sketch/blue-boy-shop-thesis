@@ -12,7 +12,17 @@ use Illuminate\Support\Facades\DB;
 
 class TelegramGoogleLinkService
 {
-    public const TTL = 300;
+    public const MAX_TTL_SECONDS = 900;
+
+    public static function ttlSeconds(): int
+    {
+        $ttl = filter_var(config('services.telegram.google_link_ttl_seconds', 900), FILTER_VALIDATE_INT);
+        if ($ttl === false || $ttl < 60 || $ttl > self::MAX_TTL_SECONDS) {
+            throw new \LogicException('Invalid Telegram Google-link challenge lifetime configuration.');
+        }
+
+        return $ttl;
+    }
 
     public function start(string $subject, ?string $locale = null): array
     {
@@ -21,7 +31,7 @@ class TelegramGoogleLinkService
             'public_id' => bin2hex(random_bytes(32)), 'secret_hash' => hash('sha256', $secret),
             'purpose' => 'telegram-link', 'telegram_provider_subject' => $subject,
             'locale' => TelegramGoogleLinkIntent::resolveLocale($locale),
-            'status' => 'pending', 'expires_at' => now()->addSeconds(self::TTL),
+            'status' => 'pending', 'expires_at' => now()->addSeconds(self::ttlSeconds()),
         ]);
 
         return ['intent' => $intent, 'secret' => $secret];

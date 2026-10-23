@@ -47,6 +47,7 @@ return [
         'bot_token' => env('TELEGRAM_BOT_TOKEN'),
         'bot_username' => env('TELEGRAM_BOT_USERNAME'),
         'mini_app_auth_max_age' => env('TELEGRAM_MINI_APP_AUTH_MAX_AGE', 300),
+        'google_link_ttl_seconds' => env('TELEGRAM_GOOGLE_LINK_TTL_SECONDS', 900),
         'orders_chat_id' => env('TELEGRAM_ORDERS_CHAT_ID'),
         'products_chat_id' => env('TELEGRAM_PRODUCTS_CHAT_ID'),
         'direct_app_short_name' => env('TELEGRAM_DIRECT_APP_SHORT_NAME'),
