@@ -5,8 +5,10 @@ import langData from "../lang";
 import { playSuccess } from "../utils/sounds";
 import { toast } from "react-toastify";
 import { getPendingRegistration, setPendingRegistration, clearPendingRegistration } from "../utils/pendingRegistration";
+import AuthShell from "../components/AuthShell";
+import "../styles/auth-recovery.css";
 
-export default function VerifyEmail({ lang }) {
+export default function VerifyEmail({ lang, setLang }) {
   const t = langData[lang] || langData.EN;
   const navigate = useNavigate();
   const [pending, setPending] = useState(getPendingRegistration);
@@ -72,43 +74,55 @@ export default function VerifyEmail({ lang }) {
     }
   }
 
-  return (
-    <div className="container py-5 customer-auth-page">
-      <div className="row justify-content-center">
-        <div className="col-md-5">
-          <div className="card shadow-sm border-0"><div className="card-body p-4">
-            <h2 className="text-center mb-3">{t.verificationTitle}</h2>
-            {!pending ? <>
-              <p>{t.verificationSessionMissing}</p>
-              <Link to="/register" className="btn btn-primary w-100">{t.createAccountTitle}</Link>
-            </> : <>
-              {!complete && <p className="text-muted text-center" style={{ overflowWrap: "anywhere" }}>{t.verificationInstructions} <strong>{pending.email}</strong></p>}
-              {notice && <div role={error ? "alert" : "status"} className={`alert ${error ? "alert-danger" : "alert-info"}`}>{t[notice]}</div>}
-              {!complete && <>
-                <form onSubmit={(event) => { event.preventDefault(); submit(changingEmail ? "change-email" : "verify"); }}>
-                  {changingEmail ? <div className="mb-3">
-                    <label htmlFor="verification-email" className="form-label">{t.emailAddress}</label>
-                    <input id="verification-email" className="form-control" type="email" autoComplete="email" maxLength={255} required value={email} disabled={busy} onChange={(event) => setEmail(event.target.value)} autoFocus />
-                  </div> : <div className="mb-3">
-                    <label htmlFor="verification-code" className="form-label">{t.verificationCode}</label>
-                    <input id="verification-code" className="form-control text-center fs-3" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} disabled={busy} onChange={(event) => setCode(event.target.value.replace(/[^0-9]/g, ""))} autoFocus />
-                  </div>}
-                  <button className="btn btn-primary w-100" disabled={busy || (changingEmail && remaining > 0)}>
-                    {busy ? t.verificationWorking : changingEmail ? t.verificationSendNew : t.verificationVerify}
-                  </button>
-                </form>
-                <div className="d-flex flex-wrap justify-content-center gap-2 mt-3">
-                  <button type="button" className="btn btn-outline-primary btn-sm" disabled={busy || remaining > 0} onClick={() => submit("resend")}>{t.verificationResend}{remaining > 0 ? ` (${remaining})` : ""}</button>
-                  <button type="button" className="btn btn-link btn-sm" disabled={busy} onClick={() => setChangingEmail(!changingEmail)}>{changingEmail ? t.verificationBack : t.verificationChangeEmail}</button>
-                </div>
-                <p className="small text-muted mt-3">{t.verificationExpiryHint}</p>
-                <Link to="/register" onClick={clearPendingRegistration}>{t.verificationRestart}</Link>
-              </>}
-              {complete && <Link to="/login" className="btn btn-primary w-100">{t.loginTitle}</Link>}
-            </>}
-          </div></div>
-        </div>
-      </div>
+  return <AuthShell
+    t={t}
+    lang={lang}
+    setLang={setLang}
+    title={t.verificationTitle}
+    subtitle={pending && !complete ? t.verificationInstructions : ""}
+    titleId="verification-title"
+    className="auth-recovery-page auth-verification-page"
+  >
+    <div className="auth-verification-content">
+      {!pending ? <>
+        <p className="auth-recovery-feedback is-error" role="alert">{t.verificationSessionMissing}</p>
+        <Link to="/register" className="login-submit auth-recovery-submit-link">{t.createAccountTitle}</Link>
+      </> : <>
+        {!complete && <p className="auth-verification-email">{pending.email}</p>}
+        {notice && <div role={error ? "alert" : "status"} aria-live={error ? "assertive" : "polite"} className={`auth-recovery-feedback ${error ? "is-error" : "is-info"}`}>
+          {!error && <i className="bi bi-envelope-check" aria-hidden="true" />}{t[notice]}
+        </div>}
+        {!complete && <>
+          <form className="auth-recovery-form auth-verification-form" aria-busy={busy} onSubmit={(event) => { event.preventDefault(); submit(changingEmail ? "change-email" : "verify"); }}>
+            {changingEmail ? <div className="login-field">
+              <label htmlFor="verification-email">{t.emailAddress}</label>
+              <div className="login-input-wrap">
+                <i className="bi bi-envelope" aria-hidden="true" />
+                <input id="verification-email" type="email" autoComplete="email" maxLength={255} required value={email} disabled={busy} onChange={(event) => setEmail(event.target.value)} autoFocus />
+              </div>
+            </div> : <div className="login-field auth-verification-code-field">
+              <label htmlFor="verification-code">{t.verificationCode}</label>
+              <input id="verification-code" className="auth-verification-code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} disabled={busy} onChange={(event) => setCode(event.target.value.replace(/[^0-9]/g, ""))} autoFocus />
+            </div>}
+            <button type="submit" className="login-submit auth-verification-submit" disabled={busy || (changingEmail && remaining > 0)}>
+              {busy ? t.verificationWorking : changingEmail ? t.verificationSendNew : t.verificationVerify}
+            </button>
+          </form>
+          <div className="auth-recovery-actions auth-verification-actions">
+            <button type="button" className="auth-recovery-secondary" disabled={busy || remaining > 0} onClick={() => submit("resend")}>
+              {t.verificationResend}{remaining > 0 ? ` (${remaining})` : ""}
+            </button>
+            <button type="button" className="auth-recovery-link-button" disabled={busy} onClick={() => setChangingEmail(!changingEmail)}>
+              {changingEmail ? t.verificationBack : t.verificationChangeEmail}
+            </button>
+          </div>
+          <p className="auth-recovery-helper auth-verification-expiry">{t.verificationExpiryHint}</p>
+          <Link to="/register" className="auth-recovery-back auth-verification-restart" onClick={clearPendingRegistration}>
+            <i className="bi bi-arrow-counterclockwise" aria-hidden="true" />{t.verificationRestart}
+          </Link>
+        </>}
+        {complete && <Link to="/login" className="login-submit auth-recovery-submit-link">{t.loginTitle}</Link>}
+      </>}
     </div>
-  );
+  </AuthShell>;
 }

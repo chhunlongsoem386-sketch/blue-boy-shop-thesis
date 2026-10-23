@@ -1,5 +1,42 @@
 .auth-recovery-page .login-shell { width: min(480px, 100%); }
 .auth-recovery-page .login-card { justify-content: flex-start; }
+.auth-verification-page .login-card { gap: 0; }
+.auth-verification-page .login-card-header { margin-bottom: 18px; }
+.auth-verification-page .login-card-header p:empty { display: none; }
+.auth-verification-content { display: grid; gap: 14px; min-width: 0; }
+.auth-verification-email { margin: -4px 0 0; color: var(--bbs-primary, #2563eb); font-size: 15px; font-weight: 700; line-height: 1.6; text-align: center; overflow-wrap: anywhere; }
+.auth-verification-content .auth-recovery-feedback { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; }
+.auth-verification-content .auth-recovery-feedback.is-info { background: var(--bbs-primary-soft, #eff6ff); color: var(--bbs-primary, #1d4ed8); }
+.auth-verification-form { display: grid; gap: 16px; }
+.auth-verification-code-field { min-width: 0; }
+.auth-verification-code-field label { display: block; margin-bottom: 7px; color: var(--bbs-text, #0f172a); font-size: 14px; font-weight: 600; line-height: 1.7; }
+.auth-verification-code {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 58px;
+  padding: 10px 14px;
+  border: 1px solid var(--bbs-border, #cbd5e1);
+  border-radius: 10px;
+  outline: 0;
+  background: var(--bbs-surface, #fff);
+  color: var(--bbs-text, #0f172a);
+  font-size: 25px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: .35em;
+  text-align: center;
+  text-indent: .35em;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.auth-verification-code:focus { border-color: var(--bbs-primary, #2563eb); box-shadow: 0 0 0 3px rgba(37, 99, 235, .15); }
+.auth-verification-code:disabled { cursor: wait; opacity: .7; }
+.auth-verification-submit { width: 100%; min-height: 48px; }
+.auth-verification-actions { flex-wrap: wrap; justify-content: center; }
+.auth-verification-actions .auth-recovery-secondary { min-height: 42px; }
+.auth-verification-expiry { margin: -2px 0 0; text-align: center; }
+.auth-verification-restart { justify-self: center; min-height: 40px; padding: 6px 8px; }
+.auth-verification-content :is(button, a, input):focus-visible { outline: 2px solid var(--bbs-primary, #2563eb); outline-offset: 3px; }
 .auth-recovery-form { min-width: 0; }
 .auth-recovery-helper,
 .auth-recovery-cooldown {
@@ -71,7 +108,15 @@
 .auth-recovery-submit-link { text-decoration: none; }
 html[data-theme="dark"] .auth-recovery-page .auth-recovery-otp-input,
 html[data-theme="dark"] .auth-recovery-page .auth-recovery-secondary { background: var(--bbs-surface); color: var(--bbs-text); border-color: var(--bbs-border); }
+html[data-theme="dark"] .auth-verification-page .auth-verification-code { background: var(--bbs-surface); color: var(--bbs-text); border-color: var(--bbs-border); }
+html[data-theme="dark"] .auth-verification-page .auth-recovery-feedback.is-info { background: rgba(37, 99, 235, .16); color: #bfdbfe; }
 @media (max-width: 430px) {
+  .auth-verification-page .login-card { padding-inline: 16px; }
+  .auth-verification-content { gap: 12px; }
+  .auth-verification-code { min-height: 56px; font-size: 23px; }
+  .auth-verification-actions { gap: 8px 12px; }
+  .auth-verification-actions .auth-recovery-secondary { flex: 1 1 auto; }
+  .auth-verification-restart { line-height: 1.6; text-align: center; }
   .auth-recovery-page--reset .login-card { padding-inline: 14px; }
   .auth-recovery-otp { gap: 5px; }
   .auth-recovery-otp-input { font-size: 18px; }

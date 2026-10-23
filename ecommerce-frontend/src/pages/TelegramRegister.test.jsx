@@ -7,7 +7,7 @@ import axios from "axios";
 import langData from "../lang";
 import { renderRegistration } from "../testUtils/telegramRegistration";
 import { changeLanguage } from "../testUtils/telegramLanguage";
-import { clearPendingRegistration, getPendingRegistration } from "../utils/pendingRegistration";
+import { clearPendingRegistration, getPendingRegistration, setPendingRegistration } from "../utils/pendingRegistration";
 import App from "../App";
 import Register from "./Register";
 import VerifyEmail from "./VerifyEmail";
@@ -152,13 +152,23 @@ it("unchanged website registration still navigates to its verification page and 
   render(<ThemeContext.Provider value={{ resolvedTheme: "light", setThemePreference: vi.fn() }}>
     <MemoryRouter initialEntries={["/register"]}><Routes>
       <Route path="/register" element={<Register lang="EN" setLang={vi.fn()} />} />
-      <Route path="/verify-email" element={<VerifyEmail lang="EN" />} />
+      <Route path="/verify-email" element={<VerifyEmail lang="EN" setLang={vi.fn()} />} />
       <Route path="/login" element={<p>Website login destination</p>} />
     </Routes></MemoryRouter>
   </ThemeContext.Provider>);
   fill(); fireEvent.submit(document.querySelector("form"));
   await screen.findByLabelText(langData.EN.verificationCode);
+  expect(screen.getByRole("heading", { name: langData.EN.verificationTitle })).toBeInTheDocument();
+  expect(document.querySelector(".login-brand-mark img")).toHaveAttribute("src", "/images/profile.jpg");
+  expect(screen.getByRole("combobox", { name: langData.EN.language })).toHaveValue("EN");
+  expect(screen.getByLabelText(langData.EN.verificationCode)).toHaveAttribute("inputmode", "numeric");
+  expect(screen.getByLabelText(langData.EN.verificationCode)).toHaveAttribute("autocomplete", "one-time-code");
+  expect(screen.getByLabelText(langData.EN.verificationCode)).toHaveAttribute("maxlength", "6");
+  expect(screen.getByRole("button", { name: /Resend Code/ })).toBeDisabled();
+  expect(screen.getByRole("link", { name: langData.EN.verificationRestart })).toBeInTheDocument();
   expect(getPendingRegistration()).toMatchObject({ token: challenge.challenge_token, email: values.email });
+  fireEvent.change(screen.getByLabelText(langData.EN.verificationCode), { target: { value: "12a4567" } });
+  expect(screen.getByLabelText(langData.EN.verificationCode)).toHaveValue("124567");
   fireEvent.change(screen.getByLabelText(langData.EN.verificationCode), { target: { value: "123456" } });
   fireEvent.submit(document.querySelector("form"));
   const login = await screen.findByRole("link", { name: langData.EN.loginTitle });
@@ -166,6 +176,24 @@ it("unchanged website registration still navigates to its verification page and 
   expect(axios.post).toHaveBeenNthCalledWith(1, "/register", values);
   expect(axios.post).toHaveBeenNthCalledWith(2, "/register/verify", { challenge_token: challenge.challenge_token, code: "123456" });
   expect(getPendingRegistration()).toBeNull(); expect(localStorage.getItem("token")).toBeNull();
+});
+
+it("keeps Change Email and Start Registration Again available in the focused auth layout", async () => {
+  setPendingRegistration(challenge, values.email);
+  render(<ThemeContext.Provider value={{ resolvedTheme: "light", setThemePreference: vi.fn() }}>
+    <MemoryRouter initialEntries={["/verify-email"]}><Routes>
+      <Route path="/verify-email" element={<VerifyEmail lang="EN" setLang={vi.fn()} />} />
+      <Route path="/register" element={<p>Registration restart destination</p>} />
+    </Routes></MemoryRouter>
+  </ThemeContext.Provider>);
+
+  expect(screen.getByText(values.email)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: langData.EN.verificationChangeEmail }));
+  expect(screen.getByLabelText(langData.EN.emailAddress)).toHaveValue(values.email);
+  expect(screen.getByRole("button", { name: langData.EN.verificationSendNew })).toBeDisabled();
+  fireEvent.click(screen.getByRole("link", { name: langData.EN.verificationRestart }));
+  expect(await screen.findByText("Registration restart destination")).toBeInTheDocument();
+  expect(getPendingRegistration()).toBeNull();
 });
 
 

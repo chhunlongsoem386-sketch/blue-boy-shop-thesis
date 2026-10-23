@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
-const hiddenPaths = ["/login", "/register", "/forgot-password", "/reset-password", "/auth/google/complete"];
+const hiddenPaths = ["/login", "/register", "/verify-email", "/forgot-password", "/reset-password", "/auth/google/complete"];
 
 const shopName = "Blue Boy";
 const shopNameKh = "ប្លូ ប៊យ";

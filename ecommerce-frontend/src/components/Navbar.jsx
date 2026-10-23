@@ -46,7 +46,7 @@ function Navbar({ lang, setLang }) {
   const mainNavRef = useRef(null);
   const languageMenuRef = useRef(null);
 
-  const hiddenPaths = ["/login", "/register", "/forgot-password", "/reset-password", "/auth/google/complete"];
+  const hiddenPaths = ["/login", "/register", "/verify-email", "/forgot-password", "/reset-password", "/auth/google/complete"];
   const shouldHideNavbar = hiddenPaths.includes(location.pathname);
 
   const loadUser = () => {

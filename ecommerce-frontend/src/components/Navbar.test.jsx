@@ -18,9 +18,15 @@ beforeEach(() => {
   axios.get.mockImplementation(url => Promise.resolve({ data: url === '/products' ? products : url === '/cart' ? [{ quantity: 4, product: products[0] }] : [{ id: 1, name: 'Clothes' }] }));
 });
 afterEach(() => { cleanup(); localStorage.clear(); vi.resetAllMocks(); vi.unstubAllGlobals(); });
-function setup(home = false) {
-  return render(<MemoryRouter initialEntries={['/home']}><Navbar lang="EN" setLang={() => {}} />{home && <ProductAdmin mode="shop" lang="EN" />}<Location /></MemoryRouter>);
+function setup(home = false, initialPath = '/home') {
+  return render(<MemoryRouter initialEntries={[initialPath]}><Navbar lang="EN" setLang={() => {}} />{home && <ProductAdmin mode="shop" lang="EN" />}<Location /></MemoryRouter>);
 }
+it('suppresses storefront navigation and contact strip on website Verify Email', () => {
+  const { container } = setup(false, '/verify-email');
+  expect(container.querySelector('.customer-contact-strip')).toBeNull();
+  expect(container.querySelector('.customer-main-navbar')).toBeNull();
+  expect(screen.getByTestId('location')).toHaveTextContent('/verify-email');
+});
 it('Home omits only the large search and keeps the hero, categories and product sections', async () => {
   const { container } = setup(true);
   expect(await screen.findByRole('region', { name: 'Featured products slideshow' })).toBeInTheDocument();

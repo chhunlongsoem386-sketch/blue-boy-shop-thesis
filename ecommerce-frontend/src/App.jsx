@@ -221,7 +221,7 @@ function App() {
                 <Route path="/auth/google/complete" element={<GoogleComplete lang={lang} setLang={setLang} />} />
                 <Route path="/login" element={<Login lang={lang} setLang={setLang} />} />
                 <Route path="/register" element={<Register lang={lang} setLang={setLang} />} />
-                <Route path="/verify-email" element={<VerifyEmail lang={lang} />} />
+                <Route path="/verify-email" element={<VerifyEmail lang={lang} setLang={setLang} />} />
                 <Route path="/forgot-password" element={<ForgotPassword lang={lang} setLang={setLang} />} />
                 <Route path="/reset-password" element={<ResetPassword lang={lang} setLang={setLang} />} />
 
