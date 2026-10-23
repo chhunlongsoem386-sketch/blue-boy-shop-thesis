@@ -6,12 +6,15 @@ import { afterEach, expect, it, vi } from 'vitest';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import Checkout from './Checkout';
+import Cart from './Cart';
+import Navbar from '../components/Navbar';
 import langData from '../lang';
 import { CHECKOUT_DRAFT_KEY } from '../utils/checkout';
 const { toastMock } = vi.hoisted(() => ({ toastMock: { error: vi.fn(), success: vi.fn(), warning: vi.fn(), info: vi.fn() } }));
 vi.mock('axios', () => ({ default: { defaults: { baseURL: '/api' }, get: vi.fn(), post: vi.fn(), delete: vi.fn() } }));
 vi.mock('react-toastify', () => ({ toast: toastMock }));
 vi.mock('../utils/sounds', () => ({ playError: vi.fn(), playPlaceOrderSuccess: vi.fn(), playSelection: vi.fn() }));
+vi.mock('../components/SoundToggle', () => ({ default: () => null }));
 afterEach(() => { cleanup(); localStorage.clear(); sessionStorage.clear(); vi.clearAllMocks(); });
 const home = { id: 1, label: 'Home', recipient_name: 'Recipient', phone: '+85512345678', province_code: '01', district_code: '0102', commune_code: '010201', village_code: '01020101', is_default: true };
 it.each([['EN', true, true], ['KH', true, true], ['CN', true, true], ['EN', false, true], ['EN', true, false]])('website checkout %s keeps offer and shipping preview (%s, address %s)', async (lang, shoes, address) => {
@@ -46,6 +49,45 @@ it('ignores an in-flight checkout cart failure after the customer leaves during 
 
   await act(async () => rejectCartRequest({ response: { status: 401 } }));
   expect(toast.error).not.toHaveBeenCalled();
+});
+
+it('keeps the Navbar badge at the Checkout quantity total of five', async () => {
+  localStorage.setItem('token', 'test-token');
+  localStorage.setItem('user', JSON.stringify({ id: 1, role: 'customer', name: 'Customer', email: 'fixture@example.test' }));
+  vi.stubGlobal('innerWidth', 375);
+  vi.stubGlobal('scrollY', 0);
+  const cartLines = [2, 1, 1, 1].map((quantity, index) => ({
+    id: 30 + index,
+    product_variant_id: 50 + index,
+    quantity,
+    variant: { id: 50 + index, variant_sku: `SKU-${index}`, color: 'Blue', size: `${index + 1}`, selling_price: 20 },
+    product: { id: 7, name: 'Snapshot item', selling_price: 20, category: { name: 'Shoes' } },
+  }));
+  axios.get.mockImplementation(url => Promise.resolve({ data: url === '/cart' ? cartLines
+    : url === '/me' ? { id: 1, role: 'customer', email: 'fixture@example.test' }
+      : url === '/me/addresses' ? { addresses: [home] }
+        : url === '/orders' ? [] : [] }));
+
+  function LocationProbe() {
+    const location = useLocation();
+    return <output data-testid="cart-checkout-route">{location.pathname}</output>;
+  }
+  const { container } = render(<MemoryRouter initialEntries={['/cart']}>
+    <Navbar lang="EN" setLang={() => {}} />
+    <LocationProbe />
+    <Routes>
+      <Route path="/cart" element={<Cart />} />
+      <Route path="/checkout" element={<Checkout lang="EN" />} />
+    </Routes>
+  </MemoryRouter>);
+  await screen.findByText('Snapshot item');
+  fireEvent.click(container.querySelector('.cart-desktop-checkout'));
+  await waitFor(() => expect(screen.getByTestId('cart-checkout-route')).toHaveTextContent('/checkout'));
+  await screen.findByText('Snapshot item');
+  await waitFor(() => expect(container.querySelector('.main-mobile-cart b')).toHaveTextContent('5'));
+  const displayedQuantities = [...container.querySelectorAll('.order-variant-copy b')]
+    .map(row => Number(row.textContent.replace(/^x\s*/, '')));
+  expect(displayedQuantities.reduce((sum, quantity) => sum + quantity, 0)).toBe(5);
 });
 
 async function setupShipping({ method = 'VET', location = '', lang = 'EN' } = {}) {

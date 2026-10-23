@@ -65,6 +65,48 @@ it('keeps authenticated cart data and scrolled-cart navigation unchanged', async
   fireEvent.click(cart);
   expect(screen.getByTestId('location')).toHaveTextContent('/cart');
 });
+
+it('does not let an older authenticated cart response overwrite a newer badge count', async () => {
+  localStorage.setItem('token', 'fixture-token');
+  const pending = [];
+  axios.get.mockImplementation(url => url === '/cart'
+    ? new Promise(resolve => pending.push(resolve))
+    : Promise.resolve({ data: [] }));
+  const { container } = setup();
+  const badge = container.querySelector('.main-mobile-cart');
+
+  await waitFor(() => expect(pending).toHaveLength(1));
+  act(() => window.dispatchEvent(new Event('cartUpdated')));
+  await waitFor(() => expect(pending).toHaveLength(2));
+
+  await act(async () => pending[1]({ data: [{ quantity: 2 }, { quantity: 1 }, { quantity: 1 }, { quantity: 1 }] }));
+  expect(badge.querySelector('b')).toHaveTextContent('5');
+  await act(async () => pending[0]({ data: [{ quantity: 4 }] }));
+  expect(badge.querySelector('b')).toHaveTextContent('5');
+});
+
+it('does not replace an authenticated badge with a stale guest cart when the API fails', async () => {
+  localStorage.setItem('token', 'fixture-token');
+  localStorage.setItem('cart', JSON.stringify([{ quantity: 5 }]));
+  const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+  let cartRequests = 0;
+  axios.get.mockImplementation(url => {
+    if (url !== '/cart') return Promise.resolve({ data: [] });
+    cartRequests += 1;
+    return cartRequests === 1
+      ? Promise.resolve({ data: [{ quantity: 2 }] })
+      : Promise.reject(new Error('API unavailable'));
+  });
+  const { container } = setup();
+
+  const badge = container.querySelector('.main-mobile-cart');
+  await waitFor(() => expect(badge.querySelector('b')).toHaveTextContent('2'));
+  act(() => window.dispatchEvent(new Event('cartUpdated')));
+  await waitFor(() => expect(cartRequests).toBe(2));
+  await act(async () => {});
+  expect(badge.querySelector('b')).toHaveTextContent('2');
+  log.mockRestore();
+});
 it('keeps the compact drawer toggle state and marks its current route', async () => {
   vi.stubGlobal('scrollY', 140);
   const { container } = setup();

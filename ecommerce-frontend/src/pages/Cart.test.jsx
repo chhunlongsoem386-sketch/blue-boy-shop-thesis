@@ -190,6 +190,41 @@ it("preserves guest quantity stepper and remove behavior", async () => {
   expect(toast.success).toHaveBeenCalledWith("Item removed from cart");
 });
 
+it("refreshes the authenticated navbar only after the quantity update succeeds", async () => {
+  localStorage.setItem("token", "customer-token");
+  let finishUpdate;
+  let mutationSaved = false;
+  const refreshEvents = [];
+  const initialLine = { id: 41, quantity: 2, product: { id: 24, name: "Authenticated Shirt", selling_price: 25, stock: 8 } };
+  axiosMock.get.mockImplementation(url => Promise.resolve({ data: url === "/cart"
+    ? [{ ...initialLine, quantity: mutationSaved ? 3 : 2 }]
+    : [] }));
+  axiosMock.put.mockImplementation(() => new Promise(resolve => {
+    finishUpdate = () => {
+      mutationSaved = true;
+      resolve({ data: {} });
+    };
+  }));
+  const recordRefresh = () => refreshEvents.push(mutationSaved);
+  window.addEventListener("cartUpdated", recordRefresh);
+
+  try {
+    const { container } = renderCartWithNavbar();
+    await screen.findByText("Authenticated Shirt");
+    await waitFor(() => expect(container.querySelector(".main-mobile-cart b")).toHaveTextContent("2"));
+    fireEvent.click(screen.getByRole("button", { name: /Increase quantity:/ }));
+
+    expect(container.querySelector(".cart-quantity-stepper > span")).toHaveTextContent("3");
+    expect(refreshEvents).toEqual([]);
+
+    await act(async () => finishUpdate());
+    await waitFor(() => expect(container.querySelector(".main-mobile-cart b")).toHaveTextContent("3"));
+    expect(refreshEvents).toEqual([true]);
+  } finally {
+    window.removeEventListener("cartUpdated", recordRefresh);
+  }
+});
+
 it("shows a loading status until the authenticated cart response arrives", async () => {
   localStorage.setItem("token", "customer-token");
   let resolveCart;

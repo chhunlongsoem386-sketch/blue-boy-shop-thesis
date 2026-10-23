@@ -10,6 +10,7 @@ import ProfilePhotoDialog from "./ProfilePhotoDialog";
 import { logout } from "../utils/logout";
 import { toast } from "react-toastify";
 import { ROLE_ACCESS, roleCanAccess } from "../utils/roleAccess";
+import { getCartQuantity } from "../utils/cartQuantity";
 
 function Navbar({ lang, setLang }) {
   const t = langData[lang] || langData.EN;
@@ -36,6 +37,8 @@ function Navbar({ lang, setLang }) {
 
   const [cartCount, setCartCount] = useState(0);
   const [cartTotal, setCartTotal] = useState(0);
+  const cartRequestSequence = useRef(0);
+  const authenticatedCartCount = useRef({ token: null, count: null });
   const [user, setUser] = useState(null);
   const canManagePhoto = ["admin", "customer", "staff"].includes(user?.role);
   const compactNavRef = useRef(null);
@@ -53,32 +56,43 @@ function Navbar({ lang, setLang }) {
 
   const updateCartCount = async () => {
     const token = localStorage.getItem("token");
+    const requestSequence = ++cartRequestSequence.current;
+    const isLatestRequest = () => requestSequence === cartRequestSequence.current
+      && localStorage.getItem("token") === token;
     const updateCartMetrics = (items = []) => {
-      const totalQty = items.reduce(
-        (sum, item) => sum + Number(item.quantity || 0),
-        0
-      );
-      const totalAmount = items.reduce((sum, item) => {
+      if (!isLatestRequest()) return;
+      const safeItems = Array.isArray(items) ? items : [];
+      const totalQty = getCartQuantity(safeItems);
+      const totalAmount = safeItems.reduce((sum, item) => {
         const price = Number(item?.product?.selling_price ?? item.price ?? 0);
-        return sum + price * Number(item.quantity || 0);
+        const quantity = Number(item?.quantity || 0);
+        return sum + price * (Number.isFinite(quantity) ? quantity : 0);
       }, 0);
       setCartCount(totalQty);
       setCartTotal(totalAmount);
+      if (token) authenticatedCartCount.current = { token, count: totalQty };
     };
 
     if (token) {
       try {
         const res = await axios.get("/cart");
-        updateCartMetrics(res.data || []);
+        updateCartMetrics(res.data);
       } catch (error) {
+        if (!isLatestRequest()) return;
         console.log(error);
-        const savedCart = localStorage.getItem("cart");
-        const cart = savedCart ? JSON.parse(savedCart) : [];
-        updateCartMetrics(cart);
+        if (authenticatedCartCount.current.token !== token) {
+          setCartCount(0);
+          setCartTotal(0);
+        }
       }
     } else {
-      const savedCart = localStorage.getItem("cart");
-      const cart = savedCart ? JSON.parse(savedCart) : [];
+      let cart = [];
+      try {
+        const savedCart = localStorage.getItem("cart");
+        cart = savedCart ? JSON.parse(savedCart) : [];
+      } catch {
+        cart = [];
+      }
       updateCartMetrics(cart);
     }
   };
@@ -92,6 +106,10 @@ function Navbar({ lang, setLang }) {
       .catch((error) => console.log(error));
 
     const handleCartUpdate = () => updateCartCount();
+    const handleUserChange = () => {
+      loadUser();
+      updateCartCount();
+    };
 
     const handleResize = () => {
       setIsMobile(window.innerWidth < 768);
@@ -103,14 +121,14 @@ function Navbar({ lang, setLang }) {
     };
 
     window.addEventListener("cartUpdated", handleCartUpdate);
-    window.addEventListener("userChanged", loadUser);
+    window.addEventListener("userChanged", handleUserChange);
     window.addEventListener("resize", handleResize);
     window.addEventListener("orientationchange", handleResize);
     window.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => {
       window.removeEventListener("cartUpdated", handleCartUpdate);
-      window.removeEventListener("userChanged", loadUser);
+      window.removeEventListener("userChanged", handleUserChange);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("orientationchange", handleResize);
       window.removeEventListener("scroll", handleScroll);

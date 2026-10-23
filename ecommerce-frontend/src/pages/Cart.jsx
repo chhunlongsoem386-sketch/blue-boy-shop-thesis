@@ -20,6 +20,7 @@ import {
 } from "../utils/checkout";
 import { playError, playSuccess } from "../utils/sounds";
 import { confirmToast } from "../utils/notify";
+import { getCartQuantity } from "../utils/cartQuantity";
 
 const cartCopy = {
   EN: {
@@ -181,19 +182,16 @@ function Cart() {
   const syncAuthCart = async (updatedCart, request) => {
     const previousCart = cart;
     setCart(updatedCart);
-    window.dispatchEvent(
-      new CustomEvent("cartUpdated", { detail: { source: "cart-page" } })
-    );
 
     try {
       await request();
+      window.dispatchEvent(
+        new CustomEvent("cartUpdated", { detail: { source: "cart-page" } })
+      );
       return true;
     } catch (error) {
       console.log(error.response?.data || error);
       setCart(previousCart);
-      window.dispatchEvent(
-        new CustomEvent("cartUpdated", { detail: { source: "cart-page" } })
-      );
       playError();
       toast.error(t.failedToUpdateCart || "Failed to update cart");
       return false;
@@ -309,7 +307,7 @@ function Cart() {
   );
 
   const cartQuantity = useMemo(
-    () => cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0),
+    () => getCartQuantity(cart),
     [cart]
   );
 
