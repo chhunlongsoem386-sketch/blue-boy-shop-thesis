@@ -180,6 +180,28 @@ class TelegramGoogleLinkIntentTest extends TestCase
         $this->noLogin();
     }
 
+    public function test_configured_three_hundred_second_ttl_is_used_for_new_intents(): void
+    {
+        config(['services.telegram.google_link_ttl_seconds' => 300]);
+
+        $response = $this->postJson('/api/telegram-mini-app/google-link/start', ['init_data' => $this->signed()])
+            ->assertCreated()->assertJsonPath('expires_in', 300);
+        $intent = TelegramGoogleLinkIntent::where('public_id', $response->json('challenge_id'))->firstOrFail();
+
+        $this->assertEqualsWithDelta(300, now()->diffInSeconds($intent->expires_at, false), 1);
+    }
+
+    public function test_updating_other_intent_fields_does_not_change_expiry(): void
+    {
+        $response = $this->intent();
+        $intent = TelegramGoogleLinkIntent::where('public_id', $response['challenge_id'])->firstOrFail();
+        $expiry = $intent->expires_at->timestamp;
+
+        $intent->forceFill(['oauth_attempt_hash' => str_repeat('a', 64)])->save();
+
+        $this->assertSame($expiry, $intent->fresh()->expires_at->timestamp);
+    }
+
     public function test_invalid_stale_or_missing_signed_data_cannot_start_an_intent(): void
     {
         foreach (['invalid', $this->signed('123', now()->timestamp - 301), $this->signed().'x'] as $data) {
