@@ -73,6 +73,7 @@ export default function TelegramMiniAppHeader({ theme = "light", connected = fal
           <div id={accountPanelId} className="telegram-mini-app-header__account-panel" hidden={!accountOpen}>
             {customer ? <>
               <div className="telegram-mini-app-header__identity"><i className="bi bi-person-circle" aria-hidden="true" /><span><strong title={customer.name}>{customer.name}</strong><small title={customer.email}>{customer.email}</small></span></div>
+              <Link className="telegram-mini-app-header__connected-status" to="/telegram-app/profile" onClick={() => setAccountOpen(false)}><i className="bi bi-telegram" aria-hidden="true" /><span>{t.telegramConnectedMenuStatus}</span><i className="bi bi-check-circle-fill" aria-hidden="true" /></Link>
               <Link to="/telegram-app/orders" onClick={() => setAccountOpen(false)}><i className="bi bi-bag-check" aria-hidden="true" /><span>{t.myOrders}</span><i className="bi bi-chevron-right" aria-hidden="true" /></Link>
               <Link to="/telegram-app/profile" state={{ from: location.pathname }} onClick={() => setAccountOpen(false)}><i className="bi bi-gear" aria-hidden="true" /><span>{t.telegramAccountsTitle}</span><i className="bi bi-chevron-right" aria-hidden="true" /></Link>
             </> : <Link to="/telegram-app" onClick={() => setAccountOpen(false)}><i className="bi bi-box-arrow-in-right" aria-hidden="true" /><span>{t.telegramContinueToBbs}</span><i className="bi bi-chevron-right" aria-hidden="true" /></Link>}

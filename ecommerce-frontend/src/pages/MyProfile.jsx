@@ -179,6 +179,18 @@ export default function MyProfile({ lang, setLang, telegramMode = false }) {
       </div>
       <button type="button" className="account-primary profile-dashboard-edit" onClick={event => openPanel('edit', event)}>{t.profileDashboard.edit}</button>
     </section>
+    {telegramMode && <section className="telegram-connected-accounts" aria-labelledby="telegram-connected-accounts-title">
+      <h2 id="telegram-connected-accounts-title"><i className="bi bi-person-check" aria-hidden="true" />{t.telegramConnectedAccountsTitle}</h2>
+      <div className="telegram-connected-accounts__row">
+        <i className="bi bi-telegram telegram-connected-accounts__telegram-icon" aria-hidden="true" />
+        <div className="telegram-connected-accounts__details">
+          <strong>Telegram</strong>
+          <span className="telegram-connected-accounts__status"><i className="bi bi-check-circle-fill" aria-hidden="true" />{t.telegramConnectedStatus}</span>
+          <span className="telegram-connected-accounts__signin">{t.telegramSignInAvailable}</span>
+        </div>
+      </div>
+      <p>{t.telegramConnectedAccountsHelp}</p>
+    </section>}
     <section className="my-profile-card my-profile-preferences profile-inline-settings" aria-labelledby="profile-settings-title">
       <h2 id="profile-settings-title">{t.profileDashboard.settings}</h2>
         <div className="my-profile-preference-grid">

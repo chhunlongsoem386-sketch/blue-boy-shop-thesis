@@ -83,6 +83,10 @@
 .telegram-mini-app-header__identity strong { font-size: .875rem; }
 .telegram-mini-app-header__identity small { color: var(--bbs-text-secondary, #62718a); font-size: .75rem; }
 .telegram-mini-app-header__account-panel > a, .telegram-mini-app-header__logout { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px; padding: 8px 9px; border: 0; border-radius: 10px; background: transparent; color: var(--bbs-text, #14213d); font: inherit; font-size: .875rem; text-align: left; text-decoration: none; }
+.telegram-mini-app-header__account-panel > a.telegram-mini-app-header__connected-status { min-height: 38px; margin: 2px 0 5px; padding-block: 6px; border: 1px solid rgba(34,166,106,.2); background: rgba(34,166,106,.07); color: #147a4b; font-size: .8125rem; font-weight: 700; }
+.telegram-mini-app-header__connected-status > .bi:first-child { flex: 0 0 18px; color: var(--bbs-primary, #1769e8); font-size: 16px; }
+.telegram-mini-app-header__connected-status > .bi:last-child { color: #168552; }
+.telegram-mini-app-header__connected-status > span { flex: 1 1 auto; min-width: 0; }
 .telegram-mini-app-header__account-panel > a:hover { background: var(--bbs-page-bg, #f4f7fc); }
 .telegram-mini-app-header__account-panel > a > .bi:first-child, .telegram-mini-app-header__logout > .bi { flex: 0 0 18px; color: var(--bbs-primary, #1769e8); font-size: 17px; }
 .telegram-mini-app-header__account-panel > a > span, .telegram-mini-app-header__logout > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
@@ -123,6 +127,9 @@
 .telegram-mini-app-shell[data-telegram-theme="dark"] .telegram-mini-app-header__account-panel > a > .bi:last-child { color: #a8b8cf; }
 .telegram-mini-app-shell[data-telegram-theme="dark"] .telegram-mini-app-header__separator { background: #344760; }
 .telegram-mini-app-shell[data-telegram-theme="dark"] .telegram-mini-app-header__account-panel > a { color: #e7effb; }
+.telegram-mini-app-shell[data-telegram-theme="dark"] .telegram-mini-app-header__account-panel > a.telegram-mini-app-header__connected-status { border-color: rgba(74,222,128,.24); background: rgba(34,197,94,.09); color: #a7f3c4; }
+.telegram-mini-app-shell[data-telegram-theme="dark"] .telegram-mini-app-header__account-panel > a.telegram-mini-app-header__connected-status > .bi:first-child { color: #82b2ff; }
+.telegram-mini-app-shell[data-telegram-theme="dark"] .telegram-mini-app-header__account-panel > a.telegram-mini-app-header__connected-status > .bi:last-child { color: #6ee7a4; }
 .telegram-mini-app-shell[data-telegram-theme="dark"] .telegram-mini-app-header__account-panel > .telegram-mini-app-header__logout { color: #ff7b84; }
 .telegram-mini-app-shell[data-telegram-theme="dark"] .telegram-mini-app-header__account-panel > .telegram-mini-app-header__logout > .bi { color: #ff7b84; }
 .telegram-mini-app-shell[data-telegram-theme="dark"] .telegram-mini-app-header__account-panel > a:hover,

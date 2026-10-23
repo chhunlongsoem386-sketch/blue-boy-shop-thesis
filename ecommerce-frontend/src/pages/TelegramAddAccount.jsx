@@ -53,9 +53,10 @@ export default function TelegramAddAccount({ existing = false }) {
       if (alive.current) { setPassword(''); setPending(false); }
     }
   };
-  return <TelegramRegistrationLayout addExistingAccount={existing && !success} addAccountHub={!existing && !success} success={success} title={success ? t.telegramAddSuccess : existing ? t.telegramConnectExistingAccount : t.telegramAddAccount}>
+  return <TelegramRegistrationLayout addExistingAccount={existing && !success} addAccountHub={!existing && !success} success={success} title={success ? t.telegramAccountConnected : existing ? t.telegramConnectExistingAccount : t.telegramAddAccount}>
     {success ? <>
       <p role="status">{t.telegramAddConnected}</p><p>{t.telegramAddStay}</p>
+      <p className="telegram-mini-app__connected-status-note"><i className="bi bi-telegram" aria-hidden="true" /><i className="bi bi-check-circle-fill" aria-hidden="true" /><span>{t.telegramSignInAvailable}</span></p>
       <Link className="telegram-mini-app__browse-link telegram-mini-app__success-primary" to="/telegram-app/shop"><i className="bi bi-bag" aria-hidden="true" /><span>{t.backToShop}</span></Link>
       <Link className="telegram-mini-app__browse-link telegram-mini-app__success-secondary" to="/telegram-app/switch-account"><i className="bi bi-arrow-left-right" aria-hidden="true" /><span>{t.telegramSwitchAccount}</span></Link>
     </> : <>

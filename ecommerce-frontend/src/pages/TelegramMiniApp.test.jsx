@@ -108,7 +108,7 @@ it("validates once with StrictMode and never exposes Telegram identity without d
   render(<StrictMode><TelegramMiniApp /></StrictMode>);
   expect(screen.getByText(langData.EN.telegramOpeningShop)).toBeInTheDocument();
   expectNoCustomerDiagnostics();
-  expect(await screen.findByText("Shop and manage your orders directly in Telegram.")).toBeInTheDocument();
+  expect(await screen.findByText(langData.EN.telegramGuestDescription)).toBeInTheDocument();
   expect(screen.queryByText("123")).not.toBeInTheDocument();
   expect(screen.queryByText("Blue")).not.toBeInTheDocument();
   expectNoCustomerDiagnostics();
@@ -157,6 +157,7 @@ it("shows only linked account details after validation", async () => {
   expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
   expect(screen.getByText(langData.EN.telegramWelcomeBack.replace("{name}", "BBS Customer"))).toBeInTheDocument();
   expect(screen.getByText("customer@example.com")).toBeInTheDocument();
+  expect(screen.getByText(langData.EN.telegramReturningConnected)).toBeInTheDocument();
   expect(post).toHaveBeenCalledTimes(2);
 });
 
@@ -210,9 +211,10 @@ it("links only on submit, blocks duplicates, clears password and refreshes accou
   expect(post).toHaveBeenNthCalledWith(4, "/telegram-mini-app/link-status", { init_data: "fake-launch" });
   await act(async () => { resolveStatus({ data: { valid: true, linked: true, account: { name: "Customer", email: "customer@example.com" } } }); });
   expect(screen.getByText(langData.EN.telegramAccountConnected)).toBeInTheDocument();
+  expect(screen.getByText(langData.EN.telegramSignInAvailable)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: langData.EN.telegramContinueToShop })).toBeEnabled();
   expect(screen.getByText("Customer")).toBeInTheDocument();
-  expect(document.querySelector(".telegram-mini-app__success-icon")).toHaveAttribute("aria-hidden", "true");
+  expect(document.querySelector(".telegram-mini-app__connected-mark")).toHaveAttribute("aria-hidden", "true");
   expect(post.mock.calls.some(([url]) => url.endsWith("/login"))).toBe(false);
   expect(storage).not.toHaveBeenCalled();
 });
@@ -514,7 +516,7 @@ it.each([undefined, "product_0", "../admin", "https://example.com", "product_49_
   setupDeepLink(raw);
   window.Telegram.WebApp.initDataUnsafe.start_param = raw;
   renderDeepLink();
-  await screen.findByText("Shop and manage your orders directly in Telegram.");
+  await screen.findByText(langData.EN.telegramGuestDescription);
   expect(screen.queryByText("/telegram-app/product/49")).not.toBeInTheDocument();
 });
 it("preserves product destination until secure restoration completes", async () => {
@@ -1509,13 +1511,14 @@ it("keeps compact unlinked choices localized with primary, secondary and guest a
   axios.create.mockReturnValue({ post });
   window.Telegram = { WebApp: { platform: "tdesktop", colorScheme: "dark", initData: "ui-launch", ready: vi.fn(), onEvent: vi.fn(), offEvent: vi.fn() } };
   render(<TelegramMiniApp />);
-  await screen.findByText(langData.EN.telegramEntrySubtitle);
+  await screen.findByRole("heading", { name: langData.EN.telegramGuestTitle });
   for (const code of ["EN", "KH", "CN"]) {
     changeLanguage(code);
     const t = langData[code];
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(t.blueBoyShop);
-    expect(screen.queryByRole("heading", { level: 2 })).not.toBeInTheDocument();
-    expect(screen.getByText(t.telegramEntrySubtitle)).toHaveClass("telegram-mini-app__guest-subtitle");
+    expect(screen.getByRole("heading", { level: 2, name: t.telegramGuestTitle })).toBeInTheDocument();
+    expect(screen.getByText(t.telegramGuestDescription)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: t.telegramGuestTitle }).parentElement.previousElementSibling).toHaveClass("bi-telegram");
     expect(screen.getByRole("button", { name: t.googleContinue })).toHaveClass("telegram-mini-app__login-button");
     expect(screen.getByRole("button", { name: t.telegramConnectExistingAccount })).toHaveClass("telegram-mini-app__guest-existing");
     for (const [role, name, icon] of [
@@ -1576,7 +1579,7 @@ it("styles only the existing-account form with localized labels, decorative icon
   }
   fireEvent.click(screen.getByRole("button", { name: langData.CN.back }));
   expect(document.querySelector(".telegram-mini-app__connect")).toBeNull();
-  expect(screen.getByText(langData.CN.telegramEntrySubtitle)).toBeInTheDocument();
+  expect(screen.getByText(langData.CN.telegramGuestDescription)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: langData.CN.googleContinue })).toBeInTheDocument();
   expect(post).toHaveBeenCalledTimes(2);
 });

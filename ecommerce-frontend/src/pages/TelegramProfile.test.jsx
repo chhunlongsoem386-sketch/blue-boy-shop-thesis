@@ -69,6 +69,11 @@ it("renders the verified Telegram customer and reuses profile photo, address, em
   expect(screen.getByRole("link", { name: new RegExp(langData.EN.savedAddresses.title) })).toHaveAttribute("href", "/telegram-app/profile/addresses");
   expect(screen.getByRole("link", { name: new RegExp(langData.EN.telegramAccountsTitle) })).toHaveAttribute("href", "/telegram-app/accounts");
   expect(screen.getByText(langData.EN.telegramManageSubtitle)).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: langData.EN.telegramConnectedAccountsTitle })).toBeInTheDocument();
+  expect(screen.getByText("Telegram", { selector: "strong" })).toBeInTheDocument();
+  expect(screen.getByText(langData.EN.telegramConnectedStatus)).toBeInTheDocument();
+  expect(screen.getByText(langData.EN.telegramSignInAvailable)).toBeInTheDocument();
+  expect(screen.getByText(langData.EN.telegramConnectedAccountsHelp)).toBeInTheDocument();
   expect(screen.getByText(langData.EN.darkMode)).toBeInTheDocument();
   expect(screen.getByRole("group", { name: langData.EN.themeLabel })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: langData.EN.followTelegram })).toHaveAttribute("aria-pressed", "true");
@@ -236,5 +241,19 @@ it.each(["EN", "KH", "CN"])("localizes the reused profile in %s", async (lang) =
   expect(screen.getByRole("button", { name: new RegExp(langData[lang].myProfileText.english) })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: new RegExp(langData[lang].myProfileText.khmer) })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: new RegExp(langData[lang].myProfileText.chinese) })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: langData[lang].telegramConnectedAccountsTitle })).toBeInTheDocument();
+  expect(screen.getByText(langData[lang].telegramConnectedStatus)).toBeInTheDocument();
+  expect(screen.getByText(langData[lang].telegramSignInAvailable)).toBeInTheDocument();
+});
+
+it.each(["light", "dark"])("renders connected account status within Telegram %s theme", async theme => {
+  window.Telegram.WebApp.colorScheme = theme;
+  render(<Harness />);
+  await screen.findByRole("heading", { name: langData.EN.telegramConnectedAccountsTitle });
+  const section = screen.getByRole("heading", { name: langData.EN.telegramConnectedAccountsTitle }).closest("section");
+  expect(section).toHaveClass("telegram-connected-accounts");
+  expect(section.closest("[data-telegram-theme]")).toHaveAttribute("data-telegram-theme", theme);
+  expect(section).toHaveTextContent(langData.EN.telegramConnectedStatus);
+  expect(section).toHaveTextContent(langData.EN.telegramSignInAvailable);
 });
 

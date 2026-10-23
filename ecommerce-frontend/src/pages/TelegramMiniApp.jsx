@@ -149,7 +149,10 @@ function UnlinkedEntry({ connectExisting, ...props }) {
     <TelegramStartupErrorBoundary errorCode="BBS-ENTRY-LINK"><LinkExistingAccount {...props} /></TelegramStartupErrorBoundary>
     <button type="button" className="telegram-mini-app__browse-link telegram-mini-app__connect-back" onClick={() => setConnecting(false)}><i className="bi bi-arrow-left" aria-hidden="true" />{entryText(t, "back")}</button>
   </div> : <div className="telegram-mini-app__guest">
-    {!props.googleProcessing && <p className="telegram-mini-app__guest-subtitle">{entryText(t, "telegramEntrySubtitle")}</p>}
+    {!props.googleProcessing && <section className="telegram-mini-app__telegram-info" aria-labelledby="telegram-entry-title">
+      <i className="bi bi-telegram" aria-hidden="true" />
+      <div><h2 id="telegram-entry-title">{entryText(t, "telegramGuestTitle")}</h2><p>{entryText(t, "telegramGuestDescription")}</p></div>
+    </section>}
     <TelegramStartupErrorBoundary errorCode="BBS-ENTRY-GOOGLE"><TelegramGoogleLink entryIcon webApp={props.webApp} verifiedLaunch={props.verifiedLaunch} onLinked={completion => props.onLinked("google", completion)} recoveryLost={props.googleRecoveryFailed} destination={props.destination} onProcessingChange={props.onGoogleProcessing} /></TelegramStartupErrorBoundary>
     {!props.googleProcessing && <>
     <button className="telegram-mini-app__login-button telegram-mini-app__guest-existing" type="button" onClick={() => { clearTelegramGooglePending(); setConnecting(true); }}><i className="bi bi-person-check" aria-hidden="true" /><span>{entryText(t, "telegramConnectExistingAccount")}</span></button>
@@ -339,15 +342,15 @@ function TelegramLogin({ webApp, linkedAccount, linkedAccounts, onSignedIn, conn
     signInRef.current(null, true);
   }, [googleContinuation, restoring, restoreError, choices]);
 
-  const SuccessSurface = connectedAccount && !googleContinuation ? "div" : Fragment;
+  const SuccessSurface = connectedAccount ? "div" : Fragment;
   return (
     <>
       {!verifiedLaunch || currentTelegramLaunch() !== verifiedLaunch || error === "telegramSessionUnverified" ? <TelegramReopenGuidance />
         : restoring ? <p role="status">{entryText(t, googleContinuation ? "telegramGoogleFinishing" : "telegramOpeningShop")}</p> : restoreError ? <div role="alert">
         <p>{entryText(t, "telegramRestoreSessionFailed")}</p>
         <button type="button" onClick={() => { restoreRequest.current = null; setRestoreError(false); setRestoring(Boolean(safeLocalStorageGet("token"))); setRestoreAttempt(value => value + 1); }}>{entryText(t, "retry")}</button>
-      </div> : <SuccessSurface {...(connectedAccount && !googleContinuation ? { className: "telegram-mini-app__connect telegram-mini-app__success" } : {})}>
-        {connectedAccount && !googleContinuation && <header className="telegram-mini-app__connect-heading" role="status"><i className="bi bi-check-circle telegram-mini-app__success-icon" aria-hidden="true" /><h2>{entryText(t, "telegramAccountConnected")}</h2><p>{entryText(t, "telegramAddConnected")}</p></header>}
+      </div> : <SuccessSurface {...(connectedAccount ? { className: "telegram-mini-app__connect telegram-mini-app__success" } : {})}>
+        {connectedAccount && <header className="telegram-mini-app__connect-heading" role="status"><span className="telegram-mini-app__connected-mark" aria-hidden="true"><i className="bi bi-telegram" /><i className="bi bi-check-circle-fill" /></span><h2>{entryText(t, "telegramAccountConnected")}</h2><p>{entryText(t, "telegramSignInAvailable")}</p></header>}
         {choices ? <section className="telegram-mini-app__account-chooser" aria-labelledby="telegram-account-chooser-title" aria-busy={pending}>
           <h2 id="telegram-account-chooser-title">{entryText(t, "telegramChooseAccount")}</h2>
           <p>{entryText(t, "telegramChooseAccountHelp")}</p>
@@ -368,6 +371,7 @@ function TelegramLogin({ webApp, linkedAccount, linkedAccounts, onSignedIn, conn
           {connectedAccount ? linkedAccount && <p className="telegram-mini-app__success-name">{safeText(linkedAccount.name)}</p> : <h2>{linkedAccount ? entryText(t, "telegramWelcomeBack").replace("{name}", safeText(linkedAccount.name) || entryText(t, "customer"))
             : entryText(t, "telegramWelcomeBackNeutral")}</h2>}
           <p>{linkedAccount ? safeText(linkedAccount.email) : entryText(t, "telegramMultipleAccountsConnected")}</p>
+          {!connectedAccount && linkedAccount && <p className="telegram-mini-app__returning-connected"><i className="bi bi-telegram" aria-hidden="true" />{entryText(t, "telegramReturningConnected")}</p>}
           <button className={`telegram-mini-app__login-button${connectedAccount ? " telegram-mini-app__success-primary" : ""}`} type="button" onClick={() => signIn()} disabled={pending}>
             {connectedAccount && <i className="bi bi-bag" aria-hidden="true" />}<span>{pending ? entryText(t, "telegramSigningIn") : entryText(t, "telegramContinueToShop")}</span>
           </button>

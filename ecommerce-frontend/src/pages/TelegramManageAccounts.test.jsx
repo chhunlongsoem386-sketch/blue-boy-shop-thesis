@@ -142,7 +142,7 @@ it.each([false,true])('current success cleans session, returns to normal entry, 
   const api=setup({accounts:()=>Promise.resolve({data:last?{current_account:a,accounts:[{...a,is_current:true}]}:list}),disconnectRequest:()=>Promise.resolve(disconnected(true))});
   await selectAndConfirm(a);
   await waitFor(()=>expect(screen.getByTestId('path')).toHaveTextContent(/^\/telegram-app$/));
-  await screen.findByText(langData.EN.telegramEntrySubtitle);
+  await screen.findByText(langData.EN.telegramGuestTitle);
   expect(localStorage.getItem('token')).toBeNull(); expect(localStorage.getItem('user')).toBeNull(); expect(getTelegramSessionUser()).toBeNull();
   expect(sessionStorage.getItem(TELEGRAM_CHECKOUT_DRAFT_KEY)).toBeNull(); expect(axios.defaults.headers.common.Authorization).toBeUndefined();
   expect(api.post.mock.calls.filter(([url])=>url.endsWith('/disconnect-account'))).toHaveLength(1);
@@ -194,7 +194,7 @@ it('lost non-current response preserves A, offers refresh and never automaticall
 });
 it('lost current response fails closed and returns to entry without retry', async () => {
   const api=setup({disconnectRequest:()=>Promise.reject(Error('offline'))});
-  await selectAndConfirm(a); await screen.findByText(langData.EN.telegramEntrySubtitle);
+  await selectAndConfirm(a); await screen.findByText(langData.EN.telegramGuestTitle);
   expect(localStorage.getItem('token')).toBeNull(); expect(api.post.mock.calls.filter(([url])=>url.endsWith('/disconnect-account'))).toHaveLength(1);
 });
 it('blocks duplicates, selection and other customer UI until disconnect settles', async () => {
@@ -231,7 +231,7 @@ it('unmounted current action still clears revoked credentials and goes to entry 
   const wait=deferred(); setup({disconnectRequest:()=>wait.promise}); await selectAndConfirm(a);
   fireEvent.click(screen.getByRole('button',{name:'Go orders'}));
   await act(async()=>wait.resolve(disconnected(true)));
-  await screen.findByText(langData.EN.telegramEntrySubtitle); expect(localStorage.getItem('token')).toBeNull();
+  await screen.findByText(langData.EN.telegramGuestTitle); expect(localStorage.getItem('token')).toBeNull();
 });
 it('EN/KH/CN confirmations and live Telegram theme preserve all behavior', async () => {
   const api=setup(); await screen.findByRole('button',{name:new RegExp(b.email)});

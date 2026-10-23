@@ -3,7 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { StrictMode, useState } from 'react';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { MemoryRouter, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Link, MemoryRouter, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { render, changeLanguage } from '../testUtils/telegramLanguage';
 import TelegramAddAccount from './TelegramAddAccount';
@@ -51,6 +51,7 @@ function show(path = '/telegram-app/accounts/add', sharedHeader = false) {
     </Route>
     <Route path="/telegram-app/shop" element={<TelegramShop />} />
     <Route path="/telegram-app" element={<TelegramMiniApp />} />
+    <Route path="/telegram-app/profile" element={<Link to="/telegram-app/accounts">{t.telegramAccountsTitle}</Link>} />
     <Route path="/telegram-app/accounts" element={<TelegramAccounts />} />
     <Route path="/telegram-app/accounts/manage" element={<TelegramManageAccounts />} />
     <Route path="/telegram-app/switch-account" element={<TelegramSwitchAccount />} />
@@ -132,12 +133,13 @@ async function confirmGoogle() {
 it('opens the guarded add-account hub through Manage Accounts', async () => {
   localStorage.setItem('lang', 'EN');
   show('/telegram-app/shop', true);
-  fireEvent.click(await screen.findByRole('button', { name: t.account }));
+  fireEvent.click(await screen.findByRole('button', { name: a.name }));
   const management = await screen.findByRole('link', { name: t.telegramAccountsTitle });
   const panel = management.parentElement;
-  expect(within(panel).getAllByRole('link').map(node => node.textContent)).toEqual([t.myOrders, t.telegramAccountsTitle]);
+  expect(within(panel).getAllByRole('link').map(node => node.textContent)).toEqual([t.telegramConnectedMenuStatus, t.myOrders, t.telegramAccountsTitle]);
   expect(within(panel).queryByRole('link', { name: t.telegramSwitchAccount })).not.toBeInTheDocument();
   expect(within(panel).getByText(a.name)).toBeInTheDocument(); fireEvent.click(management);
+  fireEvent.click(await screen.findByRole('link', { name: t.telegramAccountsTitle }));
   expect(await screen.findByRole('link', { name: t.telegramSwitchAccount })).toHaveAttribute('href', '/telegram-app/switch-account');
   fireEvent.click(await screen.findByRole('link', { name: t.telegramAddAccount }));
   await screen.findByRole('button', { name: t.googleContinue });
@@ -257,7 +259,7 @@ it('logout after add revokes only A and the entry chooser still offers both acco
   localStorage.setItem('lang', 'EN');
   show('/telegram-app/accounts/add/existing', true); await password();
   fireEvent.click(await screen.findByRole('link', { name: t.backToShop }));
-  fireEvent.click(await screen.findByRole('button', { name: t.account }));
+  fireEvent.click(await screen.findByRole('button', { name: a.name }));
   fireEvent.click(await screen.findByRole('button', { name: t.telegramSignOut }));
   const dialog = screen.getByRole('dialog'); fireEvent.click(within(dialog).getByRole('button', { name: t.telegramSignOut }));
   fireEvent.click(await screen.findByRole('button', { name: t.telegramContinueToShop }));
@@ -299,6 +301,8 @@ it.each(['EN','KH','CN'])('renders hub, error and success in %s without extra re
   expect(screen.getByRole('main')).toHaveClass('telegram-registration--success');
   expect(document.querySelector('.telegram-mini-app__success-icon')).toHaveAttribute('aria-hidden', 'true');
   expect(screen.getByText(words.telegramAddConnected)).toBeInTheDocument();
+  expect(screen.getByText(words.telegramSignInAvailable)).toBeInTheDocument();
+  expect(document.querySelector('.telegram-mini-app__connected-status-note .bi-telegram')).toHaveAttribute('aria-hidden', 'true');
   expect(screen.getByText(words.telegramAddStay)).toBeInTheDocument();
   expect(screen.getByRole('link', { name: words.backToShop })).toHaveClass('telegram-mini-app__success-primary');
   expect(screen.getByRole('link', { name: words.telegramSwitchAccount })).toHaveClass('telegram-mini-app__success-secondary');
@@ -346,7 +350,8 @@ it('newly added account appears in a freshly loaded management list without swit
   show('/telegram-app/accounts/add/existing', true); await password();
   await screen.findByRole('heading', { name: t.telegramAddSuccess });
   fireEvent.click(screen.getByRole('link', { name: t.backToShop }));
-  fireEvent.click(await screen.findByRole('button', { name: t.account }));
+  fireEvent.click(await screen.findByRole('button', { name: a.name }));
+  fireEvent.click(await screen.findByRole('link', { name: t.telegramAccountsTitle }));
   fireEvent.click(await screen.findByRole('link', { name: t.telegramAccountsTitle }));
   fireEvent.click(await screen.findByRole('link', { name: t.telegramManageTitle }));
   await screen.findByRole('button', { name: new RegExp(b.email) });
