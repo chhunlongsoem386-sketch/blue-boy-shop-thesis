@@ -3,7 +3,7 @@ import "../styles/symbiote-button.css";
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 const COARSE_POINTER = "(pointer: coarse)";
-const CANVAS_MARGIN = 160;
+const CANVAS_MARGIN = 40;
 const NEAR_DISTANCE = 140;
 const SEGMENTS = 8;
 
@@ -21,22 +21,12 @@ function roundedRectPath(context, x, y, width, height, radius) {
 }
 
 function edgeAnchor(rect, point, strandIndex, strandCount) {
-  const centerX = rect.x + rect.width / 2;
-  const centerY = rect.y + rect.height / 2;
-  const dx = point.x - centerX;
-  const dy = point.y - centerY;
-  const scale = Math.min(
-    (rect.width / 2) / Math.max(Math.abs(dx), 0.001),
-    (rect.height / 2) / Math.max(Math.abs(dy), 0.001),
-  );
-  const baseX = centerX + dx * scale;
-  const baseY = centerY + dy * scale;
-  const spread = (strandIndex - (strandCount - 1) / 2) * 11;
-
-  if (Math.abs(dx) / Math.max(rect.width, 1) > Math.abs(dy) / Math.max(rect.height, 1)) {
-    return { x: baseX, y: clamp(baseY + spread, rect.y + 2, rect.y + rect.height - 2) };
-  }
-  return { x: clamp(baseX + spread, rect.x + 2, rect.x + rect.width - 2), y: baseY };
+  const spread = (strandIndex - (strandCount - 1) / 2) * 14;
+  const side = nearestEdge(rect, point);
+  if (side === "left") return { x: rect.x, y: clamp(point.y + spread, rect.y + 2, rect.y + rect.height - 2) };
+  if (side === "right") return { x: rect.x + rect.width, y: clamp(point.y + spread, rect.y + 2, rect.y + rect.height - 2) };
+  if (side === "top") return { x: clamp(point.x + spread, rect.x + 2, rect.x + rect.width - 2), y: rect.y };
+  return { x: clamp(point.x + spread, rect.x + 2, rect.x + rect.width - 2), y: rect.y + rect.height };
 }
 
 function makeStrand(anchor, end) {
@@ -48,97 +38,148 @@ function makeStrand(anchor, end) {
   });
 }
 
-function drawTakeover(context, rect, direction, amount, time) {
+function nearestEdge(rect, point) {
+  const outside = {
+    left: Math.max(0, rect.x - point.x),
+    right: Math.max(0, point.x - rect.x - rect.width),
+    top: Math.max(0, rect.y - point.y),
+    bottom: Math.max(0, point.y - rect.y - rect.height),
+  };
+  const maxOutside = Math.max(...Object.values(outside));
+  if (maxOutside > 0) return Object.keys(outside).find(side => outside[side] === maxOutside);
+
+  const inside = {
+    left: point.x - rect.x,
+    right: rect.x + rect.width - point.x,
+    top: point.y - rect.y,
+    bottom: rect.y + rect.height - point.y,
+  };
+  return Object.keys(inside).reduce((closest, side) => inside[side] < inside[closest] ? side : closest, "left");
+}
+
+function drawOrganicBlob(context, centerX, centerY, radiusX, radiusY, phase, opacity = 1) {
+  const points = Array.from({ length: 10 }, (_, index) => {
+    const angle = (index / 10) * Math.PI * 2;
+    const variation = 1 + Math.sin(angle * 2 + phase) * 0.11 + Math.cos(angle * 3 - phase * 0.7) * 0.07;
+    return {
+      x: centerX + Math.cos(angle) * radiusX * variation,
+      y: centerY + Math.sin(angle) * radiusY * variation,
+    };
+  });
+  const midpoint = (first, second) => ({ x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 });
+  const gradient = context.createRadialGradient(centerX - radiusX * 0.22, centerY - radiusY * 0.16, 1, centerX, centerY, Math.max(radiusX, radiusY) * 1.08);
+  gradient.addColorStop(0, `rgba(3, 8, 18, ${0.96 * opacity})`);
+  gradient.addColorStop(0.68, `rgba(7, 17, 31, ${0.91 * opacity})`);
+  gradient.addColorStop(1, "rgba(18, 39, 65, 0)");
+
+  context.save();
+  context.beginPath();
+  const start = midpoint(points.at(-1), points[0]);
+  context.moveTo(start.x, start.y);
+  for (let index = 0; index < points.length; index += 1) {
+    const next = points[(index + 1) % points.length];
+    const middle = midpoint(points[index], next);
+    context.quadraticCurveTo(points[index].x, points[index].y, middle.x, middle.y);
+  }
+  context.closePath();
+  context.fillStyle = gradient;
+  context.shadowColor = `rgba(2, 7, 17, ${0.3 * opacity})`;
+  context.shadowBlur = 7;
+  context.fill();
+  context.restore();
+}
+
+function drawTakeover(context, rect, pointer, amount, time) {
   if (amount <= 0.005) return;
   context.save();
   roundedRectPath(context, rect.x, rect.y, rect.width, rect.height, 9);
   context.clip();
 
-  const horizontal = direction.x >= rect.x && direction.x <= rect.x + rect.width;
-  const vertical = direction.y >= rect.y && direction.y <= rect.y + rect.height;
-  const fromLeft = direction.x < rect.x + rect.width / 2;
-  const fromTop = direction.y < rect.y + rect.height / 2;
-  const points = 14;
-  context.beginPath();
+  const side = nearestEdge(rect, pointer);
+  const horizontal = side === "left" || side === "right";
+  const direction = side === "left" || side === "top" ? 1 : -1;
+  const edgeX = side === "left" ? rect.x : side === "right" ? rect.x + rect.width : clamp(pointer.x, rect.x, rect.x + rect.width);
+  const edgeY = side === "top" ? rect.y : side === "bottom" ? rect.y + rect.height : clamp(pointer.y, rect.y, rect.y + rect.height);
+  const span = horizontal ? rect.width : rect.height;
+  const crossSpan = horizontal ? rect.height : rect.width;
+  const mainRadius = span * (0.1 + amount * 0.22);
+  const crossRadius = crossSpan * (0.12 + amount * 0.12);
+  const phase = time * 0.0018;
+  const centerX = horizontal ? edgeX + direction * mainRadius * 0.72 : edgeX;
+  const centerY = horizontal ? edgeY : edgeY + direction * mainRadius * 0.72;
+  const mainRx = horizontal ? mainRadius : crossRadius;
+  const mainRy = horizontal ? crossRadius : mainRadius;
 
-  if (horizontal && (!vertical || Math.abs(direction.x - (rect.x + rect.width / 2)) > Math.abs(direction.y - (rect.y + rect.height / 2)))) {
-    const covered = rect.width * Math.min(amount, 0.73);
-    const edge = fromLeft ? rect.x + covered : rect.x + rect.width - covered;
-    if (fromLeft) {
-      context.moveTo(rect.x, rect.y);
-      context.lineTo(edge, rect.y);
-      for (let index = 0; index <= points; index += 1) {
-        const ratio = index / points;
-        context.lineTo(edge + Math.sin(ratio * Math.PI * 4 + time * 0.004) * amount * 8, rect.y + rect.height * ratio);
-      }
-      context.lineTo(rect.x, rect.y + rect.height);
-    } else {
-      context.moveTo(rect.x + rect.width, rect.y);
-      context.lineTo(edge, rect.y);
-      for (let index = 0; index <= points; index += 1) {
-        const ratio = index / points;
-        context.lineTo(edge + Math.sin(ratio * Math.PI * 4 + time * 0.004) * amount * 8, rect.y + rect.height * ratio);
-      }
-      context.lineTo(rect.x + rect.width, rect.y + rect.height);
-    }
-  } else {
-    const covered = rect.height * Math.min(amount, 0.73);
-    const edge = fromTop ? rect.y + covered : rect.y + rect.height - covered;
-    if (fromTop) {
-      context.moveTo(rect.x, rect.y);
-      context.lineTo(rect.x + rect.width, rect.y);
-      context.lineTo(rect.x + rect.width, edge);
-      for (let index = points; index >= 0; index -= 1) {
-        const ratio = index / points;
-        context.lineTo(rect.x + rect.width * ratio, edge + Math.sin(ratio * Math.PI * 4 + time * 0.004) * amount * 6);
-      }
-      context.lineTo(rect.x, rect.y);
-    } else {
-      context.moveTo(rect.x, rect.y + rect.height);
-      context.lineTo(rect.x + rect.width, rect.y + rect.height);
-      context.lineTo(rect.x + rect.width, edge);
-      for (let index = points; index >= 0; index -= 1) {
-        const ratio = index / points;
-        context.lineTo(rect.x + rect.width * ratio, edge + Math.sin(ratio * Math.PI * 4 + time * 0.004) * amount * 6);
-      }
-    }
+  drawOrganicBlob(context, centerX, centerY, mainRx, mainRy, phase, 1);
+  const lateral = crossRadius * 0.72;
+  for (const offset of [-1, 1]) {
+    const lobeX = horizontal ? centerX + direction * mainRadius * 0.52 : centerX + offset * lateral;
+    const lobeY = horizontal ? centerY + offset * lateral : centerY + direction * mainRadius * 0.52;
+    drawOrganicBlob(
+      context,
+      lobeX,
+      lobeY,
+      horizontal ? mainRadius * (0.62 + (offset > 0 ? 0.04 : 0)) : crossRadius * 0.76,
+      horizontal ? crossRadius * 0.72 : mainRadius * (0.62 + (offset > 0 ? 0.04 : 0)),
+      phase + offset * 0.8,
+      0.78,
+    );
   }
 
-  context.closePath();
-  const gradient = context.createLinearGradient(rect.x, rect.y, rect.x + rect.width, rect.y + rect.height);
-  gradient.addColorStop(0, "rgba(3, 7, 14, 0.98)");
-  gradient.addColorStop(0.58, "rgba(10, 16, 27, 0.96)");
-  gradient.addColorStop(1, "rgba(18, 29, 48, 0.92)");
-  context.fillStyle = gradient;
-  context.fill();
   context.restore();
 }
 
 function drawStrand(context, points, intensity, index) {
-  if (points.length < 2) return;
-  context.lineCap = "round";
-  context.lineJoin = "round";
-  for (let pointIndex = 0; pointIndex < points.length - 1; pointIndex += 1) {
-    const start = points[pointIndex];
-    const end = points[pointIndex + 1];
-    const middleX = (start.x + end.x) / 2;
-    const middleY = (start.y + end.y) / 2;
-    const taper = 1 - pointIndex / points.length;
-    context.beginPath();
-    context.moveTo(start.x, start.y);
-    context.quadraticCurveTo(start.x, start.y, middleX, middleY);
-    context.strokeStyle = `rgba(3, 7, 14, ${0.78 + intensity * 0.2})`;
-    context.lineWidth = (1.1 + intensity * 2.3) * taper;
-    context.stroke();
-    if (pointIndex < 2 && index % 2 === 0) {
-      context.beginPath();
-      context.moveTo(start.x, start.y - 0.7);
-      context.lineTo(middleX, middleY - 0.7);
-      context.strokeStyle = `rgba(153, 178, 210, ${0.12 + intensity * 0.12})`;
-      context.lineWidth = Math.max(0.5, taper * 0.8);
-      context.stroke();
-    }
+  if (points.length < 2 || intensity < 0.015) return;
+  context.save();
+  context.globalAlpha = clamp(intensity * 1.5, 0, 1);
+  const left = [];
+  const right = [];
+  const baseWidth = 2.8 + intensity * 1.5 + (index % 2) * 0.45;
+  for (let pointIndex = 0; pointIndex < points.length; pointIndex += 1) {
+    const previous = points[Math.max(0, pointIndex - 1)];
+    const next = points[Math.min(points.length - 1, pointIndex + 1)];
+    const tangentX = next.x - previous.x;
+    const tangentY = next.y - previous.y;
+    const length = Math.hypot(tangentX, tangentY) || 1;
+    const halfWidth = (baseWidth * Math.pow(1 - pointIndex / (points.length - 1), 1.2)) / 2;
+    const normalX = (-tangentY / length) * halfWidth;
+    const normalY = (tangentX / length) * halfWidth;
+    left.push({ x: points[pointIndex].x + normalX, y: points[pointIndex].y + normalY });
+    right.push({ x: points[pointIndex].x - normalX, y: points[pointIndex].y - normalY });
   }
+  const midpoint = (first, second) => ({ x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 });
+  context.beginPath();
+  context.moveTo(left[0].x, left[0].y);
+  for (let index = 1; index < left.length - 1; index += 1) {
+    const middle = midpoint(left[index], left[index + 1]);
+    context.quadraticCurveTo(left[index].x, left[index].y, middle.x, middle.y);
+  }
+  context.lineTo(left.at(-1).x, left.at(-1).y);
+  context.lineTo(right.at(-1).x, right.at(-1).y);
+  for (let index = right.length - 2; index > 0; index -= 1) {
+    const middle = midpoint(right[index], right[index - 1]);
+    context.quadraticCurveTo(right[index].x, right[index].y, middle.x, middle.y);
+  }
+  context.closePath();
+  const gradient = context.createLinearGradient(points[0].x, points[0].y, points.at(-1).x, points.at(-1).y);
+  gradient.addColorStop(0, "rgba(2, 6, 14, 0.98)");
+  gradient.addColorStop(0.72, "rgba(7, 16, 29, 0.94)");
+  gradient.addColorStop(1, "rgba(18, 40, 68, 0.22)");
+  context.fillStyle = gradient;
+  context.fill();
+
+  context.beginPath();
+  context.moveTo(points[0].x, points[0].y - 0.8);
+  const highlightEnd = Math.min(3, points.length - 1);
+  for (let index = 1; index <= highlightEnd; index += 1) {
+    context.quadraticCurveTo(points[index - 1].x, points[index - 1].y - 0.8, points[index].x, points[index].y - 0.8);
+  }
+  context.strokeStyle = "rgba(150, 182, 221, 0.2)";
+  context.lineWidth = 0.7;
+  context.lineCap = "round";
+  context.stroke();
+  context.restore();
 }
 
 export default function SymbioteButton({
@@ -170,6 +211,7 @@ export default function SymbioteButton({
       takeover: 0,
       lastFrame: 0,
       strands: [],
+      strandCount: 0,
       bounds: null,
       dpr: 1,
     };
@@ -257,23 +299,36 @@ export default function SymbioteButton({
       const linger = state.near && state.nearSince
         ? clamp((time - state.nearSince - 650) / 1100, 0, 1)
         : 0;
-      const targetTakeover = state.near ? Math.min(0.73, state.intensity * (0.38 + linger * 0.35)) : 0;
-      state.takeover += (targetTakeover - state.takeover) * Math.min(0.14, elapsed * 0.007);
+      const targetTakeover = state.near ? Math.min(0.6, state.intensity * (0.48 + linger * 0.2)) : 0;
+      const takeoverEase = state.near ? Math.min(0.14, elapsed * 0.007) : Math.min(0.22, elapsed * 0.011);
+      state.takeover += (targetTakeover - state.takeover) * takeoverEase;
 
       context.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
       context.clearRect(0, 0, canvas.width / state.dpr, canvas.height / state.dpr);
       if (state.takeover > 0.01 && state.pointer) drawTakeover(context, rect, state.pointer, state.takeover, time);
 
       const pointer = state.pointer || { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
-      const count = state.near ? Math.max(1, Math.ceil(1 + state.intensity * 5)) : state.strands.length;
+      const count = state.near
+        ? Math.min(4, 1 + Number(state.intensity > 0.35) + Number(state.intensity > 0.76) + Number(linger > 0.2))
+        : state.strandCount;
+      if (state.near) state.strandCount = count;
+      const fieldPoint = {
+        x: clamp(pointer.x, rect.x - 25, rect.x + rect.width + 25),
+        y: clamp(pointer.y, rect.y - 25, rect.y + rect.height + 25),
+      };
       for (let strandIndex = 0; strandIndex < count; strandIndex += 1) {
-        const anchor = edgeAnchor(rect, pointer, strandIndex, Math.max(count, 1));
-        const tangent = { x: -(pointer.y - anchor.y), y: pointer.x - anchor.x };
+        const anchor = edgeAnchor(rect, fieldPoint, strandIndex, Math.max(count, 1));
+        const tangent = { x: -(fieldPoint.y - anchor.y), y: fieldPoint.x - anchor.x };
         const magnitude = Math.hypot(tangent.x, tangent.y) || 1;
-        const fan = (strandIndex - (count - 1) / 2) * 9;
-        const target = state.near
-          ? { x: pointer.x + (tangent.x / magnitude) * fan, y: pointer.y + (tangent.y / magnitude) * fan }
-          : anchor;
+        const towardX = fieldPoint.x - anchor.x;
+        const towardY = fieldPoint.y - anchor.y;
+        const towardLength = Math.hypot(towardX, towardY) || 1;
+        const fan = (strandIndex - (count - 1) / 2) * 9 + ((strandIndex % 2) ? 3 : -2);
+        const attractionGap = 9 + (strandIndex % 3) * 4;
+        const target = state.near ? {
+          x: clamp(fieldPoint.x - (towardX / towardLength) * attractionGap + (tangent.x / magnitude) * fan, rect.x - 25, rect.x + rect.width + 25),
+          y: clamp(fieldPoint.y - (towardY / towardLength) * attractionGap + (tangent.y / magnitude) * fan, rect.y - 25, rect.y + rect.height + 25),
+        } : anchor;
         let points = state.strands[strandIndex];
         if (!points) {
           points = makeStrand(anchor, target);
@@ -323,11 +378,16 @@ export default function SymbioteButton({
           points[last].x = target.x;
           points[last].y = target.y;
         }
+        for (let pointIndex = 1; pointIndex < last; pointIndex += 1) {
+          points[pointIndex].x = clamp(points[pointIndex].x, rect.x - 25, rect.x + rect.width + 25);
+          points[pointIndex].y = clamp(points[pointIndex].y, rect.y - 25, rect.y + rect.height + 25);
+        }
         drawStrand(context, points, state.intensity, strandIndex);
       }
 
       if (!state.near && state.intensity < 0.012 && state.takeover < 0.012) {
         state.strands = [];
+        state.strandCount = 0;
         state.lastFrame = 0;
         canvas.style.visibility = "hidden";
         return;
@@ -421,7 +481,7 @@ export default function SymbioteButton({
       aria-busy={loading || undefined}
       className={`symbiote-button ${className}`.trim()}
     >
-      <canvas ref={canvasRef} className="symbiote-button__canvas" aria-hidden="true" />
+      <canvas ref={canvasRef} className="symbiote-button__canvas" aria-hidden="true" style={{ pointerEvents: "none" }} />
       <span className="symbiote-button__content">{children}</span>
     </button>
   );

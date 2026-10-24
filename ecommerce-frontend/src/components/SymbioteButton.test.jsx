@@ -38,6 +38,9 @@ it("falls back to a normal working button when 2D canvas initialization fails", 
   const onSubmit = vi.fn(event => event.preventDefault());
   const { container } = render(<form onSubmit={onSubmit}><SymbioteButton type="submit">Sign In</SymbioteButton></form>);
   const button = screen.getByRole("button", { name: "Sign In" });
+  const canvas = button.querySelector("canvas");
+  expect(canvas).toHaveAttribute("aria-hidden", "true");
+  expect(getComputedStyle(canvas).pointerEvents).toBe("none");
   button.getBoundingClientRect = () => ({ left: 100, top: 100, right: 200, bottom: 150, width: 100, height: 50 });
   fireEvent.pointerMove(window, { clientX: 150, clientY: 125, pointerType: "mouse" });
   expect(contextSpy).toHaveBeenCalledOnce();
@@ -62,6 +65,15 @@ it("does not initialize the canvas when reduced motion is requested", () => {
   unmount();
 });
 
+it("does not start desktop proximity physics for touch pointer events", () => {
+  const contextSpy = vi.spyOn(HTMLCanvasElement.prototype, "getContext");
+  render(<SymbioteButton>Sign In</SymbioteButton>);
+  const button = screen.getByRole("button", { name: "Sign In" });
+  button.getBoundingClientRect = () => ({ left: 100, top: 100, right: 200, bottom: 150, width: 100, height: 50 });
+  fireEvent.pointerMove(window, { clientX: 150, clientY: 125, pointerType: "touch" });
+  expect(contextSpy).not.toHaveBeenCalled();
+});
+
 it("cancels its animation and removes the pointer listener on unmount", () => {
   const context = {};
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context);
@@ -74,9 +86,47 @@ it("cancels its animation and removes the pointer listener on unmount", () => {
   button.getBoundingClientRect = () => ({ left: 100, top: 100, right: 200, bottom: 150, width: 100, height: 50 });
   fireEvent.pointerMove(window, { clientX: 150, clientY: 125, pointerType: "mouse" });
   expect(request).toHaveBeenCalledOnce();
+  const canvas = button.querySelector("canvas");
+  expect(canvas.style.width).toBe("180px");
+  expect(canvas.style.height).toBe("130px");
   const pointerListener = add.mock.calls.find(([type]) => type === "pointermove")?.[1];
   expect(pointerListener).toBeTypeOf("function");
   view.unmount();
   expect(cancel).toHaveBeenCalledWith(71);
   expect(remove).toHaveBeenCalledWith("pointermove", pointerListener);
+});
+
+it("retracts and hides the effect after the pointer leaves", () => {
+  const context = {
+    setTransform: vi.fn(), clearRect: vi.fn(), save: vi.fn(), restore: vi.fn(), beginPath: vi.fn(),
+    moveTo: vi.fn(), lineTo: vi.fn(), arcTo: vi.fn(), closePath: vi.fn(), clip: vi.fn(), fill: vi.fn(), stroke: vi.fn(),
+    quadraticCurveTo: vi.fn(),
+    createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+    createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+  };
+  const frames = [];
+  let frameId = 0;
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context);
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation(callback => {
+    frames.push(callback);
+    frameId += 1;
+    return frameId;
+  });
+  vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+  render(<SymbioteButton>Sign In</SymbioteButton>);
+  const button = screen.getByRole("button", { name: "Sign In" });
+  button.getBoundingClientRect = () => ({ left: 100, top: 100, right: 200, bottom: 150, width: 100, height: 50 });
+  fireEvent.pointerMove(window, { clientX: 105, clientY: 125, pointerType: "mouse" });
+  const canvas = button.querySelector("canvas");
+  expect(canvas.style.visibility).toBe("visible");
+
+  let time = 1000;
+  for (let index = 0; index < 45 && frames.length; index += 1) {
+    const frame = frames.shift();
+    frame(time);
+    time += 16;
+    if (index === 0) fireEvent.pointerOut(window, { relatedTarget: null });
+  }
+
+  expect(canvas.style.visibility).toBe("hidden");
 });
