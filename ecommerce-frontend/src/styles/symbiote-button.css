@@ -1,0 +1,68 @@
+.symbiote-button {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  transform-origin: center;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.symbiote-button__canvas {
+  position: absolute;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.symbiote-button::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 85%, rgba(2, 6, 13, .9), rgba(2, 6, 13, 0) 70%);
+}
+
+.symbiote-button__content {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  color: #fff;
+}
+
+.symbiote-button:active:not(:disabled) {
+  transform: scale(.98);
+}
+
+@media (pointer: coarse) {
+  .symbiote-button:active:not(:disabled) {
+    transform: scale(.97);
+    filter: brightness(.96);
+  }
+
+  .symbiote-button:active:not(:disabled)::before {
+    animation: symbiote-touch-pulse 280ms ease-out both;
+  }
+}
+
+@keyframes symbiote-touch-pulse {
+  0% { clip-path: ellipse(14% 10% at 50% 85%); opacity: .72; }
+  100% { clip-path: ellipse(110% 100% at 50% 85%); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .symbiote-button,
+  .symbiote-button:active:not(:disabled) {
+    transition: none !important;
+    transform: none;
+  }
+  .symbiote-button:active:not(:disabled)::before { animation: none; }
+}

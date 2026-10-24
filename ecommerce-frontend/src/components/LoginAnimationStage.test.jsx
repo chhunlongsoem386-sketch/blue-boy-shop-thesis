@@ -156,6 +156,7 @@ describe("login-only entrance", () => {
     fireEvent.focus(screen.getByLabelText(langData.EN.emailAddress));
     fireEvent.change(screen.getByLabelText(langData.EN.emailAddress), { target: { value: "customer@example.test" } });
     fireEvent.change(screen.getByLabelText(langData.EN.password), { target: { value: "test-password" } });
+    expect(screen.getByRole("button", { name: langData.EN.loginWelcome.signIn })).toHaveAttribute("type", "submit");
     fireEvent.submit(document.querySelector("form"));
     expect(screen.getByRole("button", { name: langData.EN.loggingIn })).toBeDisabled();
     expect(stage()).toHaveAttribute("data-entrance", "settled");

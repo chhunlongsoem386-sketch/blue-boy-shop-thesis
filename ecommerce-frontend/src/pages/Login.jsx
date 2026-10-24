@@ -8,6 +8,7 @@ import { getCartItemOptions } from "../utils/checkout";
 import { roleHome } from "../utils/roleAccess";
 import { playError, playSuccess } from "../utils/sounds";
 import GoogleSignInButton from "../components/GoogleSignInButton";
+import SymbioteButton from "../components/SymbioteButton";
 import { customerRedirect } from "../utils/googleAuth";
 
 function Login({ lang, setLang }) {
@@ -186,7 +187,7 @@ function Login({ lang, setLang }) {
               <Link to="/forgot-password">{t.forgotPasswordQuestion}</Link>
             </div>
 
-            <button className="login-submit" disabled={loading}>
+            <SymbioteButton type="submit" className="login-submit" disabled={loading} loading={loading}>
               {loading ? (
                 <>
                   <span
@@ -201,7 +202,7 @@ function Login({ lang, setLang }) {
                   <i className="bi bi-arrow-right" aria-hidden="true"></i>
                 </>
               )}
-            </button>
+            </SymbioteButton>
 
             <p className="login-register">
               {t.dontHaveAccount}{" "}
