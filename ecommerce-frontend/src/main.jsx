@@ -6,7 +6,10 @@ import axios from "axios";
 
 import App from "./App";
 import TelegramStartupErrorBoundary from "./components/TelegramStartupErrorBoundary";
+import ApplicationErrorBoundary from "./components/ApplicationErrorBoundary";
+import "./components/application-error-boundary.css";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
+import { installStaleChunkRecovery } from "./utils/staleChunkRecovery.js";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./index.css";
 import "./styles/theme.css";
@@ -17,6 +20,8 @@ import "./styles/admin-theme.css";
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 // import axios from "axios";
+
+if (import.meta.env.PROD) installStaleChunkRecovery();
 
 const localHosts = ["localhost", "127.0.0.1", "::1"];
 const apiHost = localHosts.includes(window.location.hostname)
@@ -84,7 +89,7 @@ axios.interceptors.response.use(
 //   </React.StrictMode>
 // );
 const telegramStartup = /^\/telegram-app(?:\/|$)/.test(window.location.pathname);
-const application = (
+const applicationContent = (
   <ThemeProvider>
     {telegramStartup ? <TelegramStartupErrorBoundary errorCode="BBS-APP"><App /></TelegramStartupErrorBoundary> : <App />}
     <ToastContainer
@@ -105,6 +110,8 @@ const application = (
     />
   </ThemeProvider>
 );
+const application = telegramStartup ? applicationContent
+  : <ApplicationErrorBoundary>{applicationContent}</ApplicationErrorBoundary>;
 ReactDOM.createRoot(document.getElementById('root'), telegramStartup ? {
   // The boundary renders a fixed code; do not log caught errors/stack contents.
   onCaughtError: () => {},

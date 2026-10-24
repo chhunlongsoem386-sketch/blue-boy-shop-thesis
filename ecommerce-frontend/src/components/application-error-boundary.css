@@ -1,0 +1,56 @@
+.app-recovery-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--customer-page-bg, #f4f7fc);
+  color: var(--customer-text, #17243a);
+  text-align: center;
+}
+
+.app-recovery-card {
+  width: min(100%, 440px);
+  padding: 28px;
+  border: 1px solid var(--customer-border, #d9e2ef);
+  border-radius: 18px;
+  background: var(--customer-card-bg, #fff);
+  box-shadow: 0 12px 32px rgb(31 58 95 / 10%);
+}
+
+.app-recovery-card h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
+}
+
+.app-recovery-card p {
+  margin: 0 0 20px;
+  line-height: 1.6;
+}
+
+.app-recovery-card button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #1769e8;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.app-recovery-card button:focus-visible {
+  outline: 3px solid #80b4ff;
+  outline-offset: 3px;
+}
+
+[data-theme="dark"] .app-recovery-screen {
+  background: #0b1220;
+  color: #edf3ff;
+}
+
+[data-theme="dark"] .app-recovery-card {
+  border-color: #33445f;
+  background: #131f32;
+  box-shadow: 0 14px 36px rgb(0 0 0 / 28%);
+}

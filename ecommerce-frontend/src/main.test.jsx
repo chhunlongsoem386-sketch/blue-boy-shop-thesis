@@ -57,6 +57,15 @@ it("main wraps App failures in the Telegram-only safe boundary", async () => {
   expect(screen.getByRole("alert")).toHaveTextContent("BBS-APP");
   expect(document.body.textContent).not.toContain("private-auth-data");
 });
+it("main wraps website App failures in the localized reload boundary", async () => {
+  startAt("/home"); captured.fail = true;
+  localStorage.setItem("lang", "EN");
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  await import("./main.jsx"); render(captured.element, { onCaughtError: () => {} });
+  expect(screen.getByRole("alert")).toHaveTextContent("Something went wrong");
+  expect(screen.getByRole("button", { name: "Reload page" })).toBeInTheDocument();
+  expect(document.body.textContent).not.toContain("private-auth-data");
+});
 it("main renders normally when startup token storage is blocked", async () => {
   startAt("/telegram-app");
   vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new DOMException("blocked", "SecurityError"); });

@@ -174,7 +174,10 @@ describe("login-only entrance", () => {
     ["KH", "គណនីនេះត្រូវបានបិទដំណើរការ។ សូមទាក់ទងផ្នែកជំនួយ ដើម្បីទទួលបានជំនួយ។"],
     ["CN", "此账户已停用。如需协助，请联系客户支持。"],
   ])("shows the localized deactivated-account response in %s", async (language, message) => {
-    axios.post.mockRejectedValueOnce({ response: { status: 403, data: { code: "account_deactivated" } } });
+    axios.post.mockRejectedValueOnce({ response: { status: 403, data: {
+      code: "account_deactivated",
+      message: "This account has been deactivated. Please contact support for assistance.",
+    } } });
     render(<LoginView />);
     if (language !== "EN") {
       fireEvent.change(document.querySelector(".login-language-control select"), { target: { value: language } });
