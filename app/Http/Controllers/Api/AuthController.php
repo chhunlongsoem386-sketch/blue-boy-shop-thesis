@@ -8,10 +8,13 @@ use App\Services\PasswordRecoveryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
 class AuthController extends Controller
 {
+    private const DUMMY_PASSWORD_HASH = '$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.';
+
     // ================= LOGIN =================
     public function login(Request $request)
     {
@@ -30,7 +33,21 @@ class AuthController extends Controller
         return DB::transaction(function () use ($request) {
             // Serialize token issuance with account deactivation.
             $user = User::where('email', $request->email)->lockForUpdate()->first();
-            if (! $user || ! $user->is_active || ! Auth::attempt($request->only('email', 'password'))) {
+            $passwordMatches = Hash::check($request->password, $user?->getAuthPassword() ?? self::DUMMY_PASSWORD_HASH);
+            if (! $user || ! $passwordMatches) {
+                return response()->json(['message' => 'Invalid email or password'], 401);
+            }
+
+            // Reveal the account state only after its password has been verified.
+            if (! $user->is_active) {
+                return response()->json([
+                    'message' => 'This account has been deactivated. Please contact support for assistance.',
+                    'code' => 'account_deactivated',
+                ], 403);
+            }
+
+            // Keep the existing Laravel guard/session behavior for active users.
+            if (! Auth::attempt($request->only('email', 'password'))) {
                 return response()->json(['message' => 'Invalid email or password'], 401);
             }
 

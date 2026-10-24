@@ -128,12 +128,34 @@ class UserAccountStateTest extends TestCase
         foreach (['admin', 'staff', 'customer'] as $role) {
             $user = $this->user($role, false);
             $this->bearer($user); // Simulate an unexpected token surviving outside the state service.
-            $this->postJson('/api/login', ['email' => $user->email, 'password' => 'test-password'])->assertUnauthorized();
+            $this->postJson('/api/login', ['email' => $user->email, 'password' => 'wrong-password'])
+                ->assertUnauthorized()->assertExactJson(['message' => 'Invalid email or password']);
+            $sessionBeforeLogin = $this->app['session']->all();
+            $this->postJson('/api/login', ['email' => $user->email, 'password' => 'test-password'])
+                ->assertForbidden()->assertJsonPath('code', 'account_deactivated');
+            $this->assertSame($sessionBeforeLogin, $this->app['session']->all());
             $this->assertSame(1, $user->tokens()->count());
             foreach (['/api/me', '/api/users', '/api/me/recoverable-payment', '/api/staff/profile'] as $route) {
                 $this->getJson($route)->assertUnauthorized();
             }
         }
+    }
+
+    public function test_website_login_keeps_unknown_and_wrong_password_generic_and_active_login_unchanged(): void
+    {
+        $active = $this->user('customer');
+        $generic = ['message' => 'Invalid email or password'];
+
+        $this->postJson('/api/login', ['email' => 'missing@example.test', 'password' => 'test-password'])
+            ->assertUnauthorized()->assertExactJson($generic);
+        $this->postJson('/api/login', ['email' => $active->email, 'password' => 'wrong-password'])
+            ->assertUnauthorized()->assertExactJson($generic);
+        $this->assertSame(0, $active->tokens()->count());
+
+        $response = $this->postJson('/api/login', ['email' => $active->email, 'password' => 'test-password'])
+            ->assertOk()->assertJsonPath('message', 'Login successful')->assertJsonStructure(['token', 'user']);
+        $this->assertSame(1, $active->tokens()->count());
+        $this->assertNotEmpty($response->json('token'));
     }
 
     public function test_active_accounts_login_and_active_admin_list_exposes_only_safe_state(): void

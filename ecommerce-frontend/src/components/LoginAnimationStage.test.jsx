@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import axios from "axios";
+import { toast } from "react-toastify";
 import LoginAnimationStage from "./LoginAnimationStage";
 import AuthShell from "./AuthShell";
 import Login from "../pages/Login";
@@ -166,5 +167,43 @@ describe("login-only entrance", () => {
     await waitFor(() => expect(startGoogle).toHaveBeenCalledExactlyOnceWith(undefined));
     expect(stage()).toHaveAttribute("data-entrance", "settled");
     expect(sprite()).toHaveAttribute("data-pose", "final");
+  });
+
+  it.each([
+    ["EN", "This account has been deactivated. Please contact support for assistance."],
+    ["KH", "គណនីនេះត្រូវបានបិទដំណើរការ។ សូមទាក់ទងផ្នែកជំនួយ ដើម្បីទទួលបានជំនួយ។"],
+    ["CN", "此账户已停用。如需协助，请联系客户支持。"],
+  ])("shows the localized deactivated-account response in %s", async (language, message) => {
+    axios.post.mockRejectedValueOnce({ response: { status: 403, data: { code: "account_deactivated" } } });
+    render(<LoginView />);
+    if (language !== "EN") {
+      fireEvent.change(document.querySelector(".login-language-control select"), { target: { value: language } });
+    }
+    const t = langData[language];
+    fireEvent.change(screen.getByLabelText(t.emailAddress), { target: { value: "customer@example.test" } });
+    fireEvent.change(screen.getByLabelText(t.password), { target: { value: "correct-password" } });
+    fireEvent.submit(document.querySelector("form"));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message));
+    expect(localStorage.getItem("token")).toBeNull();
+  });
+
+  it("keeps generic credential failures and successful website login behavior", async () => {
+    axios.post.mockRejectedValueOnce({ response: { status: 401, data: { message: "Invalid email or password" } } });
+    render(<LoginView />);
+    fireEvent.change(screen.getByLabelText(langData.EN.emailAddress), { target: { value: "customer@example.test" } });
+    fireEvent.change(screen.getByLabelText(langData.EN.password), { target: { value: "wrong-password" } });
+    fireEvent.submit(document.querySelector("form"));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Invalid email or password"));
+
+    cleanup();
+    axios.post.mockResolvedValueOnce({ data: { token: "website-token", user: { id: 3, role: "customer" } } });
+    render(<LoginView />);
+    fireEvent.change(screen.getByLabelText(langData.EN.emailAddress), { target: { value: "customer@example.test" } });
+    fireEvent.change(screen.getByLabelText(langData.EN.password), { target: { value: "correct-password" } });
+    fireEvent.submit(document.querySelector("form"));
+    await waitFor(() => expect(localStorage.getItem("token")).toBe("website-token"));
+    expect(JSON.parse(localStorage.getItem("user"))).toEqual({ id: 3, role: "customer" });
+    expect(toast.success).toHaveBeenCalledWith(langData.EN.loginSuccessRedirecting);
   });
 });

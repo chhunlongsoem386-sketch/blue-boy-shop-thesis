@@ -118,6 +118,8 @@ function Login({ lang, setLang }) {
         const errors = err.response.data.errors;
         const firstError = Object.values(errors)[0][0];
         setError(firstError);
+      } else if (err.response?.data?.code === "account_deactivated") {
+        setError(t.loginAccountDeactivated);
       } else {
         setError(err.response?.data?.message || t.loginFailed);
       }
