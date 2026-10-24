@@ -75,6 +75,21 @@ it("loads product, gallery and variants with no purchase or website chrome", asy
   fireEvent.click(screen.getByRole("link", { name: /Back to Shop/ }));
   expect(screen.getByText("Shop destination")).toBeInTheDocument();
 });
+it("renders shared swatches in Telegram while preserving the stored color labels", async () => {
+  const colors = ["Black", "White", "Burgundy", "Navy Blue"];
+  setup(vi.fn().mockResolvedValue({ data: {
+    ...product,
+    variants: colors.map((color, index) => ({ id: index + 20, is_active: true, color, size: "M", stock_quantity: 4, selling_price: 20 })),
+  } }));
+  await screen.findByRole("heading", { name: "Shoe" });
+
+  const expected = { Black: "#111111", White: "#FFFFFF", Burgundy: "#800020", "Navy Blue": "#0B1F3A" };
+  for (const [label, swatch] of Object.entries(expected)) {
+    const button = screen.getByRole("button", { name: new RegExp(label) });
+    expect(button.querySelector(".telegram-product__color-dot")).toHaveStyle({ backgroundColor: swatch });
+    expect(button).toHaveTextContent(label);
+  }
+});
 it("retries a failed load", async () => {
   const get = setup(vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({ data: product }));
   await screen.findByText("Unable to load product");

@@ -9,6 +9,7 @@ import langData, { getCategoryDisplayName } from "./lang";
 import { notify } from "./utils/notify";
 import ProductMediaViewer from "./components/ProductMediaViewer";
 import {
+  getVariantColorSwatch,
   normalizeVariantColorKey,
   sameVariantColor,
   variantColorOptions as getVariantColorOptions,
@@ -25,24 +26,6 @@ const optionSignature = (options = {}) =>
   ["variantId", "color", "size", "storage", "ram", "screenSize"]
     .map((key) => `${key}:${options[key] || ""}`)
     .join("|");
-
-const getColorSwatch = (color = "") => {
-  const normalized = normalizeVariantColorKey(color);
-  const swatches = {
-    black: "#111827",
-    brown: "#92400e",
-    white: "#f8fafc",
-    gray: "#6b7280",
-    grey: "#6b7280",
-    blue: "#2563eb",
-    navy: "#1e3a8a",
-    red: "#dc2626",
-    green: "#16a34a",
-    yellow: "#facc15",
-  };
-
-  return swatches[normalized] || "#dbeafe";
-};
 
 function ProductDetail({ lang }) {
   const t = langData[lang] || langData.EN;
@@ -543,7 +526,7 @@ function ProductDetail({ lang }) {
                   >
                     <span
                       className="product-color-dot"
-                      style={{ backgroundColor: getColorSwatch(key) }}
+                      style={{ backgroundColor: getVariantColorSwatch(key) }}
                       aria-hidden="true"
                     ></span>
                     <span>{label}</span>

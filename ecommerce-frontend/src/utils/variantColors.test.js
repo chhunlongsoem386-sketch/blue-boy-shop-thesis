@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatVariantColorLabel, normalizeVariantColorKey, sameVariantColor, variantColorOptions } from "./variantColors";
+import { formatVariantColorLabel, getVariantColorSwatch, normalizeVariantColorKey, sameVariantColor, UNKNOWN_VARIANT_COLOR_SWATCH, variantColorOptions } from "./variantColors";
 
 describe("customer color identity and labels", () => {
   it.each(["BLACK", " Black ", "black"])("groups %s as black", value => {
@@ -41,5 +41,34 @@ describe("customer color identity and labels", () => {
     expect(sameVariantColor(" NAVY BLUE ", "navy blue")).toBe(true);
     expect(sameVariantColor("navy blue", "navy-blue")).toBe(false);
     expect(sameVariantColor("navy  blue", "navy blue")).toBe(false);
+  });
+});
+
+describe("shared variant color swatches", () => {
+  it.each([
+    ["Black", "#111111"],
+    ["White", "#FFFFFF"],
+    ["Burgundy", "#800020"],
+    ["Navy Blue", "#0B1F3A"],
+  ])("maps %s to its visual swatch", (color, expected) => {
+    expect(getVariantColorSwatch(color)).toBe(expected);
+  });
+
+  it.each(["navy blue", " NAVY BLUE "])("normalizes historical value %j", color => {
+    expect(getVariantColorSwatch(color)).toBe("#0B1F3A");
+  });
+
+  it.each([
+    ["Red", "#DC2626"], ["Blue", "#2563EB"], ["Brown", "#92400E"],
+    ["Gray", "#6B7280"], ["Grey", "#6B7280"], ["Beige", "#F5F5DC"],
+    ["Taupe Brown", "#8B7355"], ["Light Blue", "#ADD8E6"],
+  ])("keeps common color %s supported", (color, expected) => {
+    expect(getVariantColorSwatch(color)).toBe(expected);
+  });
+
+  it("uses a neutral fallback for unknown colors and preserves valid stored hex colors", () => {
+    expect(getVariantColorSwatch("unknown historical shade")).toBe(UNKNOWN_VARIANT_COLOR_SWATCH);
+    expect(getVariantColorSwatch("#abc123")).toBe("#abc123");
+    expect(getVariantColorSwatch("red; background: url(javascript:alert(1))")).toBe(UNKNOWN_VARIANT_COLOR_SWATCH);
   });
 });

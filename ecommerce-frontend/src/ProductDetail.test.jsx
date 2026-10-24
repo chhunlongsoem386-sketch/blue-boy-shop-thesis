@@ -100,6 +100,19 @@ async function addToCart() {
 }
 
 describe("website normalized variant colors", () => {
+  it("renders named colors with shared visual swatches without changing their labels", async () => {
+    await setup(productWith(["Black", "White", "Burgundy", "Navy Blue"].map((color, index) => ({
+      id: 700 + index, is_active: true, color, size: "M", stock_quantity: 5, selling_price: 25,
+    }))));
+
+    const expected = { Black: "#111111", White: "#FFFFFF", Burgundy: "#800020", "Navy Blue": "#0B1F3A" };
+    for (const [name, swatch] of Object.entries(expected)) {
+      const button = screen.getByRole("button", { name });
+      expect(button.querySelector(".product-color-dot")).toHaveStyle({ backgroundColor: swatch });
+      expect(button).toHaveTextContent(name);
+    }
+  });
+
   it.each(["Black", "black", " Black "])("groups BLACK and %s while keeping each size's actual price, stock and guest cart data", async (secondColor) => {
     const product = productWith(blackVariants(secondColor));
     const originalProduct = JSON.stringify(product);

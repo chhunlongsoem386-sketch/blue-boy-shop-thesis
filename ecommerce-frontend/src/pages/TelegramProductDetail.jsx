@@ -9,7 +9,7 @@ import { useTelegramLanguage } from "../context/useTelegramLanguage";
 import TelegramAddToCart from "../components/TelegramAddToCart";
 import ProductMediaViewer from "../components/ProductMediaViewer";
 import { PRODUCT_CONTACT_LINKS } from "../utils/productContactLinks";
-import { normalizeVariantColorKey, sameVariantColor, variantColorOptions } from "../utils/variantColors";
+import { getVariantColorSwatch, normalizeVariantColorKey, sameVariantColor, variantColorOptions } from "../utils/variantColors";
 import { compareVariantSizes } from "../utils/variantSizes";
 import "./telegram-mini-app.css";
 import "./telegram-shop.css";
@@ -60,7 +60,7 @@ function ProductContent({ product, theme }) {
       <h1>{product.name}</h1>
       <p className="telegram-product__price"><strong>${price.toFixed(2)}</strong>{original > price && <> <del>${original.toFixed(2)}</del> <span className="telegram-product__discount">-{Math.round((original - price) / original * 100)}%</span></>}</p>
       {product.product_code && <p className="telegram-product__code">{t.productCodeSku}: {product.product_code}</p>}
-      {colors.length > 0 && <fieldset><legend>{t.color}</legend><div className="telegram-product__options">{colors.map(({ key, label }) => <button key={key} type="button" aria-pressed={color === key} disabled={!variants.some((v) => sameVariantColor(v.color, key) && Number(v.stock_quantity || 0) > 0)} onClick={() => { setColor(key); setSize(variants.find((v) => sameVariantColor(v.color, key) && v.size && Number(v.stock_quantity || 0) > 0)?.size || ""); }}>{color === key && <i className="bi bi-check" aria-hidden="true" />}{label}</button>)}</div></fieldset>}
+      {colors.length > 0 && <fieldset><legend>{t.color}</legend><div className="telegram-product__options">{colors.map(({ key, label }) => <button key={key} type="button" aria-pressed={color === key} disabled={!variants.some((v) => sameVariantColor(v.color, key) && Number(v.stock_quantity || 0) > 0)} onClick={() => { setColor(key); setSize(variants.find((v) => sameVariantColor(v.color, key) && v.size && Number(v.stock_quantity || 0) > 0)?.size || ""); }}>{color === key && <i className="bi bi-check" aria-hidden="true" />}<span className="product-color-dot telegram-product__color-dot" style={{ backgroundColor: getVariantColorSwatch(key) }} aria-hidden="true" />{label}</button>)}</div></fieldset>}
       {sizes.length > 0 && <fieldset><legend>{t.size}</legend><div className="telegram-product__options">{sizes.map((value) => <button key={value} type="button" aria-pressed={size === value} disabled={!variants.some((v) => v.size === value && (!color || !normalizeVariantColorKey(v.color) || sameVariantColor(v.color, color)) && Number(v.stock_quantity || 0) > 0)} onClick={() => setSize(value)}>{size === value && <i className="bi bi-check" aria-hidden="true" />}{value}</button>)}</div></fieldset>}
       <TelegramAddToCart product={product} selectedVariant={selected} stock={stock} />
       <div className="telegram-product__contact">
