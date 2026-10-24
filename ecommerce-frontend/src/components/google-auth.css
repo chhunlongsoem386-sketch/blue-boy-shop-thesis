@@ -8,7 +8,14 @@
 .bbs-google-divider { display: flex; align-items: center; gap: 12px; color: #64748b; font-size: 13px; text-align: center; }
 .bbs-google-divider::before, .bbs-google-divider::after { content: ""; flex: 1; height: 1px; background: #e2e8f0; }
 .bbs-google-complete { display: grid; gap: 16px; min-width: 0; overflow-wrap: anywhere; line-height: 1.7; }
+.google-complete-page { align-items: center; justify-content: center; }
+.google-complete-page .login-shell { width: min(460px, 100%); }
+.google-complete-page .login-card { width: 100%; }
 .google-complete-status { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--bbs-text-muted, #64748b); font-size: 14px; }
+.google-complete-status svg { flex: 0 0 auto; }
+.google-complete-success { display: grid; justify-items: center; gap: 14px; padding: 8px 0 2px; text-align: center; }
+.google-complete-success p { margin: 0; color: var(--bbs-text-muted, #64748b); font-weight: 600; }
+.google-complete-success-icon { width: 64px; height: 64px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #86efac; border-radius: 50%; background: #f0fdf4; color: #15803d; font-size: 34px; box-shadow: 0 7px 18px rgb(22 163 74 / 12%); }
 .google-complete-message { display: grid; gap: 12px; padding: 14px; border: 1px solid #fed7aa; border-radius: 8px; background: #fff7ed; color: #9a3412; text-align: center; }
 .google-complete-message p { margin: 0; }
 .google-complete-message strong { display: block; margin-bottom: 4px; color: #7c2d12; font-size: 15px; }
@@ -21,6 +28,8 @@
 html[data-theme="dark"] .google-complete-message { border-color: #7c2d12; background: #2a1712; color: #fdba74; }
 html[data-theme="dark"] .google-complete-message strong { color: #ffedd5; }
 html[data-theme="dark"] .google-complete-warning { background: #431f13; color: #fb923c; }
+html[data-theme="dark"] .google-complete-success p { color: var(--bbs-text-muted, #a9b9d0); }
+html[data-theme="dark"] .google-complete-success-icon { border-color: #166534; background: #102b20; color: #86efac; box-shadow: 0 7px 18px rgb(0 0 0 / 20%); }
 @media (max-width: 430px) {
   .google-complete-page .login-card { padding-inline: 16px; }
   .google-complete-message { padding: 12px 10px; }
