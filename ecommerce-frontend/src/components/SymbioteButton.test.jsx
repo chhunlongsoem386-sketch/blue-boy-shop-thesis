@@ -3,11 +3,25 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import SymbioteButton from "./SymbioteButton";
+import { nearestEdge } from "../utils/symbioteGeometry";
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+it.each([
+  [{ x: 150, y: 80 }, "top"],
+  [{ x: 150, y: 220 }, "bottom"],
+  [{ x: 80, y: 125 }, "left"],
+  [{ x: 220, y: 125 }, "right"],
+  [{ x: 82, y: 82 }, "left"],
+  [{ x: 218, y: 82 }, "right"],
+  [{ x: 82, y: 168 }, "left"],
+  [{ x: 218, y: 168 }, "right"],
+])("anchors the effect to the nearest edge at %j", (point, expected) => {
+  expect(nearestEdge({ x: 100, y: 100, width: 100, height: 50 }, point)).toBe(expected);
 });
 
 it("keeps native form-submit behavior and renders its localized child content", () => {
@@ -87,8 +101,8 @@ it("cancels its animation and removes the pointer listener on unmount", () => {
   fireEvent.pointerMove(window, { clientX: 150, clientY: 125, pointerType: "mouse" });
   expect(request).toHaveBeenCalledOnce();
   const canvas = button.querySelector("canvas");
-  expect(canvas.style.width).toBe("180px");
-  expect(canvas.style.height).toBe("130px");
+  expect(canvas.style.width).toBe("148px");
+  expect(canvas.style.height).toBe("98px");
   const pointerListener = add.mock.calls.find(([type]) => type === "pointermove")?.[1];
   expect(pointerListener).toBeTypeOf("function");
   view.unmount();
@@ -100,8 +114,7 @@ it("retracts and hides the effect after the pointer leaves", () => {
   const context = {
     setTransform: vi.fn(), clearRect: vi.fn(), save: vi.fn(), restore: vi.fn(), beginPath: vi.fn(),
     moveTo: vi.fn(), lineTo: vi.fn(), arcTo: vi.fn(), closePath: vi.fn(), clip: vi.fn(), fill: vi.fn(), stroke: vi.fn(),
-    quadraticCurveTo: vi.fn(),
-    createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+    quadraticCurveTo: vi.fn(), bezierCurveTo: vi.fn(),
     createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
   };
   const frames = [];
