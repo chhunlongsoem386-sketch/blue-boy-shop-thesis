@@ -198,7 +198,16 @@ function CustomerOrderDetail({ lang }) {
           <p>{t.invoice}: <strong>{invoiceNumber}</strong></p>
           <small>{order.created_at ? new Date(order.created_at).toLocaleString() : t.noDate || "-"}</small>
         </div>
-
+        <div className="admin-order-detail-actions customer-order-detail-actions">
+          <Link to={`/orders/${order.id}`} className="btn btn-outline-primary">
+            <i className="bi bi-printer me-1" aria-hidden="true"></i>
+            {t.printInvoice}
+          </Link>
+          <Link to={`/orders/${order.id}`} className="btn btn-outline-success">
+            <i className="bi bi-file-earmark-arrow-down me-1" aria-hidden="true"></i>
+            {t.downloadPdf}
+          </Link>
+        </div>
       </section>
 
       <section className="admin-order-detail-info-grid">
@@ -239,6 +248,17 @@ function CustomerOrderDetail({ lang }) {
           <div className="admin-order-detail-compact-list">
             <p><span>{t.orderType}</span><strong>{orderTypeLabel}</strong></p>
             <p><span>{t.paymentMethod}</span><strong>{getPaymentMethodLabel(order.payment_method)}</strong></p>
+          </div>
+        </article>
+
+        <article className="admin-order-detail-card customer-order-status-card" aria-label={t.orderStatus}>
+          <header>
+            <h2><i className="bi bi-shield-check" aria-hidden="true"></i>{t.orderStatus}</h2>
+          </header>
+          <div className="admin-order-detail-status-card">
+            <span className={`admin-order-detail-status ${getStatusBadgeClass(status)}`}>
+              {getStatusLabel(status)}
+            </span>
           </div>
         </article>
       </section>

@@ -50,7 +50,7 @@
 .customer-order-detail .customer-order-detail-back:hover { transform: translateY(-1px); border-color: #9dbce7; box-shadow: 0 4px 10px rgba(37, 99, 235, .12); }
 .customer-order-detail :is(.customer-order-detail-back, a):focus-visible { outline: 3px solid rgba(37, 99, 235, .35); outline-offset: 2px; }
 .customer-order-detail .admin-order-detail-info-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: start;
   gap: 12px;
 }
@@ -61,6 +61,8 @@
 .customer-order-detail .admin-order-detail-info-grid > .admin-order-detail-card header { margin-bottom: 7px; }
 .customer-order-detail .admin-order-detail-info-grid .admin-order-detail-compact-list { gap: 6px; }
 .customer-order-detail .admin-order-detail-info-grid .admin-order-detail-compact-list p { padding-bottom: 5px; }
+.customer-order-detail .customer-order-status-card .admin-order-detail-status-card { justify-items: start; }
+.customer-order-detail .customer-order-detail-actions { min-width: 0; }
 .customer-order-detail .admin-order-detail-card {
   padding: 14px;
   border-color: var(--bbs-order-border);
@@ -262,6 +264,7 @@ html[data-theme="dark"] .customer-order-detail .admin-order-detail-card {
 }
 html[data-theme="dark"] .customer-order-detail .admin-order-detail-card:hover { border-color: #4b6686; }
 html[data-theme="dark"] .customer-order-detail .admin-order-detail-card h2 i { border-color: #344d6d; background: #203b5d; color: #a8ccff; }
+html[data-theme="dark"] .customer-order-detail .customer-order-status-card .admin-order-detail-status-card { color: var(--bbs-text); }
 html[data-theme="dark"] .customer-order-detail .admin-order-detail-compact-list p { border-bottom-color: #33465e; }
 html[data-theme="dark"] .customer-order-detail .admin-order-detail-status.success { color: #8cdbac; background: #203b2d; border-color: #35634a; }
 html[data-theme="dark"] .customer-order-detail .admin-order-detail-status.warning { color: #f6cc75; background: #3a3020; border-color: #715b32; }

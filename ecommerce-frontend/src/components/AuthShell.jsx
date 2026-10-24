@@ -5,6 +5,7 @@ import "../styles/login-compact.css";
 export default function AuthShell({ t, lang, setLang, title, subtitle, titleId, className = "", cardClassName = "", enableEntrance = false, children }) {
   const { resolvedTheme, setThemePreference } = useTheme();
   const isDark = resolvedTheme === "dark";
+  const flagCode = { EN: "us", KH: "kh", CN: "cn" }[lang] || "us";
   const themeActionLabel = isDark ? t.loginWelcome.enableLight : t.loginWelcome.enableDark;
   const shell = (
       <div className="login-shell">
@@ -27,6 +28,14 @@ export default function AuthShell({ t, lang, setLang, title, subtitle, titleId, 
                   <span>{isDark ? t.lightMode : t.darkMode}</span>
                 </button>
                 <div className="login-language-control">
+                  <img
+                    className="login-language-flag"
+                    src={`/flags/${flagCode}.svg`}
+                    alt=""
+                    aria-hidden="true"
+                    width="20"
+                    height="14"
+                  />
                   <select
                     aria-label={t.language}
                     value={lang}
@@ -35,10 +44,11 @@ export default function AuthShell({ t, lang, setLang, title, subtitle, titleId, 
                       localStorage.setItem("lang", event.target.value);
                     }}
                   >
-                    <option value="EN" aria-label="English">🇺🇸 EN</option>
-                    <option value="KH" aria-label="Khmer">🇰🇭 KH</option>
-                    <option value="CN" aria-label="Chinese">🇨🇳 CN</option>
+                    <option value="EN" aria-label="English">EN</option>
+                    <option value="KH" aria-label="Khmer">KH</option>
+                    <option value="CN" aria-label="Chinese">CN</option>
                   </select>
+                  <i className="bi bi-chevron-down login-language-chevron" aria-hidden="true" />
                 </div>
               </div>
             </div>

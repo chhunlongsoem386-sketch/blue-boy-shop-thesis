@@ -30,16 +30,21 @@
 .login-compact .login-utilities { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .login-compact .login-utilities .login-theme-toggle { width: 44px; height: 44px; padding: 0; }
 .login-compact .login-utilities .login-theme-toggle span { display: none; }
-.login-compact .login-language-control { display: flex; align-items: center; border: 1px solid var(--bbs-border); border-radius: 10px; background: var(--bbs-surface); color: var(--bbs-text); }
-.login-compact .login-language-control select { width: 88px; height: 42px; padding: 6px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.login-compact .login-language-control { position: relative; display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; min-height: 42px; padding: 0 8px; border: 1px solid var(--bbs-border); border-radius: 10px; background: var(--bbs-surface); color: var(--bbs-text); }
+.login-compact .login-language-flag { display: block; flex: 0 0 20px; width: 20px; height: 14px; border: 1px solid rgb(15 23 42 / 12%); border-radius: 2px; object-fit: cover; }
+.login-compact .login-language-control select { appearance: none; width: 30px; min-width: 30px; height: 40px; padding: 6px 0; border: 0; border-radius: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 800; text-align: center; cursor: pointer; }
+.login-compact .login-language-chevron { flex: 0 0 auto; color: var(--bbs-text-muted); font-size: 10px; pointer-events: none; }
 .login-compact .login-language-control option { background: var(--bbs-surface); color: var(--bbs-text); }
 .login-compact .login-language-control:focus-within { outline: 2px solid var(--bbs-primary); outline-offset: 3px; }
 @media (max-width: 575.98px) {
   .login-page.login-compact { padding: 16px 12px max(20px, env(safe-area-inset-bottom)); }
   .login-compact .login-theme-toggle { padding: 8px; }
   .login-compact .login-theme-toggle span { display: none; }
-  .login-compact .login-brand-mark { font-size: 15px; gap: 8px; }
-  .login-compact .login-brand-mark img { width: 36px; height: 36px; }
+  .login-compact .login-brand-mark { font-size: 14px; gap: 6px; }
+  .login-compact .login-brand-mark img { width: 32px; height: 32px; }
+  .login-compact .login-language-control { gap: 4px; padding-inline: 6px; }
+  .login-compact .login-language-flag { flex-basis: 18px; width: 18px; height: 13px; }
+  .login-compact .login-language-control select { width: 28px; min-width: 28px; }
   .login-compact .login-card { padding: 20px 18px; }
   .login-compact .login-card-header { gap: 12px; margin-bottom: 14px; }
   .login-compact .login-card-header h2 { font-size: 24px; }

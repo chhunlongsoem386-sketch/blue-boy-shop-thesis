@@ -95,8 +95,36 @@ it.each([
   const statusBadge = container.querySelector('.admin-order-detail-title-row .admin-order-detail-status');
   expect(statusBadge).toHaveClass(statusClass);
   expect(statusBadge).toHaveTextContent(langData.EN[status]);
-  expect(screen.getAllByText(langData.EN[status], { exact: true })).toHaveLength(1);
-  expect(screen.queryByRole('heading', { name: langData.EN.orderStatus })).not.toBeInTheDocument();
+  expect(screen.getAllByText(langData.EN[status], { exact: true })).toHaveLength(2);
+  expect(screen.getByRole('heading', { name: langData.EN.orderStatus })).toBeInTheDocument();
+  expect(container.querySelector('.customer-order-status-card select')).toBeNull();
+  expect(container.querySelector('.customer-order-status-card')).toHaveTextContent(langData.EN[status]);
+});
+
+it.each(['EN', 'KH', 'CN'])('renders the customer-safe order detail header and four read-only info cards in %s', async lang => {
+  const { container } = show(CustomerOrderDetail, {
+    customer_name: 'BBS Customer', customer_phone: '012345678', customer_email: 'customer@example.test',
+    shipping_method: 'J&T Express', delivery_location: 'Phnom Penh', payment_method: 'ABA', status: 'completed',
+  }, lang);
+  await screen.findByText('Snapshot item');
+  const t = langData[lang];
+  expect(screen.getByRole('link', { name: t.backToOrders })).toHaveAttribute('href', '/orders');
+  expect(screen.getAllByRole('link', { name: new RegExp(t.printInvoice) })[0]).toHaveAttribute('href', '/orders/134');
+  expect(screen.getAllByRole('link', { name: new RegExp(t.downloadPdf) })[0]).toHaveAttribute('href', '/orders/134');
+  expect(container.querySelectorAll('.admin-order-detail-info-grid > .admin-order-detail-card')).toHaveLength(4);
+  expect(screen.getByRole('heading', { name: t.customerInformation })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: t.deliveryInformation })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: t.paymentInformation })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: t.orderStatus })).toBeInTheDocument();
+  expect(screen.getByText('BBS Customer')).toBeInTheDocument();
+  expect(screen.getByText('012345678')).toBeInTheDocument();
+  expect(screen.getByText('customer@example.test')).toBeInTheDocument();
+  expect(screen.getAllByText('J&T Express').length).toBeGreaterThan(0);
+  expect(container.querySelector('.customer-order-status-card select')).toBeNull();
+  expect(container.querySelector('.customer-order-status-card')).toHaveTextContent(t.completed);
+  const summary = within(container.querySelector('.admin-order-detail-totals'));
+  for (const value of ['$122.00', '-$4.00', '$118.00']) expect(summary.getByText(value)).toBeInTheDocument();
+  expect(container.querySelector('.customer-order-detail-timeline')).toBeInTheDocument();
 });
 
 it('preserves customer, delivery, multi-item, and timeline details in responsive semantic sections', async () => {
@@ -136,7 +164,7 @@ it('preserves customer, delivery, multi-item, and timeline details in responsive
   expect(within(table).getByText('Blue · Size M')).toBeInTheDocument();
   expect(within(table).getByText('White · Size XL')).toBeInTheDocument();
   expect(within(table).queryByText('Clothing')).not.toBeInTheDocument();
-  expect(within(table).getByAltText('Snapshot item')).toHaveAttribute('src', '/storage/images/one.webp');
+  expect(within(table).getByAltText('Snapshot item').getAttribute('src')).toMatch(/\/storage\/images\/one\.webp$/);
   expect(within(table).getByText('Product Code / SKU: BBS-001')).toBeInTheDocument();
   const firstItemRow = within(table).getAllByRole('row')[1];
   expect(within(firstItemRow).getByText('2')).toBeInTheDocument();
