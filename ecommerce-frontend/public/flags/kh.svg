@@ -1,6 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="40" height="28" viewBox="0 0 40 28">
-  <path fill="#032EA1" d="M0 0h40v28H0z"/>
-  <path fill="#E00025" d="M0 7h40v14H0z"/>
-  <path fill="#fff" d="M10 18V13l2-2 2 2v5h2v-6l-4-4-4 4v6zm9 0V9h2v9zm4 0v-7l3-3 3 3v7h-2v-6l-1-1-1 1v6z"/>
-  <path fill="#fff" d="M8 19h24v1H8z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40" viewBox="0 0 60 40" role="img" aria-label="Cambodia flag">
+  <rect width="60" height="10" fill="#032EA1"/>
+  <rect y="10" width="60" height="20" fill="#E00025"/>
+  <rect y="30" width="60" height="10" fill="#032EA1"/>
+  <g fill="#fff">
+    <path d="M11 27h38v1.5H11zM14 25h32v1.5H14zM17 23h26v1.5H17z"/>
+    <path d="M16 23v-4h2v-2h2v-2h2v2h2v2h2v-3h2v-3h2v-3h2v-1h2v4h2v3h2v-2h2v-2h2v2h2v2h2v4h2v4z"/>
+    <path fill="#E00025" d="M29 23v-4h2v4zM19 22v-2h2v2zm20 0v-2h2v2z"/>
+    <path d="M28 14h4v1.5h-4zM20 16h5v1.5h-5zM35 16h5v1.5h-5z"/>
+  </g>
 </svg>

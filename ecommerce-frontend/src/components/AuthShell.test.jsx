@@ -29,6 +29,7 @@ it.each([
   expect(container.querySelector(".login-language-flag")).toHaveAttribute("src", flag);
   expect(select).toHaveTextContent(language);
   expect(select).not.toHaveTextContent(new RegExp(`${language}\\s+${language}`));
+  expect([...select.options].filter(option => option.textContent === language)).toHaveLength(1);
   expect(container.querySelector(".login-language-flag").alt).toBe("");
 });
 

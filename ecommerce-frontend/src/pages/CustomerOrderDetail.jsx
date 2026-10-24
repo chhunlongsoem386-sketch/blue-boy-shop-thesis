@@ -184,12 +184,12 @@ function CustomerOrderDetail({ lang }) {
   return (
     <div className="admin-order-detail-page customer-order-detail">
       <section className="admin-order-detail-header">
+        <div className="admin-order-detail-hero-icon" aria-hidden="true">
+          <i className="bi bi-box-seam"></i>
+        </div>
         <div>
           <span className="admin-panel-kicker">{t.orderDetail}</span>
           <div className="admin-order-detail-title-row">
-            <Link to="/orders" className="customer-order-detail-back" aria-label={t.backToOrders}>
-              <i className="bi bi-arrow-left" aria-hidden="true"></i>
-            </Link>
             <h1>{t.orderNumber} #{order.id}</h1>
             <span className={`admin-order-detail-status ${getStatusBadgeClass(status)}`}>
               {getStatusLabel(status)}
@@ -199,6 +199,10 @@ function CustomerOrderDetail({ lang }) {
           <small>{order.created_at ? new Date(order.created_at).toLocaleString() : t.noDate || "-"}</small>
         </div>
         <div className="admin-order-detail-actions customer-order-detail-actions">
+          <Link to="/orders" className="btn btn-outline-secondary">
+            <i className="bi bi-arrow-left me-1" aria-hidden="true"></i>
+            {t.backToOrders}
+          </Link>
           <Link to={`/orders/${order.id}`} className="btn btn-outline-primary">
             <i className="bi bi-printer me-1" aria-hidden="true"></i>
             {t.printInvoice}
@@ -273,7 +277,7 @@ function CustomerOrderDetail({ lang }) {
               <div className="admin-order-detail-items-head" role="row">
                 <span role="columnheader">#</span>
                 <span role="columnheader">{t.product}</span>
-                <span role="columnheader">{t.variantSku}</span>
+                <span role="columnheader">{t.sku}</span>
                 <span role="columnheader">{t.variant}</span>
                 <span role="columnheader">{t.unitPrice}</span>
                 <span role="columnheader">{t.qty}</span>
@@ -301,7 +305,7 @@ function CustomerOrderDetail({ lang }) {
                         <small>{t.productCodeSku}: {cleanValue(item.product_code)}</small>
                       </div>
                     </div>
-                    <div className="admin-order-detail-sku-cell" data-label={t.variantSku} role="cell">{sku || "—"}</div>
+                    <div className="admin-order-detail-sku-cell" data-label={t.sku} role="cell">{sku || "—"}</div>
                     <div className="admin-order-detail-variant-cell" data-label={t.variant} role="cell">{variantText}</div>
                     <div data-label={t.unitPrice} role="cell">{currency(item.price)}</div>
                     <div data-label={t.qty} role="cell">{item.quantity}</div>
@@ -327,7 +331,7 @@ function CustomerOrderDetail({ lang }) {
                 <span><i className="bi bi-tag" aria-hidden="true" /> {t.discountAmount}</span>
                 <strong>{discountAmount === null ? t.notAvailable : `-${currency(discountAmount)}`}</strong>
               </div>
-              <div>
+              <div className="customer-order-detail-shipping-row">
                 <span><i className="bi bi-truck" aria-hidden="true" /> {t.shippingFee || t.shipping}</span>
                 {getOrderShippingMethod(order) && <small className="customer-order-detail__reason">{getOrderShippingMethod(order)}</small>}
                 {savedShippingDestination && <small className="customer-order-detail__reason">{savedShippingDestination}</small>}

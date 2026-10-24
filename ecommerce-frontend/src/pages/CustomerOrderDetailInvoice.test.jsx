@@ -158,7 +158,7 @@ it('preserves customer, delivery, multi-item, and timeline details in responsive
   const table = screen.getByRole('table', { name: langData.EN.orderItems });
   expect(within(table).getAllByRole('row')).toHaveLength(3);
   expect(within(table).getByRole('columnheader', { name: langData.EN.product })).toBeInTheDocument();
-  expect(within(table).getByRole('columnheader', { name: langData.EN.variantSku })).toBeInTheDocument();
+  expect(within(table).getByRole('columnheader', { name: langData.EN.sku })).toBeInTheDocument();
   expect(within(table).getByText('អាវឯកសណ្ឋានពណ៌សសម្រាប់សិស្ស')).toBeInTheDocument();
   expect(within(table).getByText('BBS-002-WHITE-XL')).toBeInTheDocument();
   expect(within(table).getByText('Blue · Size M')).toBeInTheDocument();
@@ -178,6 +178,12 @@ it('preserves customer, delivery, multi-item, and timeline details in responsive
   expect(within(timeline).getByText(langData.EN.orderPlaced)).toBeInTheDocument();
   expect(within(timeline).getByText(langData.EN.lastUpdated)).toBeInTheDocument();
   expect(timeline.querySelectorAll(':scope > div')).toHaveLength(2);
+  expect(container.querySelector('.admin-order-detail-hero-icon')).toBeInTheDocument();
+  expect(container.querySelector('.admin-order-detail-header .customer-order-detail-actions')).toBeInTheDocument();
+  expect(container.querySelector('.admin-order-detail-layout > .admin-order-detail-main')).toBeInTheDocument();
+  expect(container.querySelector('.admin-order-detail-layout > .admin-order-detail-side')).toBeInTheDocument();
+  expect(container.querySelectorAll('.admin-order-detail-side > .admin-order-detail-card')).toHaveLength(2);
+  expect(container.querySelector('.admin-order-detail-side [aria-label="Order Actions"]')).toBeNull();
 });
 
 it.each([
