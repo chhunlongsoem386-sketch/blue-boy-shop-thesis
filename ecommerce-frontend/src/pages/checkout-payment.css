@@ -86,6 +86,29 @@
 .checkout-page .order-product-code { display: block; margin-top: 2px; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
 .checkout-page .order-variant-row { align-items: center; }
 .checkout-page .order-variant-row em { font-size: 13px; }
+.checkout-page .checkout-stock-issues {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--bbs-danger, #dc2626) 30%, var(--bbs-border));
+  border-radius: 12px;
+  color: var(--bbs-text);
+  background: color-mix(in srgb, var(--bbs-danger, #dc2626) 7%, var(--bbs-surface-elevated));
+  font-size: 13px;
+  line-height: 1.5;
+}
+.checkout-page .checkout-stock-issues > strong { color: var(--bbs-danger, #b91c1c); }
+.checkout-page .checkout-stock-issues ul { margin: 6px 0 0; padding-left: 20px; }
+.checkout-page .checkout-stock-issues li + li { margin-top: 5px; }
+.checkout-page .order-variant-row.has-stock-issue {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bbs-danger, #dc2626) 5%, transparent);
+}
+.checkout-page .checkout-stock-issue-hint {
+  color: var(--bbs-danger, #b91c1c);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+}
 .checkout-page .repeat-offer-line { align-items: start; }
 .checkout-page .repeat-offer-line span:first-child { align-items: flex-start; }
 .checkout-page .repeat-offer-label-copy { display: flex; flex-direction: column; gap: 2px; }

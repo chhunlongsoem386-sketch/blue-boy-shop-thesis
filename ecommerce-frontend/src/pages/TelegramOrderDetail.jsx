@@ -6,6 +6,7 @@ import { Link, useParams } from "react-router-dom";
 import axios from "axios";
 import { invalidateTelegramSessionIfCurrent, verifyTelegramSession } from "../utils/telegramSession";
 import { getDeliveryDisplayRows, getOrderCustomerName } from "../utils/orderDisplay";
+import { canResumeOrderPayment, isOrderEligibleForPaymentResume } from "../utils/paymentRecovery";
 import { useTelegramLanguage } from "../context/useTelegramLanguage";
 import { formatOrderShipping, formatPersistedOrderAmount, persistedOrderAmount } from "../utils/orderAmounts";
 import { getOrderShippingMethod } from "../utils/orderDisplay";
@@ -130,7 +131,7 @@ function OrderPage({ id }) {
         }
         if (!Array.isArray(data.items)) throw new Error("Invalid order response");
         setResult({ status: "ready", order: data, session });
-        if (data.status === "pending" && data.order_type === "online" && data.payment_method === "ABA") {
+        if (isOrderEligibleForPaymentResume(data)) {
           // Keep the existing customer-owned recovery selection authoritative.
           // It returns one latest payment, which must belong to THIS order.
           try {
@@ -138,9 +139,7 @@ function OrderPage({ id }) {
             if (!active) return;
             if (!isCurrent()) { checkSession(); return; }
             const payment = response.data?.recoverable_payment;
-            const legacy = payment && ["pending", "processing"].includes(payment.status) && payment.expires_at == null;
-            if (payment && String(payment.order_id) === id && typeof payment.merchant_tran_id === "string" && payment.merchant_tran_id
-              && ["pending", "processing", "expired", "declined", "cancelled", "failed"].includes(payment.status) && !legacy) {
+            if (canResumeOrderPayment(data, payment)) {
               setResult({ status: "ready", order: data, session, recovery: payment });
             }
           } catch (failure) {

@@ -84,6 +84,13 @@ const checkoutText = {
     placingOrder: "Placing Order...",
     failedToLoadCart: "Failed to load cart",
     checkoutFailed: "Checkout failed",
+    stockOutOfStock: "{item} is out of stock. Please remove it or choose another variant.",
+    stockInsufficient: "Only {available} unit(s) of {item} are available. You requested {requested}. Please reduce the quantity.",
+    stockProductUnavailable: "{item} is no longer available. Please remove it and try again.",
+    stockVariantUnavailable: "{item} is no longer available. Please choose another variant.",
+    stockIssueTitle: "Some items need your attention",
+    stockOutOfStockShort: "Out of stock",
+    stockOnlyAvailable: "Only {available} available",
     orderPlaced: "Order placed successfully",
     enterCustomerName: "Please enter customer name",
     enterEmail: "Please enter email address",
@@ -139,6 +146,13 @@ const checkoutText = {
     placingOrder: "កំពុងដាក់ការបញ្ជាទិញ...",
     failedToLoadCart: "បរាជ័យក្នុងការផ្ទុកកន្ត្រក",
     checkoutFailed: "ការទូទាត់បរាជ័យ",
+    stockOutOfStock: "ទំនិញ {item} អស់ស្តុកហើយ។ សូមដកវាចេញ ឬជ្រើសរើសជម្រើសផ្សេង។",
+    stockInsufficient: "ទំនិញ {item} នៅសល់តែ {available} ប៉ុណ្ណោះ ប៉ុន្តែអ្នកបានស្នើ {requested}។ សូមកាត់បន្ថយបរិមាណ។",
+    stockProductUnavailable: "ទំនិញ {item} លែងមានទៀតហើយ។ សូមដកវាចេញ ហើយព្យាយាមម្ដងទៀត។",
+    stockVariantUnavailable: "ជម្រើស {item} លែងមានទៀតហើយ។ សូមជ្រើសរើសជម្រើសផ្សេង។",
+    stockIssueTitle: "ទំនិញខ្លះត្រូវការការយកចិត្តទុកដាក់",
+    stockOutOfStockShort: "អស់ស្តុក",
+    stockOnlyAvailable: "នៅសល់តែ {available}",
     orderPlaced: "បានដាក់ការបញ្ជាទិញដោយជោគជ័យ",
     enterCustomerName: "សូមបញ្ចូលឈ្មោះអតិថិជន",
     enterEmail: "សូមបញ្ចូលអ៊ីមែល",
@@ -191,6 +205,13 @@ const checkoutText = {
     placingOrder: "正在下单...",
     failedToLoadCart: "加载购物车失败",
     checkoutFailed: "结账失败",
+    stockOutOfStock: "商品{item}已售罄。请移除该商品或选择其他规格。",
+    stockInsufficient: "商品{item}仅剩 {available} 件，您选择了 {requested} 件。请减少数量。",
+    stockProductUnavailable: "商品{item}已无法购买。请移除后重试。",
+    stockVariantUnavailable: "规格 {item} 已无法购买。请选择其他规格。",
+    stockIssueTitle: "部分商品需要处理",
+    stockOutOfStockShort: "已售罄",
+    stockOnlyAvailable: "仅剩 {available} 件",
     orderPlaced: "下单成功",
     enterCustomerName: "请输入客户姓名",
     enterEmail: "请输入电子邮箱",
@@ -211,6 +232,8 @@ const isValidPhoneNumber = (value = "") => {
   const digits = getDigits(value);
   return /^\d{8,10}$/.test(digits);
 };
+
+const interpolateCheckoutText = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
 
 const getStoredUser = () => {
   try {
@@ -234,6 +257,7 @@ function Checkout({ lang }) {
   const [cart, setCart] = useState([]);
   const [cartLoading, setCartLoading] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [stockIssues, setStockIssues] = useState([]);
   const addressBook = useCheckoutAddresses();
   const addressLoading = !addressBook.ready && !addressBook.error;
   const [addressWarning, setAddressWarning] = useState(null);
@@ -536,6 +560,37 @@ function Checkout({ lang }) {
     return true;
   };
 
+  const formatStockIssue = (issue) => {
+    const productName = issue.product_name || issue.product_code || tx.product;
+    const variantLabel = String(issue.variant_label || "").trim();
+    const item = variantLabel
+      ? `${productName}${lang === "CN" ? `（${variantLabel}）` : ` (${variantLabel})`}`
+      : productName;
+    const values = {
+      item,
+      available: issue.available_quantity ?? 0,
+      requested: issue.requested_quantity ?? 0,
+    };
+    const template = issue.reason === "out_of_stock" ? tx.stockOutOfStock
+      : issue.reason === "insufficient_stock" ? tx.stockInsufficient
+        : issue.reason === "variant_unavailable" ? tx.stockVariantUnavailable : tx.stockProductUnavailable;
+
+    return interpolateCheckoutText(template, values);
+  };
+
+  const getStockIssueForItem = (item) => stockIssues.find((issue) =>
+    Number(issue.product_id) === Number(item.id ?? item.product_id)
+    && (issue.variant_id == null
+      ? (item.product_variant_id ?? item.variant?.id ?? null) == null
+      : Number(issue.variant_id) === Number(item.product_variant_id ?? item.variant?.id)),
+  );
+
+  const stockIssueShortLabel = (issue) => issue.reason === "out_of_stock"
+    ? tx.stockOutOfStockShort
+    : issue.reason === "insufficient_stock"
+      ? interpolateCheckoutText(tx.stockOnlyAvailable, { available: issue.available_quantity ?? 0 })
+      : formatStockIssue(issue);
+
   const handlePlaceOrder = async () => {
     if (isAdminOrStaff) {
       navigate("/admin/orders/walk-in", { replace: true });
@@ -557,6 +612,7 @@ function Checkout({ lang }) {
     if (!validateForm()) return;
 
     setLoading(true);
+    setStockIssues([]);
 
     try {
       const phoneForBackend = normalizeCheckoutPhoneForOrder(form.customer_phone);
@@ -625,10 +681,17 @@ function Checkout({ lang }) {
 
       navigate("/order-success", { state: res.data?.order });
     } catch (error) {
-      console.error(error.response?.data || error);
       playError();
 
       const failure = error.response?.data;
+      if (failure?.code === "checkout_stock_unavailable" && Array.isArray(failure.stock_issues) && failure.stock_issues.length) {
+        setStockIssues(failure.stock_issues);
+        toast.error(failure.stock_issues.length === 1
+          ? formatStockIssue(failure.stock_issues[0])
+          : tx.stockIssueTitle);
+        return;
+      }
+
       if (error.response?.status === 422 && failure?.error_code === "payway_qr_failed" && failure.order?.id) {
         // Laravel commits the order before contacting PayWay. Treat this as a
         // committed order and resume payment for its existing transaction.
@@ -656,7 +719,11 @@ function Checkout({ lang }) {
         return;
       }
 
-      toast.error(error.response?.data?.message || tx.checkoutFailed);
+      // Keep user-safe client validation messages, but never surface a raw
+      // backend exception message for server failures.
+      toast.error(error.response?.status && error.response.status < 500
+        ? (failure?.message || tx.checkoutFailed)
+        : tx.checkoutFailed);
     } finally {
       setLoading(false);
     }
@@ -740,6 +807,19 @@ function Checkout({ lang }) {
         <aside className="checkout-card checkout-order-card">
           <h2>{tx.yourOrder}</h2>
 
+          {stockIssues.length > 0 && (
+            <section className="checkout-stock-issues" role="alert" aria-live="assertive">
+              <strong>{tx.stockIssueTitle}</strong>
+              <ul>
+                {stockIssues.map((issue, index) => (
+                  <li key={`${issue.product_id}-${issue.variant_id ?? "product"}-${index}`}>
+                    {formatStockIssue(issue)}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {cartLoading ? (
             <div className="order-summary-loading" role="status" aria-live="polite">
               <span className="checkout-loading-spinner" aria-hidden="true" />
@@ -788,6 +868,7 @@ function Checkout({ lang }) {
                       <div className="order-variant-list">
                         {group.items.map((item) => {
                           const itemOptions = getCartItemOptions(item);
+                          const stockIssue = getStockIssueForItem(item);
                           const variantSku =
                             item.variant_sku || item.variant?.variant_sku || "";
                           const variantDetails = [
@@ -798,7 +879,7 @@ function Checkout({ lang }) {
                             Number(item.price || 0) * Number(item.quantity || 0);
 
                           return (
-                            <div className="order-variant-row" key={getCartLineKey(item)}>
+                            <div className={`order-variant-row${stockIssue ? " has-stock-issue" : ""}`} key={getCartLineKey(item)}>
                               <div className="order-variant-copy">
                                 {variantSku && (
                                   <span className="order-variant-sku">
@@ -810,6 +891,7 @@ function Checkout({ lang }) {
                                     {variantDetails.join(" · ")}
                                   </span>
                                 )}
+                                {stockIssue && <span className="checkout-stock-issue-hint">{stockIssueShortLabel(stockIssue)}</span>}
                                 <b>x {item.quantity}</b>
                               </div>
                               <em>${lineSubtotal.toFixed(2)}</em>

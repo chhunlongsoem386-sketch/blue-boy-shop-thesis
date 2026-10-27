@@ -19,7 +19,7 @@ class OrderStockMovementRecordingTest extends TestCase
     {
         parent::setUp();
 
-        foreach (['stock_movements', 'activity_logs', 'order_items', 'orders', 'product_variants', 'products', 'categories', 'users'] as $table) {
+        foreach (['payment_transactions', 'stock_movements', 'activity_logs', 'order_items', 'orders', 'product_variants', 'products', 'categories', 'users'] as $table) {
             Schema::dropIfExists($table);
         }
 
@@ -128,6 +128,179 @@ class OrderStockMovementRecordingTest extends TestCase
             $table->text('note')->nullable();
             $table->timestamps();
         });
+    }
+
+    public function test_checkout_returns_structured_out_of_stock_variant_issue_without_creating_order_or_payment(): void
+    {
+        $this->prepareCheckoutSchema();
+        $customer = $this->createCustomer();
+        $category = Category::create(['name' => 'Shoes']);
+        $product = $this->createProduct($category, 'Black Slide Sandals', 8, 5);
+        $product->product_code = 'BBS-SH-001';
+        $product->save();
+        $variant = ProductVariant::create([
+            'product_id' => $product->id, 'variant_sku' => 'BBS-SH-001-BLACK-39',
+            'color' => 'Black', 'size' => '39', 'stock_quantity' => 0, 'is_active' => true,
+        ]);
+        Sanctum::actingAs($customer);
+
+        $this->postJson('/api/checkout', $this->checkoutPayload([[
+            'id' => $product->id, 'product_variant_id' => $variant->id, 'quantity' => 1,
+            // Deliberately stale client-side stock must not influence validation.
+            'available_quantity' => 99,
+        ]]))
+            ->assertStatus(422)
+            ->assertJsonPath('code', 'checkout_stock_unavailable')
+            ->assertJsonPath('stock_issues.0.product_id', $product->id)
+            ->assertJsonPath('stock_issues.0.variant_id', $variant->id)
+            ->assertJsonPath('stock_issues.0.product_name', 'Black Slide Sandals')
+            ->assertJsonPath('stock_issues.0.product_code', 'BBS-SH-001')
+            ->assertJsonPath('stock_issues.0.variant_label', 'Black / Size 39')
+            ->assertJsonPath('stock_issues.0.requested_quantity', 1)
+            ->assertJsonPath('stock_issues.0.available_quantity', 0)
+            ->assertJsonPath('stock_issues.0.reason', 'out_of_stock');
+
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertDatabaseCount('order_items', 0);
+        $this->assertDatabaseCount('payment_transactions', 0);
+        $this->assertSame(0, (int) $variant->refresh()->stock_quantity);
+    }
+
+    public function test_checkout_reports_insufficient_variant_stock_with_current_quantities(): void
+    {
+        $this->prepareCheckoutSchema();
+        $customer = $this->createCustomer();
+        $category = Category::create(['name' => 'Shoes']);
+        $product = $this->createProduct($category, 'Black Slide Sandals', 8, 5);
+        $variant = ProductVariant::create([
+            'product_id' => $product->id, 'color' => 'Black', 'size' => '39',
+            'stock_quantity' => 2, 'is_active' => true,
+        ]);
+        Sanctum::actingAs($customer);
+
+        $this->postJson('/api/checkout', $this->checkoutPayload([[
+            'id' => $product->id, 'product_variant_id' => $variant->id, 'quantity' => 5,
+        ]]))
+            ->assertStatus(422)
+            ->assertJsonPath('code', 'checkout_stock_unavailable')
+            ->assertJsonPath('stock_issues.0.requested_quantity', 5)
+            ->assertJsonPath('stock_issues.0.available_quantity', 2)
+            ->assertJsonPath('stock_issues.0.reason', 'insufficient_stock');
+
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertDatabaseCount('payment_transactions', 0);
+        $this->assertSame(2, (int) $variant->refresh()->stock_quantity);
+    }
+
+    public function test_checkout_reports_deleted_product_and_inactive_variant_as_unavailable(): void
+    {
+        $this->prepareCheckoutSchema();
+        $customer = $this->createCustomer();
+        $category = Category::create(['name' => 'Shoes']);
+        $deletedProduct = $this->createProduct($category, 'Removed Product', 3, 5);
+        $deletedProduct->delete();
+        $product = $this->createProduct($category, 'Inactive Variant Product', 3, 5);
+        $variant = ProductVariant::create([
+            'product_id' => $product->id, 'color' => 'Brown', 'size' => '41',
+            'stock_quantity' => 3, 'is_active' => false,
+        ]);
+        Sanctum::actingAs($customer);
+
+        $this->postJson('/api/checkout', $this->checkoutPayload([
+            ['id' => $deletedProduct->id, 'quantity' => 1],
+            ['id' => $product->id, 'product_variant_id' => $variant->id, 'quantity' => 1],
+        ]))
+            ->assertStatus(422)
+            ->assertJsonPath('code', 'checkout_stock_unavailable')
+            ->assertJsonCount(2, 'stock_issues')
+            ->assertJsonPath('stock_issues.0.reason', 'product_unavailable')
+            ->assertJsonPath('stock_issues.1.reason', 'variant_unavailable');
+
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertDatabaseCount('payment_transactions', 0);
+    }
+
+    public function test_checkout_reports_product_level_out_of_stock_and_multiple_issues(): void
+    {
+        $this->prepareCheckoutSchema();
+        $customer = $this->createCustomer();
+        $category = Category::create(['name' => 'Shoes']);
+        $productOnly = $this->createProduct($category, 'Product Stock Item', 0, 5);
+        $variantProduct = $this->createProduct($category, 'Variant Stock Item', 10, 5);
+        $variant = ProductVariant::create([
+            'product_id' => $variantProduct->id, 'color' => 'White', 'size' => '42',
+            'stock_quantity' => 1, 'is_active' => true,
+        ]);
+        Sanctum::actingAs($customer);
+
+        $this->postJson('/api/checkout', $this->checkoutPayload([
+            ['id' => $productOnly->id, 'quantity' => 1],
+            ['id' => $variantProduct->id, 'product_variant_id' => $variant->id, 'quantity' => 4],
+        ]))
+            ->assertStatus(422)
+            ->assertJsonPath('code', 'checkout_stock_unavailable')
+            ->assertJsonCount(2, 'stock_issues')
+            ->assertJsonPath('stock_issues.0.reason', 'out_of_stock')
+            ->assertJsonPath('stock_issues.0.variant_id', null)
+            ->assertJsonPath('stock_issues.1.reason', 'insufficient_stock')
+            ->assertJsonPath('stock_issues.1.available_quantity', 1);
+
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertDatabaseCount('order_items', 0);
+        $this->assertDatabaseCount('payment_transactions', 0);
+        $this->assertSame(0, (int) $productOnly->refresh()->stock);
+        $this->assertSame(1, (int) $variant->refresh()->stock_quantity);
+    }
+
+    public function test_valid_in_stock_checkout_still_creates_pending_order_without_changing_stock(): void
+    {
+        $this->prepareCheckoutSchema();
+        $customer = $this->createCustomer();
+        $category = Category::create(['name' => 'Clothes']);
+        $product = $this->createProduct($category, 'In Stock Shirt', 4, 5);
+        $variant = ProductVariant::create([
+            'product_id' => $product->id, 'color' => 'Blue', 'size' => 'M',
+            'stock_quantity' => 4, 'selling_price' => 12.5, 'is_active' => true,
+        ]);
+        Sanctum::actingAs($customer);
+
+        $response = $this->postJson('/api/checkout', $this->checkoutPayload([[
+            'id' => $product->id, 'product_variant_id' => $variant->id, 'quantity' => 2,
+        ]]))->assertCreated()->assertJsonPath('order.status', 'pending');
+
+        $this->assertDatabaseCount('orders', 1);
+        $this->assertDatabaseCount('order_items', 1);
+        $this->assertDatabaseCount('payment_transactions', 0);
+        $this->assertSame(4, (int) $variant->refresh()->stock_quantity);
+        $this->assertSame($product->id, (int) $response->json('order.items.0.product_id'));
+    }
+
+    private function prepareCheckoutSchema(): void
+    {
+        Schema::table('orders', function (Blueprint $table) {
+            foreach (['order_type','customer_email','telegram_number','address_detail','province','district_khan','commune_sangkat','village','delivery_note','delivery_location','shipping_method','locale','payment_method'] as $field) {
+                $table->string($field)->nullable();
+            }
+            foreach (['shipping_fee','subtotal_amount','discount_amount'] as $field) {
+                $table->decimal($field, 10, 2)->default(0);
+            }
+        });
+        Schema::table('order_items', function (Blueprint $table) {
+            $table->decimal('original_unit_price', 10, 2)->nullable();
+            $table->decimal('line_discount_amount', 10, 2)->default(0);
+        });
+        (require database_path('migrations/2026_09_18_000001_create_payment_transactions_table.php'))->up();
+    }
+
+    private function checkoutPayload(array $cart): array
+    {
+        return [
+            'customer_name' => 'Customer Tester', 'customer_phone' => '012345678',
+            'customer_email' => 'customer@example.test', 'province' => 'Phnom Penh',
+            'district_khan' => 'Doun Penh Khan', 'commune_sangkat' => 'Phsar Thmei Sangkat',
+            'village' => 'Village 1', 'address_detail' => '', 'shipping_method' => 'VET',
+            'delivery_location' => 'VET Phnom Penh', 'payment_method' => 'KHQR', 'cart' => $cart,
+        ];
     }
 
     public function test_checkout_keeps_address_snapshots_independent_of_saved_address_changes(): void

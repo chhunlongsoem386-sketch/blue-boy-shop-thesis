@@ -90,15 +90,15 @@ it('keeps the Navbar badge at the Checkout quantity total of five', async () => 
   expect(displayedQuantities.reduce((sum, quantity) => sum + quantity, 0)).toBe(5);
 });
 
-async function setupShipping({ method = 'VET', location = '', lang = 'EN' } = {}) {
+async function setupShipping({ method = 'VET', location = '', lang = 'EN', cartItems = null } = {}) {
   localStorage.setItem('token', 'test-token');
   localStorage.setItem(CHECKOUT_DRAFT_KEY, JSON.stringify({ shipping_method: method, delivery_location: location }));
   axios.get.mockImplementation(async url => ({ data: url === '/me' ? { id: 1, role: 'customer', email: 'fixture@example.test' }
     : url === '/me/addresses' ? { addresses: [home] }
       : url === '/orders' ? []
-        : [{ id: 1, quantity: 1, product: { id: 7, name: 'Snapshot item', selling_price: 61, category: { name: 'Hat' } } }] }));
+        : cartItems || [{ id: 1, quantity: 1, product: { id: 7, name: 'Snapshot item', selling_price: 61, category: { name: 'Hat' } } }] }));
   const view = render(<MemoryRouter><Checkout lang={lang} /></MemoryRouter>);
-  await screen.findByText('Snapshot item');
+  await screen.findByText(cartItems?.[0]?.product?.name || 'Snapshot item');
   await waitFor(() => expect(JSON.parse(localStorage.getItem(CHECKOUT_DRAFT_KEY)).customer_email).toBe('fixture@example.test'));
   return { ...view, locationInput: view.container.querySelector('.checkout-shipping-choices').parentElement.nextElementSibling.querySelector('input') };
 }
@@ -108,6 +108,83 @@ it.each(['VET', 'J&T Express'])('does not autofocus a restored %s method or loca
   expect(locationInput).not.toHaveFocus();
   expect(locationInput).toHaveValue('Saved branch');
   expect(axios.post).not.toHaveBeenCalled();
+});
+
+it.each([
+  ['EN', 'Black Slide Sandals (Black / Size 39) is out of stock. Please remove it or choose another variant.'],
+  ['KH', 'ទំនិញ Black Slide Sandals (Black / Size 39) អស់ស្តុកហើយ។ សូមដកវាចេញ ឬជ្រើសរើសជម្រើសផ្សេង។'],
+  ['CN', '商品Black Slide Sandals（Black / Size 39）已售罄。请移除该商品或选择其他规格。'],
+])('localizes structured variant out-of-stock feedback in %s and keeps checkout state', async (lang, message) => {
+  const { container } = await setupShipping({ lang, location: 'Saved VET branch', cartItems: [{
+    id: 1, product_variant_id: 50, quantity: 1,
+    variant: { id: 50, variant_sku: 'BBS-SH-001-BLACK-39', selling_price: 15 },
+    product: { id: 1, name: 'Black Slide Sandals', product_code: 'BBS-SH-001', selling_price: 15, category: { name: 'Shoes' } },
+  }] });
+  axios.post.mockRejectedValue({ response: { status: 422, data: {
+    code: 'checkout_stock_unavailable',
+    stock_issues: [{
+      product_id: 1, variant_id: 50, product_name: 'Black Slide Sandals', product_code: 'BBS-SH-001',
+      variant_label: 'Black / Size 39', requested_quantity: 1, available_quantity: 0, reason: 'out_of_stock',
+    }],
+  } } });
+
+  fireEvent.click(screen.getByRole('button', { name: lang === 'EN' ? 'Place Order' : lang === 'KH' ? 'ដាក់បញ្ជាទិញ' : '提交订单' }));
+
+  await screen.findByText((_, element) => element?.tagName === 'LI' && element.textContent?.replace(/\s/g, '') === message.replace(/\s/g, ''));
+  expect(toast.error).toHaveBeenCalledWith(message);
+  expect(screen.getByText('Black Slide Sandals')).toBeInTheDocument();
+  expect(screen.getByDisplayValue('Saved VET branch')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: lang === 'EN' ? 'Place Order' : lang === 'KH' ? 'ដាក់បញ្ជាទិញ' : '提交订单' })).toBeEnabled();
+  expect(container.querySelector('.order-variant-row')).toHaveClass('has-stock-issue');
+  expect(axios.delete).not.toHaveBeenCalled();
+  expect(toast.success).not.toHaveBeenCalled();
+});
+
+it('formats insufficient stock with requested and available quantities', async () => {
+  await setupShipping({ location: 'Saved VET branch' });
+  axios.post.mockRejectedValue({ response: { status: 422, data: {
+    code: 'checkout_stock_unavailable', stock_issues: [{
+      product_id: 7, variant_id: null, product_name: 'Snapshot item', variant_label: '',
+      requested_quantity: 5, available_quantity: 2, reason: 'insufficient_stock',
+    }],
+  } } });
+
+  fireEvent.click(screen.getByRole('button', { name: 'Place Order', exact: true }));
+
+  const message = await screen.findByText('Only 2 unit(s) of Snapshot item are available. You requested 5. Please reduce the quantity.');
+  expect(message).toBeInTheDocument();
+  expect(message.textContent).not.toContain('()');
+  expect(toast.error).toHaveBeenCalledWith(message.textContent);
+});
+
+it('shows every affected item in checkout and uses a concise multi-item toast', async () => {
+  await setupShipping({ location: 'Saved VET branch' });
+  axios.post.mockRejectedValue({ response: { status: 422, data: {
+    code: 'checkout_stock_unavailable', stock_issues: [
+      { product_id: 7, variant_id: 50, product_name: 'Black Slide Sandals', variant_label: 'Black / Size 39', requested_quantity: 1, available_quantity: 0, reason: 'out_of_stock' },
+      { product_id: 8, variant_id: 60, product_name: 'White Slide Sandals', variant_label: 'White / Size 42', requested_quantity: 4, available_quantity: 2, reason: 'insufficient_stock' },
+    ],
+  } } });
+
+  fireEvent.click(screen.getByRole('button', { name: 'Place Order', exact: true }));
+
+  await screen.findByText('Some items need your attention');
+  expect(screen.getByText('Black Slide Sandals (Black / Size 39) is out of stock. Please remove it or choose another variant.')).toBeInTheDocument();
+  expect(screen.getByText('Only 2 unit(s) of White Slide Sandals (White / Size 42) are available. You requested 4. Please reduce the quantity.')).toBeInTheDocument();
+  expect(toast.error).toHaveBeenCalledWith('Some items need your attention');
+  expect(axios.delete).not.toHaveBeenCalled();
+});
+
+it('uses the localized generic fallback for unexpected checkout server errors', async () => {
+  await setupShipping({ lang: 'CN', location: 'Saved VET branch' });
+  axios.post.mockRejectedValue({ response: { status: 500, data: { message: 'Checkout failed', error: 'internal details must not be shown' } } });
+
+  fireEvent.click(screen.getByRole('button', { name: '提交订单' }));
+
+  await waitFor(() => expect(toast.error).toHaveBeenCalledWith('结账失败'));
+  expect(screen.queryByText('internal details must not be shown')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '提交订单' })).toBeEnabled();
+  expect(axios.delete).not.toHaveBeenCalled();
 });
 
 it.each(['EN', 'KH', 'CN'])('focuses each explicitly selected carrier after its localized UI commits in %s', async lang => {

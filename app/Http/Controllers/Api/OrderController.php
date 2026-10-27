@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Exceptions\InsufficientOrderStockException;
+use App\Exceptions\CheckoutStockUnavailableException;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Order;
@@ -188,23 +189,70 @@ class OrderController extends Controller
 
             $subtotalAmount = 0;
             $shoeQuantity = 0;
+            $stockIssues = [];
 
             foreach ($request->cart as $item) {
-                $product = Product::with('category')->findOrFail($item['id']);
-                $variant = $this->resolveVariant($item['product_variant_id'] ?? null, $product);
                 $orderedQty = (int) $item['quantity'];
-
-                if ($variant && $variant->stock_quantity < $orderedQty) {
-                    throw new \RuntimeException("Not enough stock for variant: " . $product->name);
+                $product = Product::with('category')->find($item['id']);
+                if (! $product) {
+                    $stockIssues[] = [
+                        'product_id' => (int) $item['id'],
+                        'variant_id' => $item['product_variant_id'] ?? null,
+                        'product_name' => null,
+                        'product_code' => null,
+                        'variant_label' => null,
+                        'requested_quantity' => $orderedQty,
+                        'available_quantity' => 0,
+                        'reason' => 'product_unavailable',
+                    ];
+                    continue;
                 }
 
-                if (!$variant && $product->stock < $orderedQty) {
-                    throw new \RuntimeException("Not enough stock for product: " . $product->name);
+                $variantId = $item['product_variant_id'] ?? null;
+                $variant = null;
+                if ($variantId) {
+                    $variant = ProductVariant::whereKey($variantId)
+                        ->where('product_id', $product->id)
+                        ->first();
+                    if (! $variant || ! $variant->is_active) {
+                        $stockIssues[] = [
+                            'product_id' => $product->id,
+                            'variant_id' => (int) $variantId,
+                            'product_name' => $product->name,
+                            'product_code' => $product->product_code,
+                            'variant_label' => $variant ? $this->checkoutVariantLabel($variant) : null,
+                            'requested_quantity' => $orderedQty,
+                            'available_quantity' => 0,
+                            'reason' => 'variant_unavailable',
+                        ];
+                        continue;
+                    }
+                } elseif ($product->variants()->exists()) {
+                    throw new \RuntimeException('Please select a product variant');
+                }
+
+                $availableQty = (int) ($variant?->stock_quantity ?? $product->stock);
+                if ($availableQty < $orderedQty) {
+                    $stockIssues[] = [
+                        'product_id' => $product->id,
+                        'variant_id' => $variant?->id,
+                        'product_name' => $product->name,
+                        'product_code' => $product->product_code,
+                        'variant_label' => $variant ? $this->checkoutVariantLabel($variant) : null,
+                        'requested_quantity' => $orderedQty,
+                        'available_quantity' => $availableQty,
+                        'reason' => $availableQty === 0 ? 'out_of_stock' : 'insufficient_stock',
+                    ];
+                    continue;
                 }
 
                 $unitPrice = $variant?->selling_price ?? $product->selling_price;
                 $subtotalAmount += $unitPrice * $orderedQty;
                 $shoeQuantity += $this->isShoeProduct($product) ? $orderedQty : 0;
+            }
+
+            if ($stockIssues) {
+                throw new CheckoutStockUnavailableException($stockIssues);
             }
 
             $discountAmount = 0.0;
@@ -319,6 +367,14 @@ class OrderController extends Controller
             ], 201);
         } catch (\Throwable $e) {
             DB::rollBack();
+
+            if ($e instanceof CheckoutStockUnavailableException) {
+                return response()->json([
+                    'message' => 'One or more cart items are unavailable in the requested quantity.',
+                    'code' => 'checkout_stock_unavailable',
+                    'stock_issues' => $e->issues(),
+                ], 422);
+            }
 
             Log::error('Checkout failed', [
                 'user_id' => $request->user()?->id,
@@ -616,6 +672,16 @@ class OrderController extends Controller
             'selected_color' => $this->cleanOption($options['color'] ?? null),
             'selected_size' => $this->cleanOption($options['size'] ?? null),
         ];
+    }
+
+    private function checkoutVariantLabel(ProductVariant $variant): ?string
+    {
+        $parts = array_values(array_filter([
+            trim((string) $variant->color),
+            filled($variant->size) ? 'Size '.trim((string) $variant->size) : null,
+        ]));
+
+        return $parts ? implode(' / ', $parts) : null;
     }
 
     private function resolveVariant($variantId, Product $product): ?ProductVariant

@@ -1,8 +1,10 @@
 import { formatOrderShipping, formatPersistedOrderAmount, persistedOrderAmount } from "../utils/orderAmounts";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
-import { Link, useParams } from "react-router-dom";
+import { toast } from "react-toastify";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import langData from "../lang";
+import { canResumeOrderPayment, isOrderEligibleForPaymentResume } from "../utils/paymentRecovery";
 import "./customer-order-detail.css";
 import { getCartItemOptions, resolveCartImageUrl } from "../utils/checkout";
 import { getDeliveryDisplayRows, getOrderCustomerName, getOrderShippingMethod } from "../utils/orderDisplay";
@@ -17,11 +19,16 @@ const normalizeOrderStatus = (status) => String(status || "pending").trim().toLo
 
 function CustomerOrderDetail({ lang }) {
   const { id } = useParams();
+  const navigate = useNavigate();
   const t = langData[lang] || langData.EN;
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [productImageMap, setProductImageMap] = useState({});
+  const [recoverablePayment, setRecoverablePayment] = useState(null);
+  const [resumePaymentLoading, setResumePaymentLoading] = useState(false);
+  const [resumePaymentError, setResumePaymentError] = useState("");
+  const resumePaymentInFlight = useRef(false);
 
   useEffect(() => {
     let ignore = false;
@@ -30,6 +37,8 @@ function CustomerOrderDetail({ lang }) {
       try {
         setError("");
         setLoading(true);
+        setRecoverablePayment(null);
+        setResumePaymentError("");
         const [orderRes, productsRes] = await Promise.all([
           axios.get(`/orders/${id}`),
           axios.get("/products").catch(() => ({ data: [] })),
@@ -52,6 +61,17 @@ function CustomerOrderDetail({ lang }) {
 
         setProductImageMap(imageMap);
         setOrder(orderRes.data);
+
+        if (isOrderEligibleForPaymentResume(orderRes.data)) {
+          try {
+            const recoveryRes = await axios.get("/me/recoverable-payment");
+            if (!ignore && canResumeOrderPayment(orderRes.data, recoveryRes.data?.recoverable_payment)) {
+              setRecoverablePayment(recoveryRes.data.recoverable_payment);
+            }
+          } catch {
+            // Payment recovery is optional; keep the order detail available.
+          }
+        }
       } catch (err) {
         if (!ignore) {
           console.error(t.failedToFetchOrdersLog || t.failedToFetchOrders, err);
@@ -68,6 +88,37 @@ function CustomerOrderDetail({ lang }) {
       ignore = true;
     };
   }, [id, t.failedToFetchOrders, t.failedToFetchOrdersLog]);
+
+  const resumePayment = async () => {
+    if (resumePaymentInFlight.current || !order) return;
+    resumePaymentInFlight.current = true;
+    let navigated = false;
+    setResumePaymentLoading(true);
+    setResumePaymentError("");
+
+    try {
+      // Recheck the customer-owned recovery record immediately before leaving
+      // the order page so a payment approved since the initial load is not resumed.
+      const { data } = await axios.get("/me/recoverable-payment");
+      const latestPayment = data?.recoverable_payment;
+      if (!canResumeOrderPayment(order, latestPayment)) {
+        setRecoverablePayment(null);
+        const latestOrder = await axios.get(`/orders/${id}`);
+        if (String(latestOrder.data?.id) === String(id)) setOrder(latestOrder.data);
+        return;
+      }
+
+      setRecoverablePayment(latestPayment);
+      navigated = true;
+      navigate(`/aba-payment/${encodeURIComponent(latestPayment.merchant_tran_id)}`);
+    } catch {
+      setResumePaymentError(t.resumePaymentCheckFailed);
+      toast.error(t.resumePaymentCheckFailed);
+    } finally {
+      resumePaymentInFlight.current = false;
+      if (!navigated) setResumePaymentLoading(false);
+    }
+  };
 
   const invoiceNumber = useMemo(() => {
     if (!order) return "";
@@ -253,6 +304,15 @@ function CustomerOrderDetail({ lang }) {
             <p><span>{t.orderType}</span><strong>{orderTypeLabel}</strong></p>
             <p><span>{t.paymentMethod}</span><strong>{getPaymentMethodLabel(order.payment_method)}</strong></p>
           </div>
+          {recoverablePayment && (
+            <div className="customer-order-resume-payment">
+              <p><span>{t.paymentStatus}</span><strong>{t[`paymentSimulatorStatus_${recoverablePayment.status}`] || recoverablePayment.status}</strong></p>
+              <button type="button" className="btn btn-primary" onClick={resumePayment} disabled={resumePaymentLoading}>
+                {resumePaymentLoading ? t.loading : t.resumePayment}
+              </button>
+              {resumePaymentError && <p className="customer-order-resume-payment__error" role="alert">{resumePaymentError}</p>}
+            </div>
+          )}
         </article>
 
         <article className="admin-order-detail-card customer-order-status-card" aria-label={t.orderStatus}>
