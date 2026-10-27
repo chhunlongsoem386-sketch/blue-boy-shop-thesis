@@ -29,6 +29,7 @@ function Navbar({ lang, setLang }) {
   const [categories, setCategories] = useState([]);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [quickActionsOpen, setQuickActionsOpen] = useState(false);
   const logoutStarted = useRef(false);
   const [showProfilePhoto, setShowProfilePhoto] = useState(false);
 
@@ -117,7 +118,9 @@ function Navbar({ lang, setLang }) {
       setCategoryOpen(false);
     };
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 120);
+      const scrolled = window.scrollY > 120;
+      setIsScrolled(scrolled);
+      if (!scrolled) setQuickActionsOpen(false);
     };
 
     window.addEventListener("cartUpdated", handleCartUpdate);
@@ -1027,33 +1030,45 @@ function Navbar({ lang, setLang }) {
     </nav>
 
 
-    <div className={`side-quick-actions no-print ${isScrolled ? "is-visible" : ""}`}>
-      <a href="tel:087927386" aria-label={t.phone}>
-        <i className="bi bi-telephone-fill"></i>
-      </a>
-      <a
-        href="https://web.facebook.com/chhunlong.seom/"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={t.facebook}
-      >
-        <i className="bi bi-messenger"></i>
-      </a>
-      <a
-        href="https://t.me/chhunlongsoem"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={t.telegram}
-      >
-        <i className="bi bi-telegram"></i>
-      </a>
+    <div className={`side-quick-actions no-print ${isScrolled ? "is-visible" : ""}${quickActionsOpen ? " is-open" : ""}`}>
       <button
         type="button"
-        aria-label={t.backToTop}
-        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        className="side-quick-actions-toggle"
+        aria-label={t.contact}
+        aria-expanded={quickActionsOpen}
+        aria-controls="customer-quick-actions-list"
+        onClick={() => setQuickActionsOpen((open) => !open)}
       >
-        <i className="bi bi-chevron-up"></i>
+        <i className={quickActionsOpen ? "bi bi-x-lg" : "bi bi-chat-dots-fill"} aria-hidden="true"></i>
       </button>
+      <div className="side-quick-actions-items" id="customer-quick-actions-list">
+        <a href="tel:087927386" aria-label={t.phone}>
+          <i className="bi bi-telephone-fill" aria-hidden="true"></i>
+        </a>
+        <a
+          href="https://web.facebook.com/chhunlong.seom/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t.facebook}
+        >
+          <i className="bi bi-messenger" aria-hidden="true"></i>
+        </a>
+        <a
+          href="https://t.me/chhunlongsoem"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t.telegram}
+        >
+          <i className="bi bi-telegram" aria-hidden="true"></i>
+        </a>
+        <button
+          type="button"
+          aria-label={t.backToTop}
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        >
+          <i className="bi bi-chevron-up" aria-hidden="true"></i>
+        </button>
+      </div>
     </div>
 
     {showProfilePhoto && canManagePhoto && (

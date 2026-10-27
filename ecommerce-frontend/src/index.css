@@ -12807,19 +12807,25 @@ canvas {
   transition: opacity 0.22s ease, transform 0.28s ease;
 }
 
+.side-quick-actions-toggle { display: none; }
+.side-quick-actions-items { display: grid; gap: 8px; }
+
 .side-quick-actions.is-visible {
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
 }
 
-.side-quick-actions a,
-.side-quick-actions button {
+.side-quick-actions-items a,
+.side-quick-actions-items button,
+.side-quick-actions-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   border: 0;
   border-radius: 50%;
   color: #ffffff;
@@ -12832,34 +12838,34 @@ canvas {
   transform: translateY(-16px);
 }
 
-.side-quick-actions.is-visible a,
-.side-quick-actions.is-visible button {
+.side-quick-actions.is-visible .side-quick-actions-items a,
+.side-quick-actions.is-visible .side-quick-actions-items button {
   animation:
     quickActionDrop 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) forwards,
     quickActionFloat 2.6s ease-in-out infinite;
 }
 
-.side-quick-actions.is-visible a:nth-child(1) {
+.side-quick-actions.is-visible .side-quick-actions-items > :nth-child(1) {
   animation-delay: 0.02s, 0.58s;
 }
 
-.side-quick-actions.is-visible a:nth-child(2) {
+.side-quick-actions.is-visible .side-quick-actions-items > :nth-child(2) {
   animation-delay: 0.1s, 0.82s;
 }
 
-.side-quick-actions.is-visible a:nth-child(3) {
+.side-quick-actions.is-visible .side-quick-actions-items > :nth-child(3) {
   animation-delay: 0.18s, 1.06s;
 }
 
-.side-quick-actions.is-visible button:nth-child(4) {
+.side-quick-actions.is-visible .side-quick-actions-items > :nth-child(4) {
   animation-delay: 0.26s, 1.3s;
 }
 
-.side-quick-actions a:nth-child(2) {
+.side-quick-actions-items > a:nth-child(2) {
   background: #7c5cff;
 }
 
-.side-quick-actions a:nth-child(3) {
+.side-quick-actions-items > a:nth-child(3) {
   background: #2bb7f0;
 }
 
@@ -13075,17 +13081,41 @@ canvas {
   }
 
   .side-quick-actions {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
     right: 8px;
-    bottom: 18px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     gap: 6px;
     padding: 6px 5px;
     border-radius: 12px;
   }
 
-  .side-quick-actions a,
-  .side-quick-actions button {
-    width: 38px;
-    height: 38px;
+  .side-quick-actions-toggle {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    font-size: 1.1rem;
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+
+  .side-quick-actions-items {
+    display: none;
+    max-height: min(48dvh, 240px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .side-quick-actions.is-open .side-quick-actions-items {
+    display: grid;
+  }
+
+  .side-quick-actions-items a,
+  .side-quick-actions-items button {
+    width: 44px;
+    height: 44px;
     font-size: 1.05rem;
   }
 }

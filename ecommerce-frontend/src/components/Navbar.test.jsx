@@ -141,6 +141,26 @@ it('responsive header retains mobile cart, avatar/menu and desktop/scrolled beha
   expect(container.querySelector('.compact-scroll-navbar')).toHaveClass('is-visible');
 });
 
+it('keeps mobile support actions collapsed until requested and exposes them accessibly', async () => {
+  vi.stubGlobal('scrollY', 140);
+  const { container } = setup();
+  const support = container.querySelector('.side-quick-actions');
+  const toggle = within(support).getByRole('button', { name: 'Contact' });
+
+  expect(support).not.toHaveClass('is-open');
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(toggle);
+  expect(support).toHaveClass('is-open');
+  expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  expect(within(support).getByRole('link', { name: 'Phone' })).toHaveAttribute('href', 'tel:087927386');
+  expect(within(support).getByRole('link', { name: 'Facebook' })).toHaveAttribute('target', '_blank');
+  expect(within(support).getByRole('link', { name: 'Telegram' })).toHaveAttribute('href', 'https://t.me/chhunlongsoem');
+
+  vi.stubGlobal('scrollY', 0);
+  act(() => window.dispatchEvent(new Event('scroll')));
+  expect(support).not.toHaveClass('is-open');
+});
+
 
 it.each([false, true])('groups Cart and Menu together without reserved profile space (customer=%s)', async customer => {
   if (customer) localStorage.setItem('user', JSON.stringify({ role: 'customer', name: 'Customer' }));

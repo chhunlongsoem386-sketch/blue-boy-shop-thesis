@@ -135,6 +135,7 @@ html[data-theme="dark"] .cart-page.bbs-cart .checkout-item-image { background: v
 html[data-theme="dark"] .cart-page.bbs-cart .cart-quantity-stepper { background: var(--bbs-surface-elevated); box-shadow: inset 0 1px 0 rgba(191, 219, 254, .04); }
 
 @media (max-width: 767.98px) {
+  .cart-page.bbs-cart { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   .cart-page.bbs-cart .checkout-item-row { grid-template-columns: 76px minmax(0, 1fr); gap: 10px; padding: 12px; }
   .cart-page.bbs-cart .checkout-item-image-wrap { width: 76px; height: 76px; }
   .cart-page.bbs-cart .cart-variant-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }

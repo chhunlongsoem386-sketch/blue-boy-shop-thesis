@@ -1,0 +1,141 @@
+/* Cross-page customer layout guardrails. Page-specific styles still own their
+   layouts; these rules let translated content wrap instead of widening them. */
+:is(
+  .shop-page-shell,
+  .category-products-page,
+  .product-detail-page,
+  .cart-page,
+  .checkout-page,
+  .customer-order-history,
+  .customer-order-detail,
+  .invoice-screen,
+  .payment-simulator-page,
+  .my-profile,
+  .telegram-mini-app-shell,
+  .telegram-mini-app
+) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+:is(.customer-order-detail, .customer-order-history, .invoice-screen, .payment-simulator-page, .telegram-mini-app) :is(
+  .customer-order-detail__reason,
+  .admin-order-detail-sku-cell,
+  .admin-order-detail-variant-cell,
+  .telegram-order-detail__carrier,
+  .telegram-order-detail__item,
+  .invoice-item-name,
+  .invoice-item-meta,
+  .payment-simulator-grid strong
+) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.Toastify__toast-container {
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+}
+
+.Toastify__toast {
+  min-width: 0;
+  min-height: 44px;
+}
+
+.Toastify__toast-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.side-quick-actions :is(a, button):focus-visible {
+  outline: 3px solid var(--bbs-focus, #60a5fa);
+  outline-offset: 2px;
+}
+
+.invoice-screen,
+.invoice-screen .invoice-page,
+.invoice-screen .invoice-content,
+.payment-simulator-page .payment-simulator-card {
+  min-width: 0;
+}
+
+.invoice-screen .invoice-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.telegram-mini-app,
+.telegram-mini-app-shell {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767.98px) {
+  .shop-page-shell.home-shop-compact .shop-carousel-arrow {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .telegram-featured .telegram-featured__controls button {
+    flex-basis: 44px;
+    min-width: 44px;
+  }
+
+  .customer-order-detail .customer-order-detail-actions,
+  .customer-order-detail .admin-order-detail-title-row,
+  .customer-order-detail .admin-order-detail-header,
+  .customer-order-detail .customer-order-resume-payment > p:first-child {
+    flex-wrap: wrap;
+  }
+
+  .customer-order-detail .customer-order-detail-actions > * {
+    min-width: min(44px, 100%);
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .shop-page-shell.home-shop-compact .shop-carousel-track {
+    grid-auto-columns: minmax(0, calc((100% - 8px) / 2));
+    gap: 8px;
+  }
+
+  .shop-page-shell.home-shop-compact .shop-product-tile {
+    padding: 6px;
+  }
+
+  .shop-page-shell.home-shop-compact .shop-product-image-wrap {
+    height: clamp(108px, 38vw, 132px);
+  }
+}
+
+@media (max-height: 460px) and (orientation: landscape) {
+  .telegram-mini-app-shell > .telegram-mini-app {
+    min-height: calc(100dvh - 64px);
+  }
+
+  .telegram-mini-app-header {
+    min-height: 52px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-quick-actions,
+  .side-quick-actions * {
+    animation: none !important;
+    scroll-behavior: auto;
+    transition: none !important;
+  }
+
+  .side-quick-actions.is-visible .side-quick-actions-items a,
+  .side-quick-actions.is-visible .side-quick-actions-items button {
+    opacity: 1;
+    transform: none;
+  }
+}

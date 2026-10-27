@@ -28,7 +28,7 @@
 .telegram-aba-payment__details dt { color: var(--bbs-text-secondary); font-weight: 400; }
 .telegram-aba-payment__details dd { min-width: 0; margin: 0; display: flex; align-items: center; justify-content: flex-end; gap: 4px; text-align: end; user-select: text; }
 .telegram-aba-payment__details button { padding: 10px; min-width: 44px; flex: 0 0 44px; border: 0; background: transparent; color: var(--bbs-link); }
-.telegram-aba-payment__reference { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: text; }
+.telegram-aba-payment__reference { min-width: 0; overflow-wrap: anywhere; text-overflow: clip; white-space: normal; user-select: text; }
 .telegram-aba-payment__feedback { font-size: .85rem; line-height: 1.7; color: var(--bbs-text-secondary); }
 .telegram-aba-payment__feedback > i { margin-inline-end: 6px; color: var(--bbs-link); }
 .telegram-aba-payment__feedback textarea { display: block; box-sizing: border-box; width: 100%; margin-top: 10px; padding: 12px; resize: vertical; border: 1px solid var(--bbs-border); border-radius: 10px; background: var(--bbs-surface); color: var(--bbs-text); font: inherit; user-select: text; }

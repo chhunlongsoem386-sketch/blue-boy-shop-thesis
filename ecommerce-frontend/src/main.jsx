@@ -14,6 +14,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "./index.css";
 import "./styles/theme.css";
 import "./styles/customer-theme.css";
+import "./styles/customer-responsive.css";
 import "./styles/customer-account-theme.css";
 import "./styles/admin-theme.css";
 
