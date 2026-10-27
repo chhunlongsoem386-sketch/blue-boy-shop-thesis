@@ -84,8 +84,9 @@ const checkoutText = {
     placingOrder: "Placing Order...",
     failedToLoadCart: "Failed to load cart",
     checkoutFailed: "Checkout failed",
-    stockOutOfStock: "{item} is out of stock. Please remove it or choose another variant.",
-    stockInsufficient: "Only {available} unit(s) of {item} are available. You requested {requested}. Please reduce the quantity.",
+    checkoutStockUnavailableSummary: "Some cart items are unavailable. Please review the highlighted items.",
+    stockOutOfStock: "{item} is out of stock.",
+    stockInsufficient: "Only {available} available. You requested {requested}.",
     stockProductUnavailable: "{item} is no longer available. Please remove it and try again.",
     stockVariantUnavailable: "{item} is no longer available. Please choose another variant.",
     stockIssueTitle: "Some items need your attention",
@@ -146,8 +147,9 @@ const checkoutText = {
     placingOrder: "កំពុងដាក់ការបញ្ជាទិញ...",
     failedToLoadCart: "បរាជ័យក្នុងការផ្ទុកកន្ត្រក",
     checkoutFailed: "ការទូទាត់បរាជ័យ",
-    stockOutOfStock: "ទំនិញ {item} អស់ស្តុកហើយ។ សូមដកវាចេញ ឬជ្រើសរើសជម្រើសផ្សេង។",
-    stockInsufficient: "ទំនិញ {item} នៅសល់តែ {available} ប៉ុណ្ណោះ ប៉ុន្តែអ្នកបានស្នើ {requested}។ សូមកាត់បន្ថយបរិមាណ។",
+    checkoutStockUnavailableSummary: "ទំនិញមួយចំនួនក្នុងកន្ត្រកមិនមានស្តុកគ្រប់គ្រាន់ទេ។ សូមពិនិត្យទំនិញដែលបានសម្គាល់។",
+    stockOutOfStock: "ទំនិញ {item} អស់ស្តុកហើយ។",
+    stockInsufficient: "នៅសល់តែ {available} ប៉ុណ្ណោះ។ អ្នកបានជ្រើសរើស {requested}។",
     stockProductUnavailable: "ទំនិញ {item} លែងមានទៀតហើយ។ សូមដកវាចេញ ហើយព្យាយាមម្ដងទៀត។",
     stockVariantUnavailable: "ជម្រើស {item} លែងមានទៀតហើយ។ សូមជ្រើសរើសជម្រើសផ្សេង។",
     stockIssueTitle: "ទំនិញខ្លះត្រូវការការយកចិត្តទុកដាក់",
@@ -205,8 +207,9 @@ const checkoutText = {
     placingOrder: "正在下单...",
     failedToLoadCart: "加载购物车失败",
     checkoutFailed: "结账失败",
-    stockOutOfStock: "商品{item}已售罄。请移除该商品或选择其他规格。",
-    stockInsufficient: "商品{item}仅剩 {available} 件，您选择了 {requested} 件。请减少数量。",
+    checkoutStockUnavailableSummary: "购物车中的部分商品库存不足。请检查已标记的商品。",
+    stockOutOfStock: "商品 {item} 已售罄。",
+    stockInsufficient: "仅剩 {available} 件，您选择了 {requested} 件。",
     stockProductUnavailable: "商品{item}已无法购买。请移除后重试。",
     stockVariantUnavailable: "规格 {item} 已无法购买。请选择其他规格。",
     stockIssueTitle: "部分商品需要处理",
@@ -575,15 +578,22 @@ function Checkout({ lang }) {
       : issue.reason === "insufficient_stock" ? tx.stockInsufficient
         : issue.reason === "variant_unavailable" ? tx.stockVariantUnavailable : tx.stockProductUnavailable;
 
-    return interpolateCheckoutText(template, values);
+    const message = interpolateCheckoutText(template, values);
+    return issue.reason === "insufficient_stock" ? `${item}: ${message}` : message;
   };
 
-  const getStockIssueForItem = (item) => stockIssues.find((issue) =>
-    Number(issue.product_id) === Number(item.id ?? item.product_id)
-    && (issue.variant_id == null
-      ? (item.product_variant_id ?? item.variant?.id ?? null) == null
-      : Number(issue.variant_id) === Number(item.product_variant_id ?? item.variant?.id)),
-  );
+  const getStockIssueForItem = (item) => {
+    const productId = item.product?.id ?? item.product_id ?? item.id;
+    const variantId = item.product_variant_id ?? item.variant?.id ?? null;
+    const sameId = (left, right) => left != null && right != null && String(left) === String(right);
+
+    if (variantId != null) {
+      return stockIssues.find((issue) => sameId(issue.variant_id, variantId)
+        && sameId(issue.product_id, productId)) || null;
+    }
+
+    return stockIssues.find((issue) => issue.variant_id == null && sameId(issue.product_id, productId)) || null;
+  };
 
   const stockIssueShortLabel = (issue) => issue.reason === "out_of_stock"
     ? tx.stockOutOfStockShort
@@ -684,11 +694,9 @@ function Checkout({ lang }) {
       playError();
 
       const failure = error.response?.data;
-      if (failure?.code === "checkout_stock_unavailable" && Array.isArray(failure.stock_issues) && failure.stock_issues.length) {
-        setStockIssues(failure.stock_issues);
-        toast.error(failure.stock_issues.length === 1
-          ? formatStockIssue(failure.stock_issues[0])
-          : tx.stockIssueTitle);
+      if (failure?.code === "checkout_stock_unavailable") {
+        setStockIssues(Array.isArray(failure.stock_issues) ? failure.stock_issues : []);
+        toast.error(tx.checkoutStockUnavailableSummary);
         return;
       }
 

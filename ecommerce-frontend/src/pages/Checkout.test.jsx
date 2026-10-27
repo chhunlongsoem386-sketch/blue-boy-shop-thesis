@@ -111,17 +111,22 @@ it.each(['VET', 'J&T Express'])('does not autofocus a restored %s method or loca
 });
 
 it.each([
-  ['EN', 'Black Slide Sandals (Black / Size 39) is out of stock. Please remove it or choose another variant.'],
-  ['KH', 'ទំនិញ Black Slide Sandals (Black / Size 39) អស់ស្តុកហើយ។ សូមដកវាចេញ ឬជ្រើសរើសជម្រើសផ្សេង។'],
-  ['CN', '商品Black Slide Sandals（Black / Size 39）已售罄。请移除该商品或选择其他规格。'],
-])('localizes structured variant out-of-stock feedback in %s and keeps checkout state', async (lang, message) => {
+  ['EN', 'Black Slide Sandals (Black / Size 39) is out of stock.', 'Some cart items are unavailable. Please review the highlighted items.', 'Out of stock'],
+  ['KH', 'ទំនិញ Black Slide Sandals (Black / Size 39) អស់ស្តុកហើយ។', 'ទំនិញមួយចំនួនក្នុងកន្ត្រកមិនមានស្តុកគ្រប់គ្រាន់ទេ។ សូមពិនិត្យទំនិញដែលបានសម្គាល់។', 'អស់ស្តុក'],
+  ['CN', '商品 Black Slide Sandals（Black / Size 39） 已售罄。', '购物车中的部分商品库存不足。请检查已标记的商品。', '已售罄'],
+])('localizes structured variant out-of-stock feedback in %s and keeps checkout state', async (lang, message, summary, shortLabel) => {
   const { container } = await setupShipping({ lang, location: 'Saved VET branch', cartItems: [{
-    id: 1, product_variant_id: 50, quantity: 1,
-    variant: { id: 50, variant_sku: 'BBS-SH-001-BLACK-39', selling_price: 15 },
+    id: 401, product_variant_id: '50', quantity: 1,
+    variant: { id: '50', variant_sku: 'BBS-SH-001-BLACK-39', selling_price: 15 },
     product: { id: 1, name: 'Black Slide Sandals', product_code: 'BBS-SH-001', selling_price: 15, category: { name: 'Shoes' } },
   }] });
+  const note = screen.getByRole('textbox', { name: langData[lang].deliveryNote });
+  fireEvent.change(note, { target: { value: 'Leave at reception' } });
+  const paymentOptions = [...container.querySelectorAll('input[name="payment_method"]')];
+  const selectedPaymentMethodIndex = paymentOptions.findIndex(input => input.checked);
   axios.post.mockRejectedValue({ response: { status: 422, data: {
     code: 'checkout_stock_unavailable',
+    message: 'One or more cart items are unavailable in the requested quantity.',
     stock_issues: [{
       product_id: 1, variant_id: 50, product_name: 'Black Slide Sandals', product_code: 'BBS-SH-001',
       variant_label: 'Black / Size 39', requested_quantity: 1, available_quantity: 0, reason: 'out_of_stock',
@@ -131,34 +136,49 @@ it.each([
   fireEvent.click(screen.getByRole('button', { name: lang === 'EN' ? 'Place Order' : lang === 'KH' ? 'ដាក់បញ្ជាទិញ' : '提交订单' }));
 
   await screen.findByText((_, element) => element?.tagName === 'LI' && element.textContent?.replace(/\s/g, '') === message.replace(/\s/g, ''));
-  expect(toast.error).toHaveBeenCalledWith(message);
+  expect(toast.error).toHaveBeenCalledWith(summary);
+  expect(toast.error).not.toHaveBeenCalledWith('One or more cart items are unavailable in the requested quantity.');
   expect(screen.getByText('Black Slide Sandals')).toBeInTheDocument();
   expect(screen.getByDisplayValue('Saved VET branch')).toBeInTheDocument();
+  expect(note).toHaveValue('Leave at reception');
+  expect(container.querySelector('input[name="shipping_method"]:checked')).toBeInTheDocument();
+  expect(container.querySelectorAll('input[name="payment_method"]:checked')).toHaveLength(1);
+  expect([...container.querySelectorAll('input[name="payment_method"]')].findIndex(input => input.checked)).toBe(selectedPaymentMethodIndex);
   expect(screen.getByRole('button', { name: lang === 'EN' ? 'Place Order' : lang === 'KH' ? 'ដាក់បញ្ជាទិញ' : '提交订单' })).toBeEnabled();
-  expect(container.querySelector('.order-variant-row')).toHaveClass('has-stock-issue');
+  const affectedRow = container.querySelector('.order-variant-row.has-stock-issue');
+  expect(affectedRow).toBeInTheDocument();
+  expect(affectedRow).toHaveTextContent(shortLabel);
   expect(axios.delete).not.toHaveBeenCalled();
   expect(toast.success).not.toHaveBeenCalled();
 });
 
-it('formats insufficient stock with requested and available quantities', async () => {
-  await setupShipping({ location: 'Saved VET branch' });
+it('localizes Khmer insufficient stock and maps product-only issues with string cart IDs', async () => {
+  const { container } = await setupShipping({ lang: 'KH', location: 'Saved VET branch', cartItems: [{
+    id: 811, quantity: 5, product: { id: '7', name: 'Snapshot item', selling_price: 61, category: { name: 'Hat' } },
+  }] });
   axios.post.mockRejectedValue({ response: { status: 422, data: {
-    code: 'checkout_stock_unavailable', stock_issues: [{
-      product_id: 7, variant_id: null, product_name: 'Snapshot item', variant_label: '',
+    code: 'checkout_stock_unavailable', message: 'One or more cart items are unavailable in the requested quantity.', stock_issues: [{
+      product_id: 7, variant_id: null, product_name: 'Snapshot item', variant_label: null,
       requested_quantity: 5, available_quantity: 2, reason: 'insufficient_stock',
     }],
   } } });
 
-  fireEvent.click(screen.getByRole('button', { name: 'Place Order', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: 'ដាក់បញ្ជាទិញ', exact: true }));
 
-  const message = await screen.findByText('Only 2 unit(s) of Snapshot item are available. You requested 5. Please reduce the quantity.');
+  const message = await screen.findByText('Snapshot item: នៅសល់តែ 2 ប៉ុណ្ណោះ។ អ្នកបានជ្រើសរើស 5។');
   expect(message).toBeInTheDocument();
   expect(message.textContent).not.toContain('()');
-  expect(toast.error).toHaveBeenCalledWith(message.textContent);
+  expect(toast.error).toHaveBeenCalledWith('ទំនិញមួយចំនួនក្នុងកន្ត្រកមិនមានស្តុកគ្រប់គ្រាន់ទេ។ សូមពិនិត្យទំនិញដែលបានសម្គាល់។');
+  const affectedRow = container.querySelector('.order-variant-row.has-stock-issue');
+  expect(affectedRow).toHaveTextContent('នៅសល់តែ 2');
+  expect(container.querySelectorAll('.order-variant-row')).toHaveLength(1);
 });
 
-it('shows every affected item in checkout and uses a concise multi-item toast', async () => {
-  await setupShipping({ location: 'Saved VET branch' });
+it('shows every affected item in checkout and uses one localized multi-item toast', async () => {
+  const { container } = await setupShipping({ location: 'Saved VET branch', cartItems: [
+    { id: 801, product_variant_id: 50, quantity: 1, variant: { id: 50, color: 'Black', size: '39', selling_price: 15 }, product: { id: 7, name: 'Black Slide Sandals', product_code: 'BBS-SH-001', selling_price: 15, category: { name: 'Shoes' } } },
+    { id: 802, product_variant_id: 60, quantity: 4, variant: { id: 60, color: 'White', size: '42', selling_price: 15 }, product: { id: 8, name: 'White Slide Sandals', product_code: 'BBS-SH-002', selling_price: 15, category: { name: 'Shoes' } } },
+  ] });
   axios.post.mockRejectedValue({ response: { status: 422, data: {
     code: 'checkout_stock_unavailable', stock_issues: [
       { product_id: 7, variant_id: 50, product_name: 'Black Slide Sandals', variant_label: 'Black / Size 39', requested_quantity: 1, available_quantity: 0, reason: 'out_of_stock' },
@@ -169,10 +189,47 @@ it('shows every affected item in checkout and uses a concise multi-item toast', 
   fireEvent.click(screen.getByRole('button', { name: 'Place Order', exact: true }));
 
   await screen.findByText('Some items need your attention');
-  expect(screen.getByText('Black Slide Sandals (Black / Size 39) is out of stock. Please remove it or choose another variant.')).toBeInTheDocument();
-  expect(screen.getByText('Only 2 unit(s) of White Slide Sandals (White / Size 42) are available. You requested 4. Please reduce the quantity.')).toBeInTheDocument();
-  expect(toast.error).toHaveBeenCalledWith('Some items need your attention');
+  expect(screen.getByText('Black Slide Sandals (Black / Size 39) is out of stock.')).toBeInTheDocument();
+  expect(screen.getByText('White Slide Sandals (White / Size 42): Only 2 available. You requested 4.')).toBeInTheDocument();
+  expect(toast.error).toHaveBeenCalledOnce();
+  expect(toast.error).toHaveBeenCalledWith('Some cart items are unavailable. Please review the highlighted items.');
+  expect(container.querySelectorAll('.order-variant-row.has-stock-issue')).toHaveLength(2);
+  expect(container.querySelectorAll('.checkout-stock-issue-hint')).toHaveLength(2);
   expect(axios.delete).not.toHaveBeenCalled();
+});
+
+it('highlights only the affected variant when the same product has multiple variants', async () => {
+  const { container } = await setupShipping({ location: 'Saved VET branch', cartItems: [
+    { id: 901, product_variant_id: '123', quantity: 1, variant: { id: '123', color: 'Black', size: '39', selling_price: 15 }, product: { id: 66, name: 'Slide Sandals', product_code: 'BBS-SH-001', selling_price: 15, category: { name: 'Shoes' } } },
+    { id: 902, product_variant_id: 124, quantity: 1, variant: { id: 124, color: 'Black', size: '40', selling_price: 15 }, product: { id: 66, name: 'Slide Sandals', product_code: 'BBS-SH-001', selling_price: 15, category: { name: 'Shoes' } } },
+  ] });
+  axios.post.mockRejectedValue({ response: { status: 422, data: {
+    code: 'checkout_stock_unavailable', stock_issues: [{
+      product_id: '66', variant_id: 123, product_name: 'Slide Sandals', product_code: 'BBS-SH-001',
+      variant_label: 'Black / Size 39', requested_quantity: 1, available_quantity: 0, reason: 'out_of_stock',
+    }],
+  } } });
+
+  fireEvent.click(screen.getByRole('button', { name: 'Place Order', exact: true }));
+  await screen.findByText('Slide Sandals (Black / Size 39) is out of stock.');
+
+  const affectedRows = container.querySelectorAll('.order-variant-row.has-stock-issue');
+  expect(affectedRows).toHaveLength(1);
+  expect(affectedRows[0]).toHaveTextContent('Black · Size 39');
+  expect(affectedRows[0]).toHaveTextContent('Out of stock');
+  const healthyRow = [...container.querySelectorAll('.order-variant-row')].find(row => row.textContent.includes('Black · Size 40'));
+  expect(healthyRow).not.toHaveClass('has-stock-issue');
+  expect(healthyRow).not.toHaveTextContent('Out of stock');
+});
+
+it('keeps the stock summary localized when the structured response has no issue details', async () => {
+  await setupShipping({ lang: 'KH', location: 'Saved VET branch' });
+  axios.post.mockRejectedValue({ response: { status: 422, data: {
+    code: 'checkout_stock_unavailable', message: 'One or more cart items are unavailable in the requested quantity.', stock_issues: [],
+  } } });
+  fireEvent.click(screen.getByRole('button', { name: 'ដាក់បញ្ជាទិញ', exact: true }));
+  await waitFor(() => expect(toast.error).toHaveBeenCalledWith('ទំនិញមួយចំនួនក្នុងកន្ត្រកមិនមានស្តុកគ្រប់គ្រាន់ទេ។ សូមពិនិត្យទំនិញដែលបានសម្គាល់។'));
+  expect(toast.error).not.toHaveBeenCalledWith('One or more cart items are unavailable in the requested quantity.');
 });
 
 it('uses the localized generic fallback for unexpected checkout server errors', async () => {
