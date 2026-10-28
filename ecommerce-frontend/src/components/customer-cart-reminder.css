@@ -101,6 +101,7 @@ body:has(.customer-cart-reminder) .product-mobile-purchase { bottom: calc(var(--
     gap: 6px;
     transform: none;
     border-radius: 16px;
+    animation-name: cart-reminder-enter-mobile;
   }
   .customer-cart-reminder__summary { flex: 1 1 0%; min-width: 0; gap: 5px; overflow: hidden; }
   .customer-cart-reminder__icon { flex: 0 0 30px; width: 30px; height: 30px; font-size: 16px; }
@@ -115,6 +116,11 @@ body:has(.customer-cart-reminder) .product-mobile-purchase { bottom: calc(var(--
   body:has(.customer-cart-reminder) .product-detail-page { padding-bottom: calc(2 * var(--customer-cart-reminder-height) + var(--customer-cart-reminder-gap) + env(safe-area-inset-bottom, 0px)); }
   body:has(.customer-cart-reminder) .side-quick-actions { bottom: calc(var(--customer-cart-reminder-height) + var(--customer-cart-reminder-gap) + env(safe-area-inset-bottom, 0px)); }
   body:has(.customer-cart-reminder):has(.product-mobile-purchase) .side-quick-actions { bottom: calc(2 * var(--customer-cart-reminder-height) + var(--customer-cart-reminder-gap) + 16px + env(safe-area-inset-bottom, 0px)); }
+
+  @keyframes cart-reminder-enter-mobile {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 }
 @media (max-width: 360px) {
   .customer-cart-reminder { left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); gap: 5px; padding-inline: 6px; }
