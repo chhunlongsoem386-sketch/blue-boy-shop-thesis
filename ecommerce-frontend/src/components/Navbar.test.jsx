@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import Navbar from './Navbar';
+import langData from '../lang';
 import ProductAdmin from '../ProductAdmin';
 vi.mock('axios', () => ({ default: { get: vi.fn() } }));
 vi.mock('./SoundToggle', () => ({ default: () => null }));
@@ -18,8 +19,8 @@ beforeEach(() => {
   axios.get.mockImplementation(url => Promise.resolve({ data: url === '/products' ? products : url === '/cart' ? [{ quantity: 4, product: products[0] }] : [{ id: 1, name: 'Clothes' }] }));
 });
 afterEach(() => { cleanup(); localStorage.clear(); vi.resetAllMocks(); vi.unstubAllGlobals(); });
-function setup(home = false, initialPath = '/home') {
-  return render(<MemoryRouter initialEntries={[initialPath]}><Navbar lang="EN" setLang={() => {}} />{home && <ProductAdmin mode="shop" lang="EN" />}<Location /></MemoryRouter>);
+function setup(home = false, initialPath = '/home', lang = 'EN') {
+  return render(<MemoryRouter initialEntries={[initialPath]}><Navbar lang={lang} setLang={() => {}} />{home && <ProductAdmin mode="shop" lang={lang} />}<Location /></MemoryRouter>);
 }
 it('suppresses storefront navigation and contact strip on website Verify Email', () => {
   const { container } = setup(false, '/verify-email');
@@ -45,6 +46,62 @@ it('preserves compact-header search and its existing Home query navigation', asy
   fireEvent.submit(form);
   expect(screen.getByTestId('location')).toHaveTextContent('/home?search=blue%20shirt');
   await act(async () => {});
+});
+it('shows a guest reminder with summed quantity, total and the existing Cart destination', async () => {
+  localStorage.setItem('cart', JSON.stringify([
+    { quantity: 2, price: 10 },
+    { quantity: 1, price: 5 },
+  ]));
+  const { container } = setup();
+  const reminder = await waitFor(() => container.querySelector('.customer-cart-reminder'));
+  expect(within(reminder).getByText(/Cart \(3\)/)).toBeInTheDocument();
+  expect(within(reminder).getByText(/25\.00/)).toBeInTheDocument();
+  expect(within(reminder).getByRole('link', { name: /View Cart/ })).toHaveAttribute('href', '/cart');
+});
+it.each(['/home?search=boots', '/category/12', '/product/54'])('shows the reminder on discovery route %s', async path => {
+  localStorage.setItem('cart', JSON.stringify([{ quantity: 1, price: 4 }]));
+  const { container } = setup(false, path);
+  expect(await waitFor(() => container.querySelector('.customer-cart-reminder'))).toBeInTheDocument();
+});
+it('uses authenticated API quantities and variant prices, and refreshes after cartUpdated', async () => {
+  localStorage.setItem('token', 'customer-token');
+  localStorage.setItem('user', JSON.stringify({ role: 'customer', name: 'Customer' }));
+  let cart = [{ quantity: 2, product: { selling_price: 10 }, variant: { selling_price: 12 } }];
+  axios.get.mockImplementation(url => Promise.resolve({ data: url === '/cart' ? cart : url === '/products' ? products : [{ id: 1, name: 'Clothes' }] }));
+  const { container } = setup();
+  await waitFor(() => expect(within(container.querySelector('.customer-cart-reminder')).getByText(/24\.00/)).toBeInTheDocument());
+  cart = [{ quantity: 3, product: { selling_price: 10 }, variant: { selling_price: 12 } }];
+  act(() => window.dispatchEvent(new Event('cartUpdated')));
+  await waitFor(() => {
+    const reminder = container.querySelector('.customer-cart-reminder');
+    expect(within(reminder).getByText(/Cart \(3\)/)).toBeInTheDocument();
+    expect(within(reminder).getByText(/36\.00/)).toBeInTheDocument();
+  });
+});
+it.each(['/cart', '/checkout', '/orders', '/orders/4/detail', '/aba-payment/4', '/payment-simulator/4', '/login', '/register', '/admin/inventory'])('does not show the reminder outside discovery routes (%s)', async path => {
+  localStorage.setItem('cart', JSON.stringify([{ quantity: 1, price: 4 }]));
+  const { container } = setup(false, path);
+  await act(async () => {});
+  expect(container.querySelector('.customer-cart-reminder')).toBeNull();
+});
+it.each(['EN', 'KH', 'CN'])('localizes the reminder action using current language (%s)', async lang => {
+  localStorage.setItem('cart', JSON.stringify([{ quantity: 1, price: 4 }]));
+  const { container } = setup(false, '/home', lang);
+  const reminder = await waitFor(() => container.querySelector('.customer-cart-reminder'));
+  expect(within(reminder).getByRole('link', { name: new RegExp(langData[lang].viewCart) })).toHaveAttribute('href', '/cart');
+});
+it('does not render an empty reminder for an empty guest cart', async () => {
+  const { container } = setup();
+  await act(async () => {});
+  expect(container.querySelector('.customer-cart-reminder')).toBeNull();
+});
+it.each([320, 360, 375, 390, 430, 480])('retains the compact responsive reminder at %spx', async width => {
+  vi.stubGlobal('innerWidth', width);
+  localStorage.setItem('cart', JSON.stringify([{ quantity: 1, price: 4 }]));
+  const { container } = setup();
+  const reminder = await waitFor(() => container.querySelector('.customer-cart-reminder'));
+  expect(reminder).toBeInTheDocument();
+  expect(reminder.querySelector('.customer-cart-reminder__action')).toBeInTheDocument();
 });
 it('mobile cart retains its quantity badge, updates through cartUpdated and navigates to cart', async () => {
   localStorage.setItem('cart', JSON.stringify([{ quantity: 2, price: 22 }, { quantity: 3, price: 10 }]));

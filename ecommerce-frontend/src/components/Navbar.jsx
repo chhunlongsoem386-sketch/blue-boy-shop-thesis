@@ -11,6 +11,7 @@ import { logout } from "../utils/logout";
 import { toast } from "react-toastify";
 import { ROLE_ACCESS, roleCanAccess } from "../utils/roleAccess";
 import { getCartQuantity } from "../utils/cartQuantity";
+import CustomerCartReminder from "./CustomerCartReminder";
 
 function Navbar({ lang, setLang }) {
   const t = langData[lang] || langData.EN;
@@ -65,7 +66,7 @@ function Navbar({ lang, setLang }) {
       const safeItems = Array.isArray(items) ? items : [];
       const totalQty = getCartQuantity(safeItems);
       const totalAmount = safeItems.reduce((sum, item) => {
-        const price = Number(item?.product?.selling_price ?? item.price ?? 0);
+        const price = Number(item?.variant?.selling_price ?? item?.product?.selling_price ?? item.price ?? 0);
         const quantity = Number(item?.quantity || 0);
         return sum + price * (Number.isFinite(quantity) ? quantity : 0);
       }, 0);
@@ -290,6 +291,14 @@ function Navbar({ lang, setLang }) {
   );
 
   if (shouldHideNavbar) return null;
+
+  const isDiscoveryPage = location.pathname === "/home"
+    || /^\/category\/[^/]+\/?$/.test(location.pathname)
+    || /^\/product\/[^/]+\/?$/.test(location.pathname);
+  const isCustomerOrGuest = localStorage.getItem("token")
+    ? user?.role === "customer"
+    : !user || user.role === "customer";
+  const showCartReminder = isDiscoveryPage && isCustomerOrGuest && cartCount > 0;
 
   const isActive = (path) => location.pathname === path;
 
@@ -1070,6 +1079,16 @@ function Navbar({ lang, setLang }) {
         </button>
       </div>
     </div>
+
+    {showCartReminder && (
+      <CustomerCartReminder
+        count={cartCount}
+        total={cartTotal}
+        cartLabel={t.cart}
+        totalLabel={t.total}
+        viewCartLabel={t.viewCart}
+      />
+    )}
 
     {showProfilePhoto && canManagePhoto && (
       <ProfilePhotoDialog user={user} t={t} onClose={() => setShowProfilePhoto(false)} />

@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTelegramLanguage } from "../context/useTelegramLanguage";
-import useTelegramCartCount from "../hooks/useTelegramCartCount";
+import useTelegramCartSummary from "../hooks/useTelegramCartSummary";
 import { getTelegramSessionUser } from "../utils/telegramSession";
 import TelegramLanguageSelector from "./TelegramLanguageSelector";
 import TelegramLogoutButton from "./TelegramLogoutButton";
 import UserAvatar from "./UserAvatar";
+import CustomerCartReminder from "./CustomerCartReminder";
 import "./telegram-mini-app-header.css";
 
 export default function TelegramMiniAppHeader({ theme = "light", connected = false }) {
@@ -13,7 +14,10 @@ export default function TelegramMiniAppHeader({ theme = "light", connected = fal
   const location = useLocation();
   const [, refreshUser] = useState(0);
   const [accountOpen, setAccountOpen] = useState(false);
-  const cartCount = useTelegramCartCount();
+  const cartSummary = useTelegramCartSummary();
+  const cartCount = cartSummary?.count ?? null;
+  const showCartReminder = cartCount > 0 && (location.pathname === "/telegram-app/shop"
+    || /^\/telegram-app\/product\/[^/]+\/?$/.test(location.pathname));
   const accountRef = useRef(null);
   const accountTrigger = useRef(null);
   const accountPanelId = useId();
@@ -48,7 +52,8 @@ export default function TelegramMiniAppHeader({ theme = "light", connected = fal
     };
   }, [accountOpen]);
 
-  return <header className="telegram-mini-app-header" data-telegram-theme={connected ? theme : undefined}>
+  return <>
+  <header className="telegram-mini-app-header" data-telegram-theme={connected ? theme : undefined}>
     <Link className="telegram-mini-app-header__brand" to="/telegram-app/shop" aria-label={t.blueBoyShop}>
       <span className="telegram-mini-app-header__mark" aria-hidden="true"><i className="bi bi-shop" /></span>
       <span className="telegram-mini-app-header__brand-name">{t.telegramMiniAppBrand}</span>
@@ -84,5 +89,15 @@ export default function TelegramMiniAppHeader({ theme = "light", connected = fal
         </div>
       </nav>
     </div>
-  </header>;
+  </header>
+  {showCartReminder && <CustomerCartReminder
+    className="telegram-cart-reminder"
+    count={cartSummary.count}
+    total={cartSummary.total}
+    cartLabel={t.cart}
+    totalLabel={t.total}
+    viewCartLabel={t.viewCart}
+    to="/telegram-app/cart"
+  />}
+  </>;
 }
