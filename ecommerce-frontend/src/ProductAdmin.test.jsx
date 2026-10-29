@@ -10,7 +10,7 @@ import ProductAdmin from './ProductAdmin';
 import Footer from './components/Footer';
 import langData from './lang';
 vi.mock('axios', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }));
-vi.mock('react-toastify', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('react-toastify', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 vi.mock('./utils/notify', () => ({ confirmToast: vi.fn() }));
 vi.mock('./utils/sounds', () => ({ playSuccess: vi.fn(), playError: vi.fn(), playAddToCart: vi.fn() }));
 const products = [{ id: 49, name: 'Shirt', is_active: true, selling_price: 20, stock: 10, category_id: 1 }, { id: 48, name: 'Hidden', is_active: false, stock: 1, category_id: 1 }];
@@ -20,7 +20,7 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); localStorage.clear(); delete axios.defaults; vi.resetAllMocks(); vi.unstubAllGlobals(); });
 async function setup(mode = 'admin', lang = 'EN') {
-  const view = render(<MemoryRouter><Routes><Route path="/" element={<ProductAdmin mode={mode} lang={lang} />} /><Route path="/admin/products/49/edit" element={<p>Edit destination</p>} /><Route path="/admin/products/49/variants" element={<p>Shirt variants destination</p>} /><Route path="/admin/products/48/variants" element={<p>Hidden variants destination</p>} /><Route path="/product/49" element={<p>Preview destination</p>} /><Route path="/admin/products/new" element={<p>Add destination</p>} /><Route path="/admin/products/restore" element={<p>Restore destination</p>} /></Routes><CurrentPath /></MemoryRouter>);
+  const view = render(<MemoryRouter><Routes><Route path="/" element={<ProductAdmin mode={mode} lang={lang} />} /><Route path="/login" element={<p>Login destination</p>} /><Route path="/admin/products/49/edit" element={<p>Edit destination</p>} /><Route path="/admin/products/49/variants" element={<p>Shirt variants destination</p>} /><Route path="/admin/products/48/variants" element={<p>Hidden variants destination</p>} /><Route path="/product/49" element={<p>Preview destination</p>} /><Route path="/admin/products/new" element={<p>Add destination</p>} /><Route path="/admin/products/restore" element={<p>Restore destination</p>} /></Routes><CurrentPath /></MemoryRouter>);
   if (mode === 'shop') {
     await waitFor(() => expect(axios.get).toHaveBeenCalledWith('/products'));
   } else {
@@ -30,7 +30,7 @@ async function setup(mode = 'admin', lang = 'EN') {
 }
 function CurrentPath() {
   const location = useLocation();
-  return <span data-testid="current-path">{location.pathname}</span>;
+  return <><span data-testid="current-path">{location.pathname}</span><span data-testid="route-state">{JSON.stringify(location.state || {})}</span></>;
 }
 function openMenu(container = document, selector = '.admin-product-table-actions', index = 0, lang = 'EN') {
   const group = container.querySelectorAll(selector)[index];
@@ -466,6 +466,20 @@ function useBestSellerFixtures() {
   }));
 }
 
+function useCustomerShopFixtures(savedIds = []) {
+  localStorage.setItem('user', JSON.stringify({ role: 'customer' }));
+  localStorage.setItem('token', 'test-customer-session');
+  axios.get.mockImplementation(url => Promise.resolve({
+    data: url === '/products'
+      ? newArrivalFixtures
+      : url === '/products/best-sellers'
+        ? bestSellerFixtures
+        : url === '/me/wishlist'
+          ? savedIds.map(id => ({ id }))
+          : [{ id: 1, name: 'Clothes' }],
+  }));
+}
+
 it('places New Arrivals directly after Categories and before the existing product sections', async () => {
   useNewArrivalFixtures();
   const { container } = await setup('shop', 'EN');
@@ -502,7 +516,7 @@ it('renders the backend sales ranking in order using the shared Home product til
   expect(tiles[0].querySelector('.shop-product-price')).toHaveTextContent('$24.00');
   expect(tiles[0].querySelector('.shop-product-view-details')).toHaveTextContent(langData.EN.viewDetails);
 
-  fireEvent.click(tiles[0]);
+  fireEvent.click(tiles[0].querySelector('.shop-product-tile-link'));
   expect(screen.getByTestId('current-path')).toHaveTextContent('/product/203');
 });
 
@@ -524,7 +538,7 @@ it.each(['EN', 'KH', 'CN'])('localizes the shared Home product detail action acr
     const actions = [...section.querySelectorAll('.shop-product-view-details')];
     expect(actions.length).toBeGreaterThan(0);
     expect(actions.every(action => action.textContent === t.viewDetails)).toBe(true);
-    expect(actions[0].closest('.shop-product-tile').tagName).toBe('BUTTON');
+    expect(actions[0].closest('.shop-product-tile').tagName).toBe('ARTICLE');
   }
 
   fireEvent.click(sections[2].querySelector('.shop-product-view-details'));
@@ -556,6 +570,55 @@ it('renders the decorative mascot asset on the shared Website Home tiles across 
   }
 });
 
+it.each(['EN', 'KH', 'CN'])('loads saved hearts and adds/removes products using the customer wishlist API in %s', async lang => {
+  useCustomerShopFixtures([49]);
+  const { container } = await setup('shop', lang);
+  const tile = await waitFor(() => {
+    const found = [...container.querySelectorAll('.shop-product-tile')].find(card => card.querySelector('.shop-product-name')?.textContent === 'Newest Shirt');
+    expect(found).toBeTruthy();
+    return found;
+  });
+  const removeButton = within(tile).getByRole('button', { name: langData[lang].removeFromWishlist });
+  expect(removeButton).toHaveAttribute('aria-pressed', 'true');
+  expect(axios.get.mock.calls.filter(([url]) => url === '/me/wishlist')).toHaveLength(1);
+
+  fireEvent.click(removeButton);
+  await waitFor(() => expect(axios.delete).toHaveBeenCalledExactlyOnceWith('/me/wishlist/49'));
+  expect(await within(tile).findByRole('button', { name: langData[lang].addToWishlist })).toHaveAttribute('aria-pressed', 'false');
+  expect(screen.getByTestId('current-path')).toHaveTextContent('/');
+
+  fireEvent.click(within(tile).getByRole('button', { name: langData[lang].addToWishlist }));
+  await waitFor(() => expect(axios.post).toHaveBeenCalledExactlyOnceWith('/me/wishlist/49'));
+  expect(await within(tile).findByRole('button', { name: langData[lang].removeFromWishlist })).toHaveAttribute('aria-pressed', 'true');
+  expect(toast.success).toHaveBeenCalledWith(langData[lang].addedToWishlist);
+});
+
+it('does not navigate to Product Detail when a guest taps the wishlist heart and preserves the return path', async () => {
+  localStorage.removeItem('user');
+  localStorage.removeItem('token');
+  useNewArrivalFixtures();
+  const { container } = await setup('shop', 'EN');
+  const tile = await waitFor(() => container.querySelector('.shop-product-tile'));
+  fireEvent.click(within(tile).getByRole('button', { name: langData.EN.addToWishlist }));
+
+  expect(screen.getByTestId('current-path')).toHaveTextContent('/login');
+  expect(screen.getByTestId('route-state')).toHaveTextContent(JSON.stringify({ redirectTo: '/' }));
+  expect(toast.info).toHaveBeenCalledWith(langData.EN.wishlistSignInRequired);
+  expect(axios.post).not.toHaveBeenCalled();
+  expect(axios.delete).not.toHaveBeenCalled();
+});
+
+it('reverts optimistic wishlist heart state when saving fails', async () => {
+  useCustomerShopFixtures();
+  axios.post.mockRejectedValueOnce(new Error('request failed'));
+  const { container } = await setup('shop', 'EN');
+  const tile = await waitFor(() => container.querySelector('.shop-product-tile'));
+  fireEvent.click(within(tile).getByRole('button', { name: langData.EN.addToWishlist }));
+
+  await waitFor(() => expect(toast.error).toHaveBeenCalledWith(langData.EN.wishlistUpdateFailed));
+  expect(within(tile).getByRole('button', { name: langData.EN.addToWishlist })).toHaveAttribute('aria-pressed', 'false');
+});
+
 it('keeps mascot placement inside the rail for its leading visible card', async () => {
   useBestSellerFixtures();
   const { container } = await setup('shop', 'EN');
@@ -581,6 +644,14 @@ it('keeps mascot placement inside the rail for its leading visible card', async 
 it('does not render the Home hover mascot in Admin Products cards', async () => {
   const { container } = await setup('admin', 'EN');
   expect(container.querySelector('.home-product-mascot')).toBeNull();
+});
+
+it.each(['admin', 'staff'])('does not show customer Wishlist controls to %s on Home', async role => {
+  localStorage.setItem('user', JSON.stringify({ role, name: role }));
+  useNewArrivalFixtures();
+  const { container } = await setup('shop', 'EN');
+  await waitFor(() => expect(container.querySelector('.shop-product-tile')).toBeInTheDocument());
+  expect(container.querySelector('.shop-product-wishlist')).toBeNull();
 });
 
 it.each(['EN', 'KH', 'CN'])('localizes Best Sellers in %s while preserving New Arrivals and existing sections', async lang => {
@@ -640,7 +711,7 @@ it('reuses the Website product tile details, media resolver, discount and Produc
   expect(newestTile.querySelector('.home-product-discount')).toHaveTextContent('-27%');
   expect(newestTile.querySelector('.shop-product-view-details')).toHaveTextContent(langData.EN.viewDetails);
 
-  fireEvent.click(newestTile.querySelector('.shop-product-view-details'));
+  fireEvent.click(newestTile.querySelector('.shop-product-tile-link'));
   expect(screen.getByTestId('current-path')).toHaveTextContent('/product/49');
 });
 

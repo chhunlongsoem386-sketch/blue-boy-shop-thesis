@@ -118,6 +118,11 @@ function ProductAdmin({ mode = "shop", lang, formPage = false }) {
   const user = JSON.parse(localStorage.getItem("user"));
   const isShopMode = mode === "shop";
   const isAdminMode = mode === "admin";
+  const isWishlistCustomer = user?.role === "customer" && Boolean(localStorage.getItem("token"));
+  const wishlistSessionKey = isWishlistCustomer ? `${user.id || "customer"}:${localStorage.getItem("token")}` : "";
+  const showWishlistControl = isShopMode && (!user || user.role === "customer");
+  const wishlistLabelsRef = useRef(t);
+  wishlistLabelsRef.current = t;
   const openedEditFromQueryRef = useRef(null);
   const sharingIds = useRef(new Set());
   const [sharing, setSharing] = useState({});
@@ -180,6 +185,10 @@ function ProductAdmin({ mode = "shop", lang, formPage = false }) {
 
   const [products, setProducts] = useState([]);
   const [bestSellersProducts, setBestSellersProducts] = useState([]);
+  const [wishlistProductIds, setWishlistProductIds] = useState(() => new Set());
+  const [wishlistReady, setWishlistReady] = useState(false);
+  const [wishlistBusyProductIds, setWishlistBusyProductIds] = useState(() => new Set());
+  const wishlistRequestIds = useRef(new Set());
   const [expandedVariantProducts, setExpandedVariantProducts] = useState(() => new Set());
   const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState("");
@@ -195,6 +204,80 @@ function ProductAdmin({ mode = "shop", lang, formPage = false }) {
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [pageError, setPageError] = useState("");
+
+  useEffect(() => {
+    if (!isShopMode || !isWishlistCustomer) {
+      setWishlistProductIds(new Set());
+      setWishlistReady(true);
+      return undefined;
+    }
+
+    let ignore = false;
+    setWishlistProductIds(new Set());
+    setWishlistReady(false);
+    axios.get("/me/wishlist")
+      .then((response) => {
+        if (ignore) return;
+        const savedProducts = Array.isArray(response.data) ? response.data : response.data?.data;
+        setWishlistProductIds(new Set((Array.isArray(savedProducts) ? savedProducts : []).map((product) => String(product.id))));
+      })
+      .catch(() => {
+        if (!ignore) toast.error(wishlistLabelsRef.current.wishlistLoadFailed);
+      })
+      .finally(() => {
+        if (!ignore) setWishlistReady(true);
+      });
+
+    return () => { ignore = true; };
+  }, [isShopMode, isWishlistCustomer, wishlistSessionKey]);
+
+  const toggleWishlist = async (event, product) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (user?.role !== "customer" || !localStorage.getItem("token")) {
+      toast.info(t.wishlistSignInRequired);
+      navigate("/login", { state: { redirectTo: `${location.pathname}${location.search}` } });
+      return;
+    }
+
+    const productId = String(product.id);
+    if (wishlistRequestIds.current.has(productId)) return;
+    wishlistRequestIds.current.add(productId);
+    const wasSaved = wishlistProductIds.has(productId);
+    setWishlistProductIds((current) => {
+      const next = new Set(current);
+      if (wasSaved) next.delete(productId);
+      else next.add(productId);
+      return next;
+    });
+    setWishlistBusyProductIds((current) => new Set(current).add(productId));
+
+    try {
+      if (wasSaved) {
+        await axios.delete(`/me/wishlist/${product.id}`);
+        toast.success(t.removedFromWishlist);
+      } else {
+        await axios.post(`/me/wishlist/${product.id}`);
+        toast.success(t.addedToWishlist);
+      }
+    } catch {
+      setWishlistProductIds((current) => {
+        const next = new Set(current);
+        if (wasSaved) next.add(productId);
+        else next.delete(productId);
+        return next;
+      });
+      toast.error(t.wishlistUpdateFailed);
+    } finally {
+      wishlistRequestIds.current.delete(productId);
+      setWishlistBusyProductIds((current) => {
+        const next = new Set(current);
+        next.delete(productId);
+        return next;
+      });
+    }
+  };
 
   const toggleVariantExpansion = (productId) => {
     setExpandedVariantProducts((current) => {
@@ -1220,31 +1303,43 @@ const deleteCategory = async (id) => {
   };
 
   const renderShopProductTile = (product, index) => (
-    <button
-      type="button"
+    <article
       key={product.id ?? `${product.name}-${index}`}
       className="shop-product-tile"
-      onClick={() => navigate(`/product/${product.id}`)}
       onPointerEnter={markShopTileMascotEdge}
       onPointerLeave={clearShopTileMascotEdge}
     >
-      <span className="shop-product-image-wrap">
-        {product.image_url ? (
-          <img src={resolveBackendMediaUrl(product.image_url)} alt={product.name} />
-        ) : (
-          <span className="shop-product-placeholder">
-            {(product.name || "?").charAt(0)}
-          </span>
-        )}
-      </span>
-      <span className="shop-product-name">{product.name}</span>
-      <span className="shop-product-price">
-        ${getSellingPrice(product).toFixed(2)}
-        {Number(product.original_price || 0) > getSellingPrice(product) && (
-          <del>${Number(product.original_price).toFixed(2)}</del>
-        )}
-      </span>
-      <span className="shop-product-view-details">{t.viewDetails}</span>
+      <Link className="shop-product-tile-link" to={`/product/${product.id}`}>
+        <span className="shop-product-image-wrap">
+          {product.image_url ? (
+            <img src={resolveBackendMediaUrl(product.image_url)} alt={product.name} />
+          ) : (
+            <span className="shop-product-placeholder">
+              {(product.name || "?").charAt(0)}
+            </span>
+          )}
+        </span>
+        <span className="shop-product-name">{product.name}</span>
+        <span className="shop-product-price">
+          ${getSellingPrice(product).toFixed(2)}
+          {Number(product.original_price || 0) > getSellingPrice(product) && (
+            <del>${Number(product.original_price).toFixed(2)}</del>
+          )}
+        </span>
+        <span className="shop-product-view-details">{t.viewDetails}</span>
+      </Link>
+      {showWishlistControl && (
+        <button
+          type="button"
+          className="shop-product-wishlist"
+          aria-label={wishlistProductIds.has(String(product.id)) ? t.removeFromWishlist : t.addToWishlist}
+          aria-pressed={wishlistProductIds.has(String(product.id))}
+          disabled={(isWishlistCustomer && !wishlistReady) || wishlistBusyProductIds.has(String(product.id))}
+          onClick={(event) => toggleWishlist(event, product)}
+        >
+          <i className={`bi ${wishlistProductIds.has(String(product.id)) ? "bi-heart-fill" : "bi-heart"}`} aria-hidden="true" />
+        </button>
+      )}
       <img
         className="home-product-mascot"
         src="/images/bbs-product-hover-mascot.png"
@@ -1257,7 +1352,7 @@ const deleteCategory = async (id) => {
           -{Math.round(((Number(product.original_price) - getSellingPrice(product)) / Number(product.original_price)) * 100)}%
         </span>
       )}
-    </button>
+    </article>
   );
 
   return (

@@ -216,6 +216,7 @@ export default function MyProfile({ lang, setLang, telegramMode = false }) {
     </section>
     <div className="profile-dashboard-menu">
       <Link to={telegramMode ? "/telegram-app/orders" : "/orders"} className="profile-dashboard-row"><i className="bi bi-box-seam" aria-hidden="true" /><span><strong>{t.myOrderHistory}</strong></span><i className="bi bi-chevron-right" aria-hidden="true" /></Link>
+      {!telegramMode && <Link to="/wishlist" className="profile-dashboard-row"><i className="bi bi-heart" aria-hidden="true" /><span><strong>{t.myWishlist}</strong></span><i className="bi bi-chevron-right" aria-hidden="true" /></Link>}
       <SavedAddressesSection key={user.id} user={user} t={t} lang={lang} onCountChange={setSavedAddressCount} to={telegramMode ? "/telegram-app/profile/addresses" : undefined} />
       {telegramMode && <Link to="/telegram-app/accounts" className="profile-dashboard-row"><i className="bi bi-person-gear" aria-hidden="true" /><span><strong>{t.telegramAccountsTitle}</strong><small>{t.telegramManageSubtitle}</small></span><i className="bi bi-chevron-right" aria-hidden="true" /></Link>}
       <CustomerPasswordSection key={user.email} t={t} email={user.email} compact portalContainer={telegramMode ? profileRoot.current : undefined} />

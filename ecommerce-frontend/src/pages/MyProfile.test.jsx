@@ -91,6 +91,15 @@ describe("MyProfile preferences", () => {
     document.documentElement.style.backgroundColor = "";
   });
 
+  it("exposes the website wishlist from the existing customer profile menu", async () => {
+    renderProfile();
+    await screen.findByRole("heading", { name: "Settings" });
+
+    const wishlistLink = screen.getByRole("link", { name: langData.EN.myWishlist });
+    expect(wishlistLink).toHaveAttribute("href", "/wishlist");
+    expect(wishlistLink).toHaveClass("profile-dashboard-row");
+  });
+
   it("changes and persists light, dark, and system through ThemeProvider", async () => {
     renderProfile();
     await screen.findByRole("heading", { name: "Settings" });

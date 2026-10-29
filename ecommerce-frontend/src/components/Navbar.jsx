@@ -338,6 +338,7 @@ function Navbar({ lang, setLang }) {
         { to: "/home", label: t.home, icon: "bi-house" },
         { to: "/cart", label: t.cart, icon: "bi-cart3", count: cartCount },
         { to: "/orders", label: t.myOrderHistory, icon: "bi-clock-history" },
+        ...(isCompactNav ? [{ to: "/wishlist", label: t.wishlist, icon: "bi-heart" }] : []),
       ];
     }
 

@@ -27,6 +27,7 @@ const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Cart = lazy(() => import("./pages/Cart"));
+const Wishlist = lazy(() => import("./pages/Wishlist"));
 const OrderHistory = lazy(() => import("./pages/OrderHistory"));
 const Invoice = lazy(() => import("./pages/Invoice"));
 const OrderSuccess = lazy(() => import("./pages/OrderSuccess"));
@@ -257,6 +258,7 @@ function App() {
                     path="/my-profile"
                     element={<ProtectedRoute roles={ROLE_ACCESS.customer}><MyProfile lang={lang} setLang={setLang} /></ProtectedRoute>}
                 />
+                <Route path="/wishlist" element={<ProtectedRoute roles={ROLE_ACCESS.customer}><Wishlist lang={lang} /></ProtectedRoute>} />
                 <Route path="/my-profile/addresses" element={<ProtectedRoute roles={ROLE_ACCESS.customer}><CheckoutShippingAddress lang={lang} mode="profile" /></ProtectedRoute>} />
                 <Route path="/my-profile/addresses/new" element={<ProtectedRoute roles={ROLE_ACCESS.customer}><CheckoutShippingAddressEditor lang={lang} mode="profile" /></ProtectedRoute>} />
                 <Route path="/my-profile/addresses/:id/edit" element={<ProtectedRoute roles={ROLE_ACCESS.customer}><CheckoutShippingAddressEditor lang={lang} mode="profile" /></ProtectedRoute>} />

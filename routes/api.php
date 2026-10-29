@@ -32,6 +32,7 @@ use App\Http\Controllers\Api\TelegramProductShareController;
 use App\Http\Controllers\Api\TelegramShopLaunchController;
 use App\Http\Controllers\Api\TelegramSessionRestoreController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\WishlistController;
 use App\Http\Middleware\ReadOnlySanctum;
 use App\Models\ActivityLog;
 use Illuminate\Support\Facades\Route;
@@ -98,6 +99,9 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('/me/pending-payment', PendingPaymentController::class)
         ->middleware(ReadOnlySanctum::class);
     Route::get('/me/addresses', [CustomerAddressController::class, 'index']);
+    Route::get('/me/wishlist', [WishlistController::class, 'index']);
+    Route::post('/me/wishlist/{product}', [WishlistController::class, 'store'])->whereNumber('product');
+    Route::delete('/me/wishlist/{product}', [WishlistController::class, 'destroy'])->whereNumber('product');
     Route::middleware('throttle:customer-addresses')->group(function () {
         Route::post('/me/addresses', [CustomerAddressController::class, 'store']);
         Route::patch('/me/addresses/{address}', [CustomerAddressController::class, 'update'])->whereNumber('address');

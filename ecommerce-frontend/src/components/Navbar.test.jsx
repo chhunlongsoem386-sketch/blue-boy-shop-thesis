@@ -39,6 +39,25 @@ it('Home omits only the large search and keeps the hero, categories and product 
   expect(container.querySelector('.shop-page-shell').firstElementChild).toHaveClass('home-slideshow');
   expect(container.querySelector('.compact-scroll-search')).toBeInTheDocument();
 });
+it.each(['EN', 'KH', 'CN'])('shows localized Wishlist in the compact customer menu in %s', lang => {
+  localStorage.setItem('token', 'customer-token');
+  localStorage.setItem('user', JSON.stringify({ role: 'customer', name: 'Customer' }));
+  const { container } = setup(false, '/home', lang);
+
+  fireEvent.click(container.querySelector('.customer-main-navbar .menu-btn'));
+  expect(within(container.querySelector('#customer-main-navigation-menu')).getByRole('link', { name: langData[lang].wishlist })).toHaveAttribute('href', '/wishlist');
+});
+it('does not add Wishlist to guest or admin compact menus', () => {
+  let { container } = setup();
+  fireEvent.click(container.querySelector('.customer-main-navbar .menu-btn'));
+  expect(within(container.querySelector('#customer-main-navigation-menu')).queryByRole('link', { name: langData.EN.wishlist })).not.toBeInTheDocument();
+
+  cleanup();
+  localStorage.setItem('user', JSON.stringify({ role: 'admin', name: 'Admin' }));
+  ({ container } = setup());
+  fireEvent.click(container.querySelector('.customer-main-navbar .menu-btn'));
+  expect(within(container.querySelector('#customer-main-navigation-menu')).queryByRole('link', { name: langData.EN.wishlist })).not.toBeInTheDocument();
+});
 it('preserves compact-header search and its existing Home query navigation', async () => {
   const { container } = setup();
   const form = container.querySelector('.compact-scroll-search');
@@ -418,7 +437,7 @@ it.each([1024, 820, 768, 390])('keeps compact navbar typography unchanged at %sp
   const { container } = setup(false, '/home', 'EN');
   const navbar = container.querySelector('.customer-main-navbar');
 
-  await waitFor(() => expect(navbar.querySelectorAll('.customer-main-nav-link')).toHaveLength(3));
+  await waitFor(() => expect(navbar.querySelectorAll('.customer-main-nav-link')).toHaveLength(4));
   expect(navbar.querySelector('.customer-main-nav-link')).toHaveStyle({ fontSize: '15px' });
   expect(navbar.querySelector('.customer-profile-pill > span')).toHaveStyle({ fontSize: '16px' });
   expect(navbar.querySelector('.customer-main-navbar-menu > ul > li:last-child button')).toHaveStyle({ fontSize: '15px' });
