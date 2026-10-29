@@ -17,13 +17,13 @@ function Navbar({ lang, setLang }) {
   const t = langData[lang] || langData.EN;
   const displayCategory = (category) =>
     getCategoryDisplayName(category?.name, t) || t.noCategory;
-  const brandName = lang === "KH" ? "ប្លូ ប៊យ" : "Blue Boy";
   const brandLogo = "/images/profile.jpg";
   const [langOpen, setLangOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuRendered, setMenuRendered] = useState(false);
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const [isTabletNav, setIsTabletNav] = useState(window.innerWidth >= 768 && window.innerWidth < 1200);
   const [isScrolled, setIsScrolled] = useState(window.scrollY > 120);
   const [compactSearch, setCompactSearch] = useState("");
   const [typedSearchPlaceholder, setTypedSearchPlaceholder] = useState("");
@@ -36,6 +36,8 @@ function Navbar({ lang, setLang }) {
 
   const location = useLocation();
   const navigate = useNavigate();
+  const isCompactNav = isMobile || isTabletNav;
+  const brandName = isMobile ? "Blue Boy Shop" : lang === "KH" ? "ប្លូ ប៊យ" : "Blue Boy";
 
   const [cartCount, setCartCount] = useState(0);
   const [cartTotal, setCartTotal] = useState(0);
@@ -114,7 +116,9 @@ function Navbar({ lang, setLang }) {
     };
 
     const handleResize = () => {
-      setIsMobile(window.innerWidth < 768);
+      const width = window.innerWidth;
+      setIsMobile(width < 768);
+      setIsTabletNav(width >= 768 && width < 1200);
       setMenuOpen(false);
       setCategoryOpen(false);
     };
@@ -344,27 +348,33 @@ function Navbar({ lang, setLang }) {
     ];
   })();
 
+  const tabletOrdersAction = user?.role === "customer"
+    ? { to: "/orders", label: t.myOrderHistory }
+    : user?.role === "admin" || (user?.role === "staff" && roleCanAccess(user.role, ROLE_ACCESS.operations))
+      ? { to: "/admin/orders", label: t.orders }
+      : null;
+
   const linkStyle = (path) => ({
     display: "inline-flex",
     alignItems: "center",
-    justifyContent: isMobile ? "flex-start" : "center",
-    gap: isMobile ? "6px" : "5px",
+    justifyContent: isCompactNav ? "flex-start" : "center",
+    gap: isCompactNav ? "6px" : "5px",
     textDecoration: "none",
-    color: !isMobile && isActive(path) ? "#1d4ed8" : "#ffffff",
-    borderRadius: isMobile ? "12px" : "999px",
-    padding: isMobile ? "12px 16px" : "9px 12px",
-    fontSize: isMobile ? "15px" : "14px",
+    color: !isCompactNav && isActive(path) ? "#1d4ed8" : "#ffffff",
+    borderRadius: isCompactNav ? "12px" : "999px",
+    padding: isCompactNav ? "12px 16px" : "9px 12px",
+    fontSize: isCompactNav ? "15px" : "14px",
     fontWeight: isActive(path) ? 800 : 700,
-    width: isMobile ? "100%" : "auto",
-    minHeight: isMobile ? "46px" : "40px",
+    width: isCompactNav ? "100%" : "auto",
+    minHeight: isCompactNav ? "46px" : "40px",
     lineHeight: 1.2,
     whiteSpace: "nowrap",
     background: isActive(path)
-      ? isMobile
+      ? isCompactNav
         ? "rgba(255,255,255,0.22)"
         : "#ffffff"
       : "transparent",
-    boxShadow: !isMobile && isActive(path) ? "0 8px 18px rgba(15,23,42,0.12)" : "none",
+    boxShadow: !isCompactNav && isActive(path) ? "0 8px 18px rgba(15,23,42,0.12)" : "none",
   });
 
   return (
@@ -403,7 +413,9 @@ function Navbar({ lang, setLang }) {
         <UserAvatar user={user} className="compact-scroll-avatar" />
         <span className="compact-scroll-user-text">
           <strong>{user ? user.name : t.login}</strong>
-          <small>{user ? t[user.role] || user.role : t.login}</small>
+          {(!user || user.role !== "customer") && (
+            <small>{user ? t[user.role] || user.role : t.login}</small>
+          )}
         </span>
       </button>
 
@@ -498,6 +510,7 @@ function Navbar({ lang, setLang }) {
       }}
     >
       <div
+        className="customer-contact-details"
         style={{
           display: "flex",
           flexWrap: "wrap",
@@ -514,6 +527,7 @@ function Navbar({ lang, setLang }) {
       </div>
 
       <div
+        className="customer-contact-actions"
         ref={languageMenuRef}
         style={{
           display: "flex",
@@ -524,33 +538,39 @@ function Navbar({ lang, setLang }) {
         }}
       >
         <a
+          className="customer-contact-social customer-contact-social--telegram"
+          aria-label={t.telegram}
           href="https://t.me/chhunlongsoem"
           target="_blank"
           rel="noopener noreferrer"
           style={{ color: "var(--bbs-nav-text, #000)", textDecoration: "none", fontWeight: "600" }}
         >
           <i className="bi bi-telegram me-1" aria-hidden="true"></i>
-          {t.telegram}
+          <span className="customer-contact-social-label">{t.telegram}</span>
         </a>
 
         <a
+          className="customer-contact-social customer-contact-social--facebook"
+          aria-label={t.facebook}
           href="https://web.facebook.com/chhunlong.seom/"
           target="_blank"
           rel="noopener noreferrer"
           style={{ color: "var(--bbs-nav-text, #000)", textDecoration: "none", fontWeight: "600" }}
         >
           <i className="bi bi-facebook me-1" aria-hidden="true"></i>
-          {t.facebook}
+          <span className="customer-contact-social-label">{t.facebook}</span>
         </a>
 
         <a
+          className="customer-contact-social customer-contact-social--tiktok"
+          aria-label={t.tiktok}
           href="https://www.tiktok.com/@chhunlongseom?is_from_webapp=1&sender_device=pc"
           target="_blank"
           rel="noopener noreferrer"
           style={{ color: "var(--bbs-nav-text, #000)", textDecoration: "none", fontWeight: "600" }}
         >
           <i className="bi bi-tiktok me-1" aria-hidden="true"></i>
-          {t.tiktok}
+          <span className="customer-contact-social-label">{t.tiktok}</span>
         </a>
 
         <SoundToggle
@@ -563,6 +583,8 @@ function Navbar({ lang, setLang }) {
           type="button"
           className="customer-language-trigger"
           onClick={() => setLangOpen(!langOpen)}
+          aria-expanded={langOpen}
+          aria-controls="customer-language-menu"
           style={{
             border: "1px solid var(--bbs-nav-border, #ddd)",
             background: "var(--bbs-nav-surface, #fff)",
@@ -589,11 +611,12 @@ function Navbar({ lang, setLang }) {
 
         {langOpen && (
           <div
+            id="customer-language-menu"
             className="customer-language-menu"
             style={{
               position: "absolute",
-              right: isMobile ? "50%" : "15px",
-              top: isMobile ? "76px" : "34px",
+              right: isMobile ? "50%" : isTabletNav ? "12px" : "15px",
+              top: isMobile ? "76px" : isTabletNav ? "calc(100% + 4px)" : "34px",
               transform: isMobile ? "translateX(50%)" : "none",
               background: "var(--bbs-nav-surface, #fff)",
               border: "1px solid var(--bbs-nav-border, #ddd)",
@@ -640,57 +663,60 @@ function Navbar({ lang, setLang }) {
 
     <nav
       ref={mainNavRef}
-      className="navbar navbar-expand-lg py-2 no-print customer-main-navbar"
+      className={`navbar navbar-expand-lg py-2 no-print customer-main-navbar${isCompactNav ? " customer-main-navbar--compact" : ""}${isTabletNav ? " customer-main-navbar--tablet" : ""}`}
       style={{
         background: "linear-gradient(135deg, #2563eb, #3b82f6)",
         boxShadow: "0 10px 24px rgba(37, 99, 235, 0.3)",
-        padding: isMobile ? "9px 14px" : "12px 28px",
+        padding: isTabletNav ? "12px 22px" : isMobile ? "9px 14px" : "12px 28px",
         position: "relative",
         zIndex: 10000,
         display: "flex",
         alignItems: "center",
-        justifyContent: isMobile ? "space-between" : "center",
-        gap: isMobile ? "10px" : "12px",
+        justifyContent: isCompactNav ? "space-between" : "center",
+        gap: isMobile ? "4px" : isTabletNav ? "10px" : "12px",
       }}
     >
       <div
         className="container-fluid"
         style={{
-          position: isMobile ? "static" : "absolute",
-          left: isMobile ? "auto" : "32px",
-          top: isMobile ? "auto" : "50%",
-          transform: isMobile ? "none" : "translateY(-50%)",
+          position: isCompactNav ? "static" : "absolute",
+          left: isCompactNav ? "auto" : "32px",
+          top: isCompactNav ? "auto" : "50%",
+          transform: isCompactNav ? "none" : "translateY(-50%)",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: isMobile ? "10px" : "12px",
-          width: isMobile ? "100%" : "auto",
-          flex: isMobile ? "1 1 auto" : "0 0 auto",
+          gap: isMobile ? "4px" : isTabletNav ? "10px" : "12px",
+          width: isCompactNav ? "100%" : "auto",
+          flex: isCompactNav ? "1 1 auto" : "0 0 auto",
           padding: 0,
           zIndex: 2,
         }}
       >
         <Link
           to={user?.role === "admin" ? "/dashboard" : "/home"}
+          className="customer-brand-link"
+          aria-label={brandName}
           style={{
             color: "#ffffff",
             textDecoration: "none",
             fontWeight: "800",
-            fontSize: isMobile ? "21px" : "24px",
+            fontSize: isCompactNav ? "21px" : "24px",
             display: "inline-flex",
             alignItems: "center",
-            gap: isMobile ? "8px" : "8px",
+            gap: isMobile ? "6px" : "8px",
             whiteSpace: "nowrap",
-            flex: isMobile ? "1 1 auto" : undefined,
-            minWidth: isMobile ? 0 : undefined,
+            flex: isMobile ? "0 0 auto" : isCompactNav ? "1 1 auto" : undefined,
+            minWidth: isMobile ? "max-content" : isCompactNav ? 0 : undefined,
           }}
         >
           <img
             src={brandLogo}
-            alt={brandName}
+            alt=""
+            aria-hidden="true"
             style={{
-              width: isMobile ? "40px" : "44px",
-              height: isMobile ? "40px" : "44px",
+              width: isMobile ? "36px" : isCompactNav ? "40px" : "44px",
+              height: isMobile ? "36px" : isCompactNav ? "40px" : "44px",
               borderRadius: "50%",
               objectFit: "cover",
               background: "#ffffff",
@@ -701,11 +727,11 @@ function Navbar({ lang, setLang }) {
           <span
             style={{
               color: "#ffffff",
-              fontSize: isMobile ? "17px" : "22px",
+              fontSize: isMobile ? "16px" : isCompactNav ? "17px" : "22px",
               fontWeight: 800,
               lineHeight: 1.1,
-              overflow: isMobile ? "hidden" : undefined,
-              textOverflow: isMobile ? "ellipsis" : undefined,
+              overflow: isTabletNav ? "hidden" : undefined,
+              textOverflow: isTabletNav ? "ellipsis" : undefined,
               letterSpacing: 0,
               textShadow: "0 1px 4px rgba(15,23,42,0.16)",
             }}
@@ -714,16 +740,18 @@ function Navbar({ lang, setLang }) {
           </span>
         </Link>
 
-        <div className={isMobile ? "customer-mobile-actions" : undefined} style={isMobile ? undefined : { display: "contents" }}>
-          {isMobile && user?.role === "customer" && (
+        <div className={isCompactNav ? `customer-mobile-actions${isTabletNav ? " customer-tablet-actions" : ""}` : undefined} style={isMobile ? { gap: "4px" } : isTabletNav ? undefined : { display: "contents" }}>
+          {((isMobile && user?.role === "customer") || (isTabletNav && user)) && (
             <button
               type="button"
               className="profile-photo-trigger customer-mobile-avatar"
-              title={t.myProfileText.title}
-              aria-label={`${t.myProfileText.title}: ${user.name}`}
+              title={user.role === "customer" ? t.myProfileText.title : user.role === "staff" ? t.staffProfile.title : t.profilePhotoChange}
+              aria-label={`${user.role === "customer" ? t.myProfileText.title : user.role === "staff" ? t.staffProfile.title : t.profilePhotoChange}: ${user.name}`}
               onClick={() => {
                 setMenuOpen(false);
-                navigate("/my-profile");
+                if (user.role === "customer") navigate("/my-profile");
+                else if (user.role === "staff") navigate("/staff/profile");
+                else setShowProfilePhoto(true);
               }}
               style={{ flexShrink: 0, width: "44px", height: "44px", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
             >
@@ -731,10 +759,22 @@ function Navbar({ lang, setLang }) {
             </button>
           )}
 
-          {isMobile && (
+          {isCompactNav && (
             <Link to="/cart" className="main-mobile-cart" aria-label={t.cart}>
               <i className="bi bi-cart3" aria-hidden="true" />
               {cartCount > 0 && <b>{cartCount}</b>}
+            </Link>
+          )}
+
+          {isTabletNav && tabletOrdersAction && (
+            <Link
+              to={tabletOrdersAction.to}
+              className="customer-tablet-orders"
+              aria-label={tabletOrdersAction.label}
+              title={tabletOrdersAction.label}
+            >
+              <i className="bi bi-clock-history" aria-hidden="true" />
+              <span>{tabletOrdersAction.label}</span>
             </Link>
           )}
 
@@ -743,6 +783,7 @@ function Navbar({ lang, setLang }) {
             className="menu-btn"
             aria-label={t.menu}
             aria-expanded={menuOpen}
+            aria-controls="customer-main-navigation-menu"
             style={{
               flexShrink: 0,
               border: "none",
@@ -750,7 +791,7 @@ function Navbar({ lang, setLang }) {
               color: "#fff",
               fontSize: "24px",
               cursor: "pointer",
-              display: isMobile ? "inline-flex" : "none",
+              display: isCompactNav ? "inline-flex" : "none",
               alignItems: "center",
               justifyContent: "center",
               width: "44px",
@@ -764,33 +805,38 @@ function Navbar({ lang, setLang }) {
       </div>
 
       <div
+        id="customer-main-navigation-menu"
+        className="customer-main-navbar-menu"
         style={{
-          position: isMobile ? "absolute" : "static",
+          position: isCompactNav ? "absolute" : "static",
           top: "100%",
-          right: isMobile ? "18px" : 0,
-          left: isMobile ? "18px" : "auto",
-          width: isMobile ? "auto" : "100%",
-          flex: isMobile ? "initial" : "1 1 auto",
+          right: isCompactNav ? (isTabletNav ? "22px" : "18px") : 0,
+          left: isCompactNav ? (isTabletNav ? "22px" : "18px") : "auto",
+          width: isCompactNav ? "auto" : "100%",
+          flex: isCompactNav ? "initial" : "1 1 auto",
+          maxHeight: isCompactNav ? "calc(100dvh - 120px)" : undefined,
+          overflowY: isCompactNav ? "auto" : undefined,
+          overscrollBehavior: isCompactNav ? "contain" : undefined,
           minWidth: 0,
-          background: isMobile
+          background: isCompactNav
             ? "var(--bbs-nav-menu, linear-gradient(135deg, #1d4ed8, #2563eb))"
             : "transparent",
-          borderRadius: isMobile ? "0 0 16px 16px" : 0,
-          boxShadow: isMobile && menuOpen ? "0 18px 32px rgba(37,99,235,0.28)" : "none",
+          borderRadius: isCompactNav ? "0 0 16px 16px" : 0,
+          boxShadow: isCompactNav && menuOpen ? "0 18px 32px rgba(37,99,235,0.28)" : "none",
           zIndex: 9999,
-          display: isMobile ? (menuOpen ? "block" : "none") : "block",
-          padding: isMobile ? "10px" : "0",
+          display: isCompactNav ? (menuOpen ? "block" : "none") : "block",
+          padding: isCompactNav ? "10px" : "0",
         }}
       >
         <ul
           style={{
-            display: isMobile ? (menuOpen ? "flex" : "none") : "flex",
-            flexDirection: isMobile ? "column" : "row",
-            alignItems: isMobile ? "flex-start" : "center",
-            justifyContent: isMobile ? "flex-start" : "center",
-            gap: isMobile ? "6px" : "8px",
+            display: isCompactNav ? (menuOpen ? "flex" : "none") : "flex",
+            flexDirection: isCompactNav ? "column" : "row",
+            alignItems: isCompactNav ? "flex-start" : "center",
+            justifyContent: isCompactNav ? "flex-start" : "center",
+            gap: isCompactNav ? "6px" : "8px",
             flexWrap: "nowrap",
-            width: isMobile ? "100%" : "100%",
+            width: "100%",
             position: "relative",
             listStyle: "none",
             margin: 0,
@@ -799,7 +845,7 @@ function Navbar({ lang, setLang }) {
         >
           <li
             style={{
-              display: isMobile ? "block" : "none",
+              display: isCompactNav ? "block" : "none",
               width: "100%",
             }}
           >
@@ -878,7 +924,7 @@ function Navbar({ lang, setLang }) {
           </li>
 
           {primaryLinks.map((link) => (
-            <li key={link.to} style={{ width: isMobile ? "100%" : "auto" }}>
+            <li key={link.to} style={{ width: isCompactNav ? "100%" : "auto" }}>
               <Link
                 to={link.to}
                 className={`customer-main-nav-link${isActive(link.to) ? " is-active" : ""}`}
@@ -904,19 +950,20 @@ function Navbar({ lang, setLang }) {
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
-                  gap: isMobile ? "10px" : "8px",
+                  gap: isCompactNav ? "10px" : "8px",
                   color: "#fff",
-                  whiteSpace: "nowrap",
+                  whiteSpace: isTabletNav ? "normal" : "nowrap",
+                  flexWrap: isTabletNav ? "wrap" : "nowrap",
                   flexShrink: 0,
-                  padding: isMobile ? "4px 8px" : "4px 8px 4px 5px",
+                  padding: isCompactNav ? "4px 8px" : "4px 8px 4px 5px",
                   borderRadius: "999px",
                   background: "rgba(255,255,255,0.12)",
-                  width: isMobile ? "100%" : "auto",
-                  minHeight: isMobile ? "auto" : "40px",
-                  position: isMobile ? "static" : "absolute",
-                  right: isMobile ? "auto" : "116px",
-                  top: isMobile ? "auto" : "50%",
-                  transform: isMobile ? "none" : "translateY(-50%)",
+                  width: isCompactNav ? "100%" : "auto",
+                  minHeight: isCompactNav ? "auto" : "40px",
+                  position: isCompactNav ? "static" : "absolute",
+                  right: isCompactNav ? "auto" : "116px",
+                  top: isCompactNav ? "auto" : "50%",
+                  transform: isCompactNav ? "none" : "translateY(-50%)",
                 }}
               >
                 <button
@@ -930,8 +977,8 @@ function Navbar({ lang, setLang }) {
                   <UserAvatar
                     user={user}
                     style={{
-                      width: isMobile ? "34px" : "38px",
-                      height: isMobile ? "34px" : "38px",
+                      width: isCompactNav ? "34px" : "38px",
+                      height: isCompactNav ? "34px" : "38px",
                       borderRadius: "50%",
                       display: "inline-flex",
                       alignItems: "center",
@@ -941,51 +988,55 @@ function Navbar({ lang, setLang }) {
                       boxShadow: "0 6px 14px rgba(15,23,42,0.18)",
                       flex: "0 0 auto",
                     }}
-                    fallback={<i className="bi bi-person-fill" style={{ fontSize: isMobile ? "20px" : "21px" }}></i>}
+                    fallback={<i className="bi bi-person-fill" style={{ fontSize: isCompactNav ? "20px" : "21px" }}></i>}
                   />
                 </button>
                 <span
                   style={{
-                    maxWidth: isMobile ? "180px" : "220px",
+                    maxWidth: isTabletNav
+                      ? user.role === "customer" ? "calc(100% - 64px)" : "calc(100% - 110px)"
+                      : isMobile ? "180px" : "220px",
                     overflow: "hidden",
                     textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
+                    whiteSpace: isTabletNav ? "normal" : "nowrap",
+                    overflowWrap: isTabletNav ? "anywhere" : undefined,
+                    minWidth: isTabletNav ? 0 : undefined,
                     display: "inline-block",
                     fontWeight: 700,
-                    fontSize: isMobile ? "16px" : "16px",
+                    fontSize: "16px",
                   }}
                   title={user.name}
                 >
                   {user.name}
                 </span>
 
-                <span
-                  className={`badge ${
-                    user.role === "admin"
-                      ? "bg-warning text-dark"
-                      : user.role === "staff"
-                      ? "bg-info text-dark"
-                      : "bg-light text-dark"
-                  }`}
-                  style={{
-                    borderRadius: "999px",
-                    padding: isMobile ? "6px 10px" : "7px 9px",
-                    textTransform: "capitalize",
-                    fontSize: isMobile ? "12px" : "13px",
-                    lineHeight: 1,
-                  }}
-                >
-                  {t[user.role] || user.role}
-                </span>
+                {user.role !== "customer" && (
+                  <span
+                    className={`badge ${
+                      user.role === "admin"
+                        ? "bg-warning text-dark"
+                        : "bg-info text-dark"
+                    }`}
+                    style={{
+                      borderRadius: "999px",
+                      padding: isCompactNav ? "6px 10px" : "7px 9px",
+                      textTransform: "capitalize",
+                      fontSize: isCompactNav ? "12px" : "13px",
+                      lineHeight: 1,
+                    }}
+                  >
+                    {t[user.role] || user.role}
+                  </span>
+                )}
               </li>
 
               <li
                 style={{
-                  width: isMobile ? "100%" : "auto",
-                  position: isMobile ? "static" : "absolute",
-                  right: isMobile ? "auto" : 0,
-                  top: isMobile ? "auto" : "50%",
-                  transform: isMobile ? "none" : "translateY(-50%)",
+                  width: isCompactNav ? "100%" : "auto",
+                  position: isCompactNav ? "static" : "absolute",
+                  right: isCompactNav ? "auto" : 0,
+                  top: isCompactNav ? "auto" : "50%",
+                  transform: isCompactNav ? "none" : "translateY(-50%)",
                 }}
               >
                 <button
@@ -1000,16 +1051,16 @@ function Navbar({ lang, setLang }) {
                     display: "inline-flex",
                     alignItems: "center",
                     gap: "8px",
-                    justifyContent: isMobile ? "flex-start" : "center",
-                    width: isMobile ? "100%" : "auto",
-                    minHeight: isMobile ? "46px" : "40px",
+                    justifyContent: isCompactNav ? "flex-start" : "center",
+                    width: isCompactNav ? "100%" : "auto",
+                    minHeight: isCompactNav ? "46px" : "40px",
                     background: "rgba(255, 255, 255, 0.15)",
                     color: "#fff",
                     border: "none",
-                    borderRadius: isMobile ? "12px" : "14px",
-                    padding: isMobile ? "8px 14px" : "9px 12px",
+                    borderRadius: isCompactNav ? "12px" : "14px",
+                    padding: isCompactNav ? "8px 14px" : "9px 12px",
                     fontWeight: "700",
-                    fontSize: isMobile ? "15px" : "14px",
+                    fontSize: isCompactNav ? "15px" : "14px",
                     whiteSpace: "nowrap",
                     cursor: "pointer",
                     transition: "all 0.25s ease",

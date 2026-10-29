@@ -191,6 +191,13 @@ it('responsive header retains mobile cart, avatar/menu and desktop/scrolled beha
   expect(container.querySelector('.menu-btn')).toHaveStyle({ height: '44px' });
   vi.stubGlobal('innerWidth', 1024);
   act(() => window.dispatchEvent(new Event('resize')));
+  expect(container.querySelector('.customer-main-navbar')).toHaveClass('customer-main-navbar--tablet');
+  expect(container.querySelector('.customer-mobile-avatar')).toBeInTheDocument();
+  expect(container.querySelector('.customer-tablet-orders')).toHaveAttribute('href', '/orders');
+  expect(container.querySelector('.main-mobile-cart')).toBeInTheDocument();
+  expect(container.querySelector('.menu-btn')).toHaveAttribute('aria-controls', 'customer-main-navigation-menu');
+  vi.stubGlobal('innerWidth', 1200);
+  act(() => window.dispatchEvent(new Event('resize')));
   expect(container.querySelector('.main-mobile-cart')).toBeNull();
   expect(container.querySelector('.compact-scroll-cart')).toBeInTheDocument();
   vi.stubGlobal('scrollY', 140);
@@ -234,10 +241,153 @@ it.each([false, true])('groups Cart and Menu together without reserved profile s
   expect(menu.querySelector('.bi-x-lg')).toBeInTheDocument();
   fireEvent.click(menu);
   expect(menu).toHaveAttribute('aria-expanded', 'false');
-  expect(group.parentElement.firstElementChild).toHaveStyle({ flex: '1 1 auto', minWidth: '0' });
-  vi.stubGlobal('innerWidth', 1024);
+  expect(group.parentElement.firstElementChild).toHaveStyle({ flex: '0 0 auto', minWidth: 'max-content' });
+  vi.stubGlobal('innerWidth', 1200);
   act(() => window.dispatchEvent(new Event('resize')));
   expect(container.querySelector('.customer-mobile-actions')).toBeNull();
   expect(container.querySelector('.main-mobile-cart')).toBeNull();
   expect(container.querySelector('.customer-main-navbar .container-fluid')).toHaveStyle({ position: 'absolute' });
+});
+
+it.each([
+  ['EN', 'customer', '/orders', 'My Order History'],
+  ['KH', 'customer', '/orders', langData.KH.myOrderHistory],
+  ['CN', 'customer', '/orders', langData.CN.myOrderHistory],
+  ['EN', 'admin', '/admin/orders', langData.EN.orders],
+  ['EN', 'staff', '/admin/orders', langData.EN.orders],
+])('shows compact tablet essentials and localized menu actions (%s, %s)', async (lang, role, ordersPath, orderLabel) => {
+  vi.stubGlobal('innerWidth', 768);
+  localStorage.setItem('user', JSON.stringify({ role, name: 'A Very Long Customer Display Name for Khmer Text' }));
+  const { container } = setup(false, '/home', lang);
+  const header = container.querySelector('.customer-main-navbar');
+  const actionGroup = container.querySelector('.customer-tablet-actions');
+
+  expect(header).toHaveClass('customer-main-navbar--tablet');
+  expect(container.querySelector('.customer-tablet-orders')).toHaveAttribute('href', ordersPath);
+  expect(within(actionGroup).getByRole('link', { name: langData[lang].cart })).toBeInTheDocument();
+  expect(within(actionGroup).getByRole('link', { name: orderLabel })).toBeInTheDocument();
+  expect(within(actionGroup).getByRole('button', { name: new RegExp(langData[lang].menu, 'i') })).toHaveAttribute('aria-expanded', 'false');
+  const languageTrigger = container.querySelector('.customer-language-trigger');
+  expect(languageTrigger).toHaveAttribute('aria-controls', 'customer-language-menu');
+  fireEvent.click(languageTrigger);
+  expect(languageTrigger).toHaveAttribute('aria-expanded', 'true');
+  expect(within(container.querySelector('#customer-language-menu')).getByRole('button', { name: /CN/ })).toBeInTheDocument();
+  fireEvent.click(within(container.querySelector('#customer-language-menu')).getByRole('button', { name: /CN/ }));
+  expect(languageTrigger).toHaveAttribute('aria-expanded', 'false');
+
+  const menu = within(actionGroup).getByRole('button', { name: new RegExp(langData[lang].menu, 'i') });
+  fireEvent.click(menu);
+  expect(menu).toHaveAttribute('aria-expanded', 'true');
+  const expandedMenu = container.querySelector('#customer-main-navigation-menu');
+  expect(within(expandedMenu).getByText(orderLabel)).toBeInTheDocument();
+  expect(within(expandedMenu).getByText('A Very Long Customer Display Name for Khmer Text')).toBeInTheDocument();
+  const profilePill = expandedMenu.querySelector('.customer-profile-pill');
+  if (role === 'customer') {
+    expect(within(profilePill).queryByText(langData[lang].customer, { exact: true })).toBeNull();
+  } else {
+    expect(within(profilePill).getByText(langData[lang][role] || role, { exact: true })).toBeInTheDocument();
+  }
+});
+
+it.each([['phone', 375], ['tablet', 768], ['desktop', 1200]])('hides only the customer role badge in the %s profile and keeps profile navigation', async (_layout, width) => {
+  vi.stubGlobal('innerWidth', width);
+  localStorage.setItem('user', JSON.stringify({ role: 'customer', name: 'Sample Buyer' }));
+  const { container } = setup(false, '/home', 'EN');
+  if (width < 1200) {
+    fireEvent.click(container.querySelector('.menu-btn'));
+  }
+  const profilePill = container.querySelector('.customer-profile-pill');
+  expect(profilePill).toBeInTheDocument();
+  expect(within(profilePill).getByText('Sample Buyer')).toBeInTheDocument();
+  expect(within(profilePill).queryByText('Customer', { exact: true })).toBeNull();
+  fireEvent.click(within(profilePill).getByRole('button', { name: 'My Profile: Sample Buyer' }));
+  expect(screen.getByTestId('location')).toHaveTextContent('/my-profile');
+});
+
+it('hides Customer in the scrolled account control while retaining privileged role labels', async () => {
+  vi.stubGlobal('innerWidth', 1200);
+  vi.stubGlobal('scrollY', 140);
+  localStorage.setItem('user', JSON.stringify({ role: 'customer', name: 'Sample Buyer' }));
+  const { container } = setup();
+  const scrolledAccount = container.querySelector('.compact-scroll-user');
+  await waitFor(() => expect(within(scrolledAccount).getByText('Sample Buyer')).toBeInTheDocument());
+  expect(within(scrolledAccount).queryByText('Customer', { exact: true })).toBeNull();
+
+  cleanup();
+  localStorage.setItem('user', JSON.stringify({ role: 'admin', name: 'Admin User' }));
+  const { container: adminContainer } = setup();
+  await waitFor(() => expect(within(adminContainer.querySelector('.compact-scroll-user')).getByText('Admin', { exact: true })).toBeInTheDocument());
+});
+
+it.each(['EN', 'KH', 'CN'])('preserves the existing compact tablet brand and actions in %s for guest and customer layouts', async lang => {
+  const tabletBrandName = lang === 'KH' ? 'ប្លូ ប៊យ' : 'Blue Boy';
+  for (const role of ['guest', 'customer']) {
+    cleanup();
+    localStorage.clear();
+    vi.stubGlobal('innerWidth', 768);
+    if (role === 'customer') localStorage.setItem('user', JSON.stringify({ role, name: 'Customer' }));
+    const { container } = setup(false, '/home', lang);
+    const brand = within(container.querySelector('.customer-main-navbar')).getByRole('link', { name: tabletBrandName });
+    const actions = container.querySelector('.customer-tablet-actions');
+
+    expect(brand).toHaveAttribute('href', '/home');
+    expect(brand.querySelector('span')).toHaveTextContent(tabletBrandName);
+    expect(within(actions).getByRole('link', { name: langData[lang].cart })).toBeInTheDocument();
+    expect(within(actions).getByRole('button', { name: new RegExp(langData[lang].menu, 'i') })).toBeInTheDocument();
+    expect(Boolean(container.querySelector('.customer-mobile-avatar'))).toBe(role === 'customer');
+    expect(Boolean(container.querySelector('.customer-tablet-orders'))).toBe(role === 'customer');
+  }
+});
+
+it.each([320, 360, 375, 390, 430])('shows full Blue Boy Shop brand and keeps phone actions at %spx in EN/KH/CN', async width => {
+  vi.stubGlobal('innerWidth', width);
+  for (const lang of ['EN', 'KH', 'CN']) {
+    cleanup();
+    localStorage.clear();
+    localStorage.setItem('user', JSON.stringify({ role: 'customer', name: 'Customer' }));
+    const { container } = setup(false, '/home', lang);
+    const header = container.querySelector('.customer-main-navbar');
+    const brand = within(header).getByRole('link', { name: 'Blue Boy Shop' });
+    const actions = header.querySelector('.customer-mobile-actions');
+
+    expect(brand).toHaveAttribute('href', '/home');
+    expect(brand.querySelector('img')).toHaveAttribute('alt', '');
+    expect(brand.querySelector('span')).toHaveTextContent('Blue Boy Shop');
+    expect(brand.querySelector('span').style.textOverflow).toBe('');
+    expect(header.querySelectorAll('.customer-brand-link span')).toHaveLength(1);
+    expect(actions.querySelector('.customer-mobile-avatar')).toBeInTheDocument();
+    expect(within(actions).getByRole('link', { name: langData[lang].cart })).toBeInTheDocument();
+    expect(within(actions).getByRole('button', { name: langData[lang].menu })).toBeInTheDocument();
+  }
+});
+
+it('preserves the existing tablet and desktop brand behavior', () => {
+  vi.stubGlobal('innerWidth', 375);
+  const { container, rerender } = setup(false, '/home', 'KH');
+  let brand = container.querySelector('.customer-brand-link');
+  expect(brand).toHaveTextContent('Blue Boy Shop');
+
+  vi.stubGlobal('innerWidth', 768);
+  act(() => window.dispatchEvent(new Event('resize')));
+  brand = container.querySelector('.customer-brand-link');
+  expect(brand).toHaveTextContent('ប្លូ ប៊យ');
+
+  vi.stubGlobal('innerWidth', 1200);
+  act(() => window.dispatchEvent(new Event('resize')));
+  rerender(<MemoryRouter initialEntries={['/home']}><Navbar lang="EN" setLang={() => {}} /><Location /></MemoryRouter>);
+  brand = container.querySelector('.customer-brand-link');
+  expect(brand).toHaveTextContent('Blue Boy');
+});
+
+it('keeps guest tablet Cart and menu actions without showing a customer profile control', async () => {
+  vi.stubGlobal('innerWidth', 810);
+  const { container } = setup(false, '/home', 'EN');
+  const actions = container.querySelector('.customer-tablet-actions');
+  expect(within(container.querySelector('.customer-main-navbar')).getByRole('link', { name: 'Blue Boy' })).toBeInTheDocument();
+  expect(within(actions).getByRole('link', { name: 'Cart' })).toBeInTheDocument();
+  expect(within(actions).getByRole('button', { name: 'Menu' })).toBeInTheDocument();
+  expect(within(actions).queryByRole('link', { name: /orders/i })).toBeNull();
+  expect(container.querySelector('.customer-mobile-avatar')).toBeNull();
+  fireEvent.click(within(actions).getByRole('button', { name: 'Menu' }));
+  expect(within(container.querySelector('#customer-main-navigation-menu')).getByText('Login', { exact: true })).toBeInTheDocument();
 });
