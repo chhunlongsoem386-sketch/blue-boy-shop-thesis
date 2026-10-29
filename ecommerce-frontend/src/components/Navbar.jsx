@@ -37,7 +37,7 @@ function Navbar({ lang, setLang }) {
   const location = useLocation();
   const navigate = useNavigate();
   const isCompactNav = isMobile || isTabletNav;
-  const brandName = isMobile ? "Blue Boy Shop" : lang === "KH" ? "ប្លូ ប៊យ" : "Blue Boy";
+  const brandName = t.blueBoyShop;
 
   const [cartCount, setCartCount] = useState(0);
   const [cartTotal, setCartTotal] = useState(0);
@@ -667,13 +667,13 @@ function Navbar({ lang, setLang }) {
       style={{
         background: "linear-gradient(135deg, #2563eb, #3b82f6)",
         boxShadow: "0 10px 24px rgba(37, 99, 235, 0.3)",
-        padding: isTabletNav ? "12px 22px" : isMobile ? "9px 14px" : "12px 28px",
+        padding: isTabletNav ? "12px 22px" : isMobile ? "9px 10px" : "12px 28px",
         position: "relative",
         zIndex: 10000,
         display: "flex",
         alignItems: "center",
         justifyContent: isCompactNav ? "space-between" : "center",
-        gap: isMobile ? "4px" : isTabletNav ? "10px" : "12px",
+        gap: isMobile ? "2px" : isTabletNav ? "10px" : "12px",
       }}
     >
       <div
@@ -686,7 +686,7 @@ function Navbar({ lang, setLang }) {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: isMobile ? "4px" : isTabletNav ? "10px" : "12px",
+          gap: isMobile ? "2px" : isTabletNav ? "10px" : "12px",
           width: isCompactNav ? "100%" : "auto",
           flex: isCompactNav ? "1 1 auto" : "0 0 auto",
           padding: 0,
@@ -727,7 +727,7 @@ function Navbar({ lang, setLang }) {
           <span
             style={{
               color: "#ffffff",
-              fontSize: isMobile ? "16px" : isCompactNav ? "17px" : "22px",
+              fontSize: isMobile ? "15px" : isCompactNav ? "17px" : "22px",
               fontWeight: 800,
               lineHeight: 1.1,
               overflow: isTabletNav ? "hidden" : undefined,
@@ -740,7 +740,7 @@ function Navbar({ lang, setLang }) {
           </span>
         </Link>
 
-        <div className={isCompactNav ? `customer-mobile-actions${isTabletNav ? " customer-tablet-actions" : ""}` : undefined} style={isMobile ? { gap: "4px" } : isTabletNav ? undefined : { display: "contents" }}>
+        <div className={isCompactNav ? `customer-mobile-actions${isTabletNav ? " customer-tablet-actions" : ""}` : undefined} style={isMobile ? { gap: "2px" } : isTabletNav ? undefined : { display: "contents" }}>
           {((isMobile && user?.role === "customer") || (isTabletNav && user)) && (
             <button
               type="button"

@@ -319,8 +319,8 @@ it('hides Customer in the scrolled account control while retaining privileged ro
   await waitFor(() => expect(within(adminContainer.querySelector('.compact-scroll-user')).getByText('Admin', { exact: true })).toBeInTheDocument());
 });
 
-it.each(['EN', 'KH', 'CN'])('preserves the existing compact tablet brand and actions in %s for guest and customer layouts', async lang => {
-  const tabletBrandName = lang === 'KH' ? 'ប្លូ ប៊យ' : 'Blue Boy';
+it.each(['EN', 'KH', 'CN'])('shows the localized full tablet brand and keeps actions in %s for guest and customer layouts', async lang => {
+  const tabletBrandName = langData[lang].blueBoyShop;
   for (const role of ['guest', 'customer']) {
     cleanup();
     localStorage.clear();
@@ -339,7 +339,7 @@ it.each(['EN', 'KH', 'CN'])('preserves the existing compact tablet brand and act
   }
 });
 
-it.each([320, 360, 375, 390, 430])('shows full Blue Boy Shop brand and keeps phone actions at %spx in EN/KH/CN', async width => {
+it.each([320, 360, 375, 390, 430])('shows the full localized brand and keeps phone actions at %spx in EN/KH/CN', async width => {
   vi.stubGlobal('innerWidth', width);
   for (const lang of ['EN', 'KH', 'CN']) {
     cleanup();
@@ -347,12 +347,12 @@ it.each([320, 360, 375, 390, 430])('shows full Blue Boy Shop brand and keeps pho
     localStorage.setItem('user', JSON.stringify({ role: 'customer', name: 'Customer' }));
     const { container } = setup(false, '/home', lang);
     const header = container.querySelector('.customer-main-navbar');
-    const brand = within(header).getByRole('link', { name: 'Blue Boy Shop' });
+    const brand = within(header).getByRole('link', { name: langData[lang].blueBoyShop });
     const actions = header.querySelector('.customer-mobile-actions');
 
     expect(brand).toHaveAttribute('href', '/home');
     expect(brand.querySelector('img')).toHaveAttribute('alt', '');
-    expect(brand.querySelector('span')).toHaveTextContent('Blue Boy Shop');
+    expect(brand.querySelector('span')).toHaveTextContent(langData[lang].blueBoyShop);
     expect(brand.querySelector('span').style.textOverflow).toBe('');
     expect(header.querySelectorAll('.customer-brand-link span')).toHaveLength(1);
     expect(actions.querySelector('.customer-mobile-avatar')).toBeInTheDocument();
@@ -361,33 +361,53 @@ it.each([320, 360, 375, 390, 430])('shows full Blue Boy Shop brand and keeps pho
   }
 });
 
-it('preserves the existing tablet and desktop brand behavior', () => {
+it('uses localized brand names on tablet and desktop', () => {
   vi.stubGlobal('innerWidth', 375);
   const { container, rerender } = setup(false, '/home', 'KH');
   let brand = container.querySelector('.customer-brand-link');
-  expect(brand).toHaveTextContent('Blue Boy Shop');
+  expect(brand).toHaveTextContent(langData.KH.blueBoyShop);
 
   vi.stubGlobal('innerWidth', 768);
   act(() => window.dispatchEvent(new Event('resize')));
   brand = container.querySelector('.customer-brand-link');
-  expect(brand).toHaveTextContent('ប្លូ ប៊យ');
+  expect(brand).toHaveTextContent(langData.KH.blueBoyShop);
 
   vi.stubGlobal('innerWidth', 1200);
   act(() => window.dispatchEvent(new Event('resize')));
   rerender(<MemoryRouter initialEntries={['/home']}><Navbar lang="EN" setLang={() => {}} /><Location /></MemoryRouter>);
   brand = container.querySelector('.customer-brand-link');
-  expect(brand).toHaveTextContent('Blue Boy');
+  expect(brand).toHaveTextContent(langData.EN.blueBoyShop);
+});
+
+it.each(['EN', 'KH', 'CN'])('uses the existing localized full brand on desktop in %s', lang => {
+  vi.stubGlobal('innerWidth', 1200);
+  const { container } = setup(false, '/home', lang);
+  expect(within(container.querySelector('.customer-main-navbar')).getByRole('link', {
+    name: langData[lang].blueBoyShop,
+  })).toBeInTheDocument();
 });
 
 it('keeps guest tablet Cart and menu actions without showing a customer profile control', async () => {
   vi.stubGlobal('innerWidth', 810);
   const { container } = setup(false, '/home', 'EN');
   const actions = container.querySelector('.customer-tablet-actions');
-  expect(within(container.querySelector('.customer-main-navbar')).getByRole('link', { name: 'Blue Boy' })).toBeInTheDocument();
+  expect(within(container.querySelector('.customer-main-navbar')).getByRole('link', { name: langData.EN.blueBoyShop })).toBeInTheDocument();
   expect(within(actions).getByRole('link', { name: 'Cart' })).toBeInTheDocument();
   expect(within(actions).getByRole('button', { name: 'Menu' })).toBeInTheDocument();
   expect(within(actions).queryByRole('link', { name: /orders/i })).toBeNull();
   expect(container.querySelector('.customer-mobile-avatar')).toBeNull();
   fireEvent.click(within(actions).getByRole('button', { name: 'Menu' }));
   expect(within(container.querySelector('#customer-main-navigation-menu')).getByText('Login', { exact: true })).toBeInTheDocument();
+});
+
+it('updates the visible brand immediately when the Navbar language prop changes', () => {
+  vi.stubGlobal('innerWidth', 375);
+  const { container, rerender } = setup(false, '/home', 'KH');
+  const renderLanguage = lang => rerender(<MemoryRouter initialEntries={['/home']}><Navbar lang={lang} setLang={() => {}} /><Location /></MemoryRouter>);
+
+  expect(within(container.querySelector('.customer-main-navbar')).getByRole('link', { name: langData.KH.blueBoyShop })).toBeInTheDocument();
+  renderLanguage('EN');
+  expect(within(container.querySelector('.customer-main-navbar')).getByRole('link', { name: langData.EN.blueBoyShop })).toBeInTheDocument();
+  renderLanguage('CN');
+  expect(within(container.querySelector('.customer-main-navbar')).getByRole('link', { name: langData.CN.blueBoyShop })).toBeInTheDocument();
 });
