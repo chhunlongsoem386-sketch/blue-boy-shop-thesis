@@ -2,7 +2,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { confirmToast } from './utils/notify';
@@ -15,13 +15,21 @@ vi.mock('./utils/sounds', () => ({ playSuccess: vi.fn(), playError: vi.fn(), pla
 const products = [{ id: 49, name: 'Shirt', is_active: true, selling_price: 20, stock: 10, category_id: 1 }, { id: 48, name: 'Hidden', is_active: false, stock: 1, category_id: 1 }];
 beforeEach(() => {
   localStorage.setItem('user', JSON.stringify({ role: 'admin' }));
-  axios.get.mockImplementation(url => Promise.resolve({ data: url === '/products' ? products : [{ id: 1, name: 'Clothes' }] }));
+  axios.get.mockImplementation(url => Promise.resolve({ data: url === '/products' ? products : url === '/products/best-sellers' ? [] : [{ id: 1, name: 'Clothes' }] }));
 });
-afterEach(() => { cleanup(); localStorage.clear(); vi.resetAllMocks(); });
+afterEach(() => { cleanup(); localStorage.clear(); delete axios.defaults; vi.resetAllMocks(); vi.unstubAllGlobals(); });
 async function setup(mode = 'admin', lang = 'EN') {
-  const view = render(<MemoryRouter><Routes><Route path="/" element={<ProductAdmin mode={mode} lang={lang} />} /><Route path="/admin/products/49/edit" element={<p>Edit destination</p>} /><Route path="/admin/products/49/variants" element={<p>Shirt variants destination</p>} /><Route path="/admin/products/48/variants" element={<p>Hidden variants destination</p>} /><Route path="/product/49" element={<p>Preview destination</p>} /><Route path="/admin/products/new" element={<p>Add destination</p>} /><Route path="/admin/products/restore" element={<p>Restore destination</p>} /></Routes></MemoryRouter>);
-  await screen.findAllByText('Shirt');
+  const view = render(<MemoryRouter><Routes><Route path="/" element={<ProductAdmin mode={mode} lang={lang} />} /><Route path="/admin/products/49/edit" element={<p>Edit destination</p>} /><Route path="/admin/products/49/variants" element={<p>Shirt variants destination</p>} /><Route path="/admin/products/48/variants" element={<p>Hidden variants destination</p>} /><Route path="/product/49" element={<p>Preview destination</p>} /><Route path="/admin/products/new" element={<p>Add destination</p>} /><Route path="/admin/products/restore" element={<p>Restore destination</p>} /></Routes><CurrentPath /></MemoryRouter>);
+  if (mode === 'shop') {
+    await waitFor(() => expect(axios.get).toHaveBeenCalledWith('/products'));
+  } else {
+    await screen.findAllByText('Shirt');
+  }
   return view;
+}
+function CurrentPath() {
+  const location = useLocation();
+  return <span data-testid="current-path">{location.pathname}</span>;
 }
 function openMenu(container = document, selector = '.admin-product-table-actions', index = 0, lang = 'EN') {
   const group = container.querySelectorAll(selector)[index];
@@ -421,4 +429,169 @@ it.each(['EN', 'KH', 'CN'])('localizes disclosure, fallback description and stoc
   const fallback = container.querySelectorAll('.inventory-product-image')[1];
   expect(fallback.querySelector('img')).toBeNull();
   expect(fallback.querySelector('.bi-image')).toHaveAttribute('aria-hidden', 'true');
+});
+
+const newArrivalFixtures = [
+  { id: 49, name: 'Newest Shirt', created_at: '2026-10-30T10:00:00.000000Z', is_active: true, selling_price: 22, original_price: 30, image_url: '/storage/products/newest.jpg', category_id: 1 },
+  { id: 5, name: 'Second Arrival', created_at: '2026-10-29T10:00:00.000000Z', is_active: true, selling_price: 18, category_id: 1 },
+  { id: 22, name: 'Third Arrival', created_at: '2026-10-28T10:00:00.000000Z', is_active: true, selling_price: 16, category_id: 1 },
+  { id: 3, name: 'Fourth Arrival', created_at: '2026-10-27T10:00:00.000000Z', is_active: true, selling_price: 14, category_id: 1 },
+  { id: 19, name: 'Fifth Arrival', created_at: '2026-10-26T10:00:00.000000Z', is_active: true, selling_price: 12, category_id: 1 },
+  { id: 7, name: 'Sixth Arrival', created_at: '2026-10-25T10:00:00.000000Z', is_active: true, selling_price: 10, category_id: 1 },
+  { id: 8, name: 'Seventh Arrival', created_at: '2026-10-24T10:00:00.000000Z', is_active: true, selling_price: 8, category_id: 1 },
+  { id: 1, name: 'Eighth Arrival', created_at: '2026-10-23T10:00:00.000000Z', is_active: true, selling_price: 6, category_id: 1 },
+  { id: 999, name: 'Hidden Newest', created_at: '2026-10-31T10:00:00.000000Z', is_active: false, selling_price: 5, category_id: 1 },
+];
+
+function useNewArrivalFixtures() {
+  axios.get.mockImplementation(url => Promise.resolve({
+    data: url === '/products' ? newArrivalFixtures : url === '/products/best-sellers' ? [] : [{ id: 1, name: 'Clothes' }],
+  }));
+}
+
+const bestSellerFixtures = [
+  { id: 203, name: 'Top Seller', is_active: true, selling_price: 24, image_url: '/storage/products/top-seller.jpg' },
+  { id: 202, name: 'Second Seller', is_active: true, selling_price: 18 },
+  { id: 201, name: 'Third Seller', is_active: true, selling_price: 12 },
+];
+
+function useBestSellerFixtures() {
+  axios.get.mockImplementation(url => Promise.resolve({
+    data: url === '/products'
+      ? newArrivalFixtures
+      : url === '/products/best-sellers'
+        ? bestSellerFixtures
+        : [{ id: 1, name: 'Clothes' }],
+  }));
+}
+
+it('places New Arrivals directly after Categories and before the existing product sections', async () => {
+  useNewArrivalFixtures();
+  const { container } = await setup('shop', 'EN');
+  const categorySection = container.querySelector('.shop-category-strip');
+  const arrivalsSection = await waitFor(() => container.querySelector('#shop-section-new-arrivals'));
+  const existingCategorySection = container.querySelector('#shop-section-category-1');
+
+  expect(categorySection.nextElementSibling).toBe(arrivalsSection);
+  expect(arrivalsSection.compareDocumentPosition(existingCategorySection) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+it('places Best Sellers directly after New Arrivals and before the existing product sections', async () => {
+  useBestSellerFixtures();
+  const { container } = await setup('shop', 'EN');
+  const arrivalsSection = await waitFor(() => container.querySelector('#shop-section-new-arrivals'));
+  const bestSellersSection = await waitFor(() => container.querySelector('#shop-section-best-sellers'));
+  const existingCategorySection = container.querySelector('#shop-section-category-1');
+
+  expect(arrivalsSection.nextElementSibling).toBe(bestSellersSection);
+  expect(bestSellersSection.compareDocumentPosition(existingCategorySection) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+it('renders the backend sales ranking in order using the shared Home product tile and existing detail route', async () => {
+  axios.defaults = { baseURL: 'https://api.example.test/api' };
+  useBestSellerFixtures();
+  const { container } = await setup('shop', 'EN');
+  const section = await waitFor(() => container.querySelector('#shop-section-best-sellers'));
+  const tiles = [...section.querySelectorAll('.shop-product-tile')];
+
+  expect(tiles.map(tile => tile.querySelector('.shop-product-name').textContent)).toEqual([
+    'Top Seller', 'Second Seller', 'Third Seller',
+  ]);
+  expect(tiles[0].querySelector('img')).toHaveAttribute('src', 'https://api.example.test/storage/products/top-seller.jpg');
+  expect(tiles[0].querySelector('.shop-product-price')).toHaveTextContent('$24.00');
+
+  fireEvent.click(tiles[0]);
+  expect(screen.getByTestId('current-path')).toHaveTextContent('/product/203');
+});
+
+it.each(['EN', 'KH', 'CN'])('localizes Best Sellers in %s while preserving New Arrivals and existing sections', async lang => {
+  useBestSellerFixtures();
+  const { container } = await setup('shop', lang);
+  const t = langData[lang];
+  const section = await waitFor(() => container.querySelector('#shop-section-best-sellers'));
+
+  expect(within(section).getByRole('heading', { name: t.bestSellers })).toBeInTheDocument();
+  expect(container.querySelector('#shop-section-new-arrivals')).toBeInTheDocument();
+  expect(container.querySelector('#shop-section-category-1')).toBeInTheDocument();
+});
+
+it('hides Best Sellers when the backend has no completed online sales', async () => {
+  useNewArrivalFixtures();
+  const { container } = await setup('shop', 'EN');
+
+  await screen.findAllByText('Newest Shirt');
+  expect(container.querySelector('#shop-section-best-sellers')).toBeNull();
+});
+
+it('keeps the Best Sellers carousel controls available at narrow phone width', async () => {
+  vi.stubGlobal('innerWidth', 320);
+  useBestSellerFixtures();
+  const { container } = await setup('shop', 'EN');
+  const section = await waitFor(() => container.querySelector('#shop-section-best-sellers'));
+
+  expect(within(section).getByRole('button', { name: langData.EN.previous })).toBeInTheDocument();
+  expect(within(section).getByRole('button', { name: langData.EN.next })).toBeInTheDocument();
+});
+
+it('orders active arrivals by created_at newest-first and limits the rail to six', async () => {
+  useNewArrivalFixtures();
+  const { container } = await setup('shop', 'EN');
+  const section = await waitFor(() => container.querySelector('#shop-section-new-arrivals'));
+  const tiles = [...section.querySelectorAll('.shop-product-tile')];
+
+  expect(tiles).toHaveLength(6);
+  expect(tiles.map(tile => tile.querySelector('.shop-product-name').textContent)).toEqual([
+    'Newest Shirt', 'Second Arrival', 'Third Arrival', 'Fourth Arrival', 'Fifth Arrival', 'Sixth Arrival',
+  ]);
+  expect(section.textContent).not.toContain('Hidden Newest');
+  expect(section.querySelector('.shop-view-more')).toBeNull();
+});
+
+it('reuses the Website product tile details, media resolver, discount and Product Detail route', async () => {
+  axios.defaults = { baseURL: 'https://api.example.test/api' };
+  useNewArrivalFixtures();
+  const { container } = await setup('shop', 'EN');
+  const section = await waitFor(() => container.querySelector('#shop-section-new-arrivals'));
+  const newestTile = section.querySelector('.shop-product-tile');
+
+  expect(newestTile.querySelector('.shop-product-image-wrap img')).toHaveAttribute('src', 'https://api.example.test/storage/products/newest.jpg');
+  expect(newestTile.querySelector('.shop-product-image-wrap img')).toHaveAttribute('alt', 'Newest Shirt');
+  expect(newestTile.querySelector('.shop-product-price')).toHaveTextContent('$22.00');
+  expect(newestTile.querySelector('.shop-product-price del')).toHaveTextContent('$30.00');
+  expect(newestTile.querySelector('.home-product-discount')).toHaveTextContent('-27%');
+
+  fireEvent.click(newestTile);
+  expect(screen.getByTestId('current-path')).toHaveTextContent('/product/49');
+});
+
+it.each(['EN', 'KH', 'CN'])('localizes the New Arrivals title in %s and preserves the other Home sections', async lang => {
+  useNewArrivalFixtures();
+  const { container } = await setup('shop', lang);
+  const t = langData[lang];
+  const section = await waitFor(() => container.querySelector('#shop-section-new-arrivals'));
+
+  expect(within(section).getByRole('heading', { name: t.newArrivals })).toBeInTheDocument();
+  expect(container.querySelector('.home-slideshow')).toBeInTheDocument();
+  expect(container.querySelector('.shop-category-strip')).toBeInTheDocument();
+  expect(container.querySelector('#shop-section-category-1')).toBeInTheDocument();
+});
+
+it('hides New Arrivals when the storefront has no active customer-visible products', async () => {
+  axios.get.mockImplementation(url => Promise.resolve({
+    data: url === '/products' ? [{ ...newArrivalFixtures[0], is_active: false }] : [{ id: 1, name: 'Clothes' }],
+  }));
+  const { container } = await setup('shop', 'EN');
+
+  await screen.findByText(langData.EN.noProductsFound);
+  expect(container.querySelector('#shop-section-new-arrivals')).toBeNull();
+});
+
+it('keeps responsive carousel arrows for the six-item rail when fewer than six slots fit', async () => {
+  vi.stubGlobal('innerWidth', 768);
+  useNewArrivalFixtures();
+  const { container } = await setup('shop', 'EN');
+  const section = await waitFor(() => container.querySelector('#shop-section-new-arrivals'));
+
+  expect(within(section).getByRole('button', { name: langData.EN.previous })).toBeInTheDocument();
+  expect(within(section).getByRole('button', { name: langData.EN.next })).toBeInTheDocument();
 });

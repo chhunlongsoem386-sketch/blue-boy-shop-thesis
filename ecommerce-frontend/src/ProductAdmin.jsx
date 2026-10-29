@@ -164,6 +164,7 @@ function ProductAdmin({ mode = "shop", lang, formPage = false }) {
 
 
   const [products, setProducts] = useState([]);
+  const [bestSellersProducts, setBestSellersProducts] = useState([]);
   const [expandedVariantProducts, setExpandedVariantProducts] = useState(() => new Set());
   const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState("");
@@ -280,12 +281,47 @@ function ProductAdmin({ mode = "shop", lang, formPage = false }) {
     getCategories();
   }, []);
 
+  useEffect(() => {
+    if (!isShopMode) return undefined;
+
+    let isCurrent = true;
+
+    axios.get('/products/best-sellers')
+      .then((res) => {
+        if (isCurrent) {
+          setBestSellersProducts(Array.isArray(res.data) ? res.data : []);
+        }
+      })
+      .catch((error) => {
+        console.error("Failed to load Best Sellers", error);
+        if (isCurrent) setBestSellersProducts([]);
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [isShopMode]);
+
   const heroProducts = useMemo(() => {
     if (!isShopMode) return [];
 
     return products
       .filter((product) => product.is_active && product.image_url)
       .slice(0, 8);
+  }, [isShopMode, products]);
+
+  const newArrivalsProducts = useMemo(() => {
+    if (!isShopMode) return [];
+
+    return products
+      .filter((product) => product.is_active)
+      .sort((a, b) => {
+        const aCreatedAt = Date.parse(a.created_at || "") || 0;
+        const bCreatedAt = Date.parse(b.created_at || "") || 0;
+
+        return bCreatedAt - aCreatedAt || Number(b.id || 0) - Number(a.id || 0);
+      })
+      .slice(0, 6);
   }, [isShopMode, products]);
 
   useEffect(() => {
@@ -1168,6 +1204,37 @@ const deleteCategory = async (id) => {
     </AdminProductMoreMenu>;
   };
 
+  const renderShopProductTile = (product, index) => (
+    <button
+      type="button"
+      key={product.id ?? `${product.name}-${index}`}
+      className="shop-product-tile"
+      onClick={() => navigate(`/product/${product.id}`)}
+    >
+      <span className="shop-product-image-wrap">
+        {product.image_url ? (
+          <img src={resolveBackendMediaUrl(product.image_url)} alt={product.name} />
+        ) : (
+          <span className="shop-product-placeholder">
+            {(product.name || "?").charAt(0)}
+          </span>
+        )}
+      </span>
+      <span className="shop-product-name">{product.name}</span>
+      <span className="shop-product-price">
+        ${getSellingPrice(product).toFixed(2)}
+        {Number(product.original_price || 0) > getSellingPrice(product) && (
+          <del>${Number(product.original_price).toFixed(2)}</del>
+        )}
+      </span>
+      {Number(product.original_price || 0) > getSellingPrice(product) && (
+        <span className="home-product-discount">
+          -{Math.round(((Number(product.original_price) - getSellingPrice(product)) / Number(product.original_price)) * 100)}%
+        </span>
+      )}
+    </button>
+  );
+
   return (
     <div className={isShopMode ? "shop-page-shell home-shop-compact mt-4 mb-5" : isAdminMode ? "admin-products-page products-cleanup" : "admin-products-page"}>
       {isAdminMode && (
@@ -1339,6 +1406,106 @@ const deleteCategory = async (id) => {
                 </button>
               );
             })}
+          </div>
+        </section>
+      )}
+
+      {isShopMode && !loadingProducts && newArrivalsProducts.length > 0 && (
+        <section
+          id="shop-section-new-arrivals"
+          className="product-category-section shop-product-section"
+          aria-labelledby="shop-new-arrivals-heading"
+        >
+          <div className="product-category-heading">
+            <h2 id="shop-new-arrivals-heading" className="shop-section-title">
+              {t.newArrivals}
+            </h2>
+          </div>
+          <div className="shop-carousel-wrap">
+            {newArrivalsProducts.length > shopCarouselVisibleSlots && (
+              <button
+                type="button"
+                className="shop-carousel-arrow shop-carousel-arrow-left"
+                onClick={() => scrollShopCarousel("new-arrivals", -1)}
+                aria-label={t.previous}
+              >
+                <i className="bi bi-chevron-left" aria-hidden="true"></i>
+              </button>
+            )}
+            <div
+              className="shop-products-carousel"
+              ref={(element) => {
+                shopCarouselRefs.current["new-arrivals"] = element;
+              }}
+              data-loop-count="0"
+              onPointerDown={(event) => cancelCarouselAnimation(event.currentTarget)}
+              onTouchStart={(event) => cancelCarouselAnimation(event.currentTarget)}
+              onWheel={(event) => cancelCarouselAnimation(event.currentTarget)}
+            >
+              <div className="shop-carousel-track">
+                {newArrivalsProducts.map(renderShopProductTile)}
+              </div>
+            </div>
+            {newArrivalsProducts.length > shopCarouselVisibleSlots && (
+              <button
+                type="button"
+                className="shop-carousel-arrow shop-carousel-arrow-right"
+                onClick={() => scrollShopCarousel("new-arrivals", 1)}
+                aria-label={t.next}
+              >
+                <i className="bi bi-chevron-right" aria-hidden="true"></i>
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+
+      {isShopMode && !loadingProducts && bestSellersProducts.length > 0 && (
+        <section
+          id="shop-section-best-sellers"
+          className="product-category-section shop-product-section"
+          aria-labelledby="shop-best-sellers-heading"
+        >
+          <div className="product-category-heading">
+            <h2 id="shop-best-sellers-heading" className="shop-section-title">
+              {t.bestSellers}
+            </h2>
+          </div>
+          <div className="shop-carousel-wrap">
+            {bestSellersProducts.length > shopCarouselVisibleSlots && (
+              <button
+                type="button"
+                className="shop-carousel-arrow shop-carousel-arrow-left"
+                onClick={() => scrollShopCarousel("best-sellers", -1)}
+                aria-label={t.previous}
+              >
+                <i className="bi bi-chevron-left" aria-hidden="true"></i>
+              </button>
+            )}
+            <div
+              className="shop-products-carousel"
+              ref={(element) => {
+                shopCarouselRefs.current["best-sellers"] = element;
+              }}
+              data-loop-count="0"
+              onPointerDown={(event) => cancelCarouselAnimation(event.currentTarget)}
+              onTouchStart={(event) => cancelCarouselAnimation(event.currentTarget)}
+              onWheel={(event) => cancelCarouselAnimation(event.currentTarget)}
+            >
+              <div className="shop-carousel-track">
+                {bestSellersProducts.map(renderShopProductTile)}
+              </div>
+            </div>
+            {bestSellersProducts.length > shopCarouselVisibleSlots && (
+              <button
+                type="button"
+                className="shop-carousel-arrow shop-carousel-arrow-right"
+                onClick={() => scrollShopCarousel("best-sellers", 1)}
+                aria-label={t.next}
+              >
+                <i className="bi bi-chevron-right" aria-hidden="true"></i>
+              </button>
+            )}
           </div>
         </section>
       )}
@@ -1669,30 +1836,7 @@ const deleteCategory = async (id) => {
                   onWheel={(event) => cancelCarouselAnimation(event.currentTarget)}
                 >
                   <div className="shop-carousel-track">
-                    {carouselProducts.map((p, index) => (
-                      <button
-                        type="button"
-                        key={p.id ?? `${p.name}-${index}`}
-                        className="shop-product-tile"
-                        onClick={() => navigate(`/product/${p.id}`)}
-                      >
-                        <span className="shop-product-image-wrap">
-                          {p.image_url ? (
-                            <img src={resolveBackendMediaUrl(p.image_url)} alt={p.name} />
-                          ) : (
-                            <span className="shop-product-placeholder">
-                              {(p.name || "?").charAt(0)}
-                            </span>
-                          )}
-                        </span>
-                        <span className="shop-product-name">{p.name}</span>
-                        <span className="shop-product-price">
-                          ${getSellingPrice(p).toFixed(2)}
-                          {Number(p.original_price || 0) > getSellingPrice(p) && <del>${Number(p.original_price).toFixed(2)}</del>}
-                        </span>
-                        {Number(p.original_price || 0) > getSellingPrice(p) && <span className="home-product-discount">-{Math.round(((Number(p.original_price) - getSellingPrice(p)) / Number(p.original_price)) * 100)}%</span>}
-                      </button>
-                    ))}
+                    {carouselProducts.map(renderShopProductTile)}
                   </div>
                 </div>
                 {showCarouselArrows && (

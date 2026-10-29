@@ -256,6 +256,46 @@ class ProductController extends Controller
         return response()->json($products);
     }
 
+    public function bestSellers()
+    {
+        $rankedSales = DB::table('order_items')
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->join('products', 'products.id', '=', 'order_items.product_id')
+            ->where('orders.order_type', 'online')
+            ->where('orders.status', 'completed')
+            ->where('products.is_active', true)
+            ->whereNull('products.deleted_at')
+            ->select(
+                'products.id as product_id',
+                'products.created_at',
+                DB::raw('SUM(order_items.quantity) as sold_quantity')
+            )
+            ->groupBy('products.id', 'products.created_at')
+            ->havingRaw('SUM(order_items.quantity) > 0')
+            ->orderByDesc('sold_quantity')
+            ->orderByDesc('products.created_at')
+            ->orderByDesc('products.id')
+            ->limit(6)
+            ->get();
+
+        if ($rankedSales->isEmpty()) {
+            return response()->json([]);
+        }
+
+        $productsById = Product::with(['category', 'images', 'variants'])
+            ->whereIn('id', $rankedSales->pluck('product_id'))
+            ->get()
+            ->keyBy('id');
+
+        $products = $rankedSales
+            ->map(fn ($sale) => $productsById->get($sale->product_id))
+            ->filter()
+            ->map(fn (Product $product) => $this->appendMediaUrls($product))
+            ->values();
+
+        return response()->json($products);
+    }
+
     public function store(Request $request)
     {
         $request->validate([
