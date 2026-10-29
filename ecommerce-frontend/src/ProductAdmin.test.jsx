@@ -556,6 +556,28 @@ it('renders the decorative mascot asset on the shared Website Home tiles across 
   }
 });
 
+it('keeps mascot placement inside the rail for its leading visible card', async () => {
+  useBestSellerFixtures();
+  const { container } = await setup('shop', 'EN');
+  const tiles = await waitFor(() => {
+    const renderedTiles = [...container.querySelectorAll('#shop-section-new-arrivals .shop-product-tile')];
+    expect(renderedTiles.length).toBeGreaterThan(1);
+    return renderedTiles;
+  });
+  const carousel = tiles[0].closest('.shop-products-carousel');
+  vi.spyOn(carousel, 'getBoundingClientRect').mockReturnValue({ left: 100 });
+  vi.spyOn(tiles[0], 'getBoundingClientRect').mockReturnValue({ left: 140 });
+  vi.spyOn(tiles[1], 'getBoundingClientRect').mockReturnValue({ left: 280 });
+
+  fireEvent.pointerEnter(tiles[0], { pointerType: 'mouse' });
+  expect(tiles[0]).toHaveClass('shop-product-tile--mascot-left-edge');
+  fireEvent.pointerLeave(tiles[0]);
+  expect(tiles[0]).not.toHaveClass('shop-product-tile--mascot-left-edge');
+
+  fireEvent.pointerEnter(tiles[1], { pointerType: 'mouse' });
+  expect(tiles[1]).not.toHaveClass('shop-product-tile--mascot-left-edge');
+});
+
 it('does not render the Home hover mascot in Admin Products cards', async () => {
   const { container } = await setup('admin', 'EN');
   expect(container.querySelector('.home-product-mascot')).toBeNull();

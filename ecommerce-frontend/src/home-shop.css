@@ -95,8 +95,8 @@
   .home-shop-compact .home-product-mascot {
     display: block;
     position: absolute;
-    z-index: 3;
-    left: -44px;
+    z-index: 6;
+    left: -58px;
     bottom: 50px;
     width: auto;
     height: clamp(165px, 11vw, 185px);
@@ -117,7 +117,6 @@
   }
   .home-shop-compact .shop-product-tile--mascot-left-edge:hover > .home-product-mascot {
     left: 8px;
-    z-index: 6;
   }
   .home-shop-compact .shop-product-tile > :is(.shop-product-image-wrap, .shop-product-name, .shop-product-price, .shop-product-view-details) {
     position: relative;

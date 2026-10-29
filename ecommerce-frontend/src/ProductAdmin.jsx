@@ -54,7 +54,7 @@ const markShopTileMascotEdge = (event) => {
 
   const tileLeft = tile.getBoundingClientRect().left;
   const carouselLeft = carousel.getBoundingClientRect().left;
-  tile.classList.toggle("shop-product-tile--mascot-left-edge", tileLeft <= carouselLeft + 48);
+  tile.classList.toggle("shop-product-tile--mascot-left-edge", tileLeft <= carouselLeft + 64);
 };
 
 const clearShopTileMascotEdge = (event) => {
