@@ -612,6 +612,48 @@ function useHomeBenefitsFixtures() {
   }));
 }
 
+const heroRegressionProducts = [
+  { id: 701, name: 'Hero slide one', category_id: 1, is_active: true, stock: 8, selling_price: 20, image_url: '/hero-one.jpg', created_at: '2026-10-30T10:00:00.000000Z' },
+  { id: 702, name: 'Hero slide two', category_id: 1, is_active: true, stock: 8, selling_price: 22, image_url: '/hero-two.jpg', created_at: '2026-10-29T10:00:00.000000Z' },
+  { id: 703, name: 'Hero slide three', category_id: 1, is_active: true, stock: 8, selling_price: 24, image_url: '/hero-three.jpg', created_at: '2026-10-28T10:00:00.000000Z' },
+];
+
+function useHeroRegressionFixtures() {
+  axios.get.mockImplementation(url => Promise.resolve({
+    data: url === '/products'
+      ? heroRegressionProducts
+      : url === '/products/best-sellers'
+        ? []
+        : [{ id: 1, name: "Men's Clothes" }],
+  }));
+}
+
+it('preserves the Hero slideshow controls and places Home sections after the Hero', async () => {
+  useHeroRegressionFixtures();
+  const { container } = await setup('shop', 'EN');
+  const hero = await waitFor(() => {
+    const section = container.querySelector('.home-slideshow');
+    expect(section).toBeInTheDocument();
+    return section;
+  });
+  const dots = [...hero.querySelectorAll('.home-slideshow-dots button')];
+
+  expect(hero.querySelectorAll('.home-slide-panel')).toHaveLength(1);
+  expect(dots).toHaveLength(3);
+  expect(dots[0]).toHaveClass('active');
+  expect(hero.nextElementSibling).toHaveClass('home-content-stack');
+  expect(hero.nextElementSibling).not.toContainElement(hero);
+
+  fireEvent.click(dots[2]);
+  expect(dots[2]).toHaveClass('active');
+  expect(hero.querySelector('.home-slide-panel h2')).toHaveTextContent('Hero slide three');
+
+  const categories = container.querySelector('.shop-category-strip');
+  const arrivals = container.querySelector('#shop-section-new-arrivals');
+  expect(hero.compareDocumentPosition(categories) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(categories.nextElementSibling).toBe(arrivals);
+});
+
 it.each(['EN', 'KH', 'CN'])('renders the Home-only benefits in %s and keeps the footer after them', async lang => {
   useHomeBenefitsFixtures();
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
@@ -632,6 +674,7 @@ it.each(['EN', 'KH', 'CN'])('renders the Home-only benefits in %s and keeps the 
   expect(benefits).toHaveTextContent(t.homeBenefitPayment);
   expect(benefits).toHaveTextContent(t.homeBenefitSupport);
   expect(benefits.querySelectorAll('.home-benefits-item')).toHaveLength(3);
+  expect(container.querySelectorAll('#home-benefits')).toHaveLength(1);
   expect(benefits.closest('.home-shop-compact').nextElementSibling).toHaveClass('site-footer');
 });
 

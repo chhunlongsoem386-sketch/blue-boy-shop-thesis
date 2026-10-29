@@ -1,11 +1,13 @@
 /* Home-only shopping presentation. */
 .shop-page-shell.home-shop-compact {
   --home-section-gap: 24px;
+  width: min(1280px, calc(100% - 32px));
+  margin: 16px auto 28px !important;
+}
+.home-shop-compact .home-content-stack {
   display: flex;
   flex-direction: column;
   gap: var(--home-section-gap);
-  width: min(1280px, calc(100% - 32px));
-  margin: 16px auto 28px !important;
 }
 .home-shop-compact .shop-category-strip { padding: 12px; margin-bottom: 0 !important; }
 .home-shop-compact .shop-category-strip-heading { margin-bottom: 10px; }
@@ -14,7 +16,7 @@
 .home-shop-compact .shop-category-item { min-width: 0; width: 100%; padding: 8px; }
 .home-shop-compact .shop-category-image { width: 70px; height: 70px; margin: 0 auto 6px; }
 .home-shop-compact .shop-category-name { font-size: 15px; line-height: 1.6; white-space: normal; overflow-wrap: anywhere; }
-.home-shop-compact .home-slideshow { margin-bottom: 0 !important; }
+.home-shop-compact .home-slideshow { margin-bottom: 18px !important; }
 .home-shop-compact .home-slideshow-grid { height: 340px; min-height: 0; }
 .home-shop-compact .home-slide-panel { padding: 24px 36px; }
 .home-shop-compact .home-slide-copy h2 { font-size: 32px; line-height: 1.4; margin: 8px 0; }

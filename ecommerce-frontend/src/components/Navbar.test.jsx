@@ -387,6 +387,43 @@ it.each(['EN', 'KH', 'CN'])('uses the existing localized full brand on desktop i
   })).toBeInTheDocument();
 });
 
+it.each([1200, 1280, 1366, 1440, 1600])('uses readable desktop navbar typography at %spx in EN/KH/CN', async width => {
+  vi.stubGlobal('innerWidth', width);
+  for (const lang of ['EN', 'KH', 'CN']) {
+    cleanup();
+    localStorage.clear();
+    localStorage.setItem('user', JSON.stringify({ role: 'customer', name: 'Sample Buyer' }));
+    const { container } = setup(false, '/home', lang);
+    const navbar = container.querySelector('.customer-main-navbar');
+    const t = langData[lang];
+
+    await waitFor(() => expect(within(navbar).getByRole('link', { name: t.myOrderHistory })).toBeInTheDocument());
+    expect(navbar).not.toHaveClass('customer-main-navbar--tablet');
+    const homeLink = within(navbar).getByRole('link', { name: t.home });
+    const cartLink = within(navbar).getByRole('link', { name: t.cart });
+    const ordersLink = within(navbar).getByRole('link', { name: t.myOrderHistory });
+    expect(homeLink).toHaveStyle({ fontSize: '15px', whiteSpace: 'nowrap' });
+    expect(cartLink).toHaveStyle({ fontSize: '15px', whiteSpace: 'nowrap' });
+    expect(ordersLink).toHaveStyle({ fontSize: '15px', whiteSpace: 'nowrap' });
+    expect(navbar.querySelector('.customer-main-navbar-menu > ul')).toHaveStyle({ flexWrap: 'nowrap' });
+    expect(navbar.querySelector('.customer-brand-link span')).toHaveStyle({ fontSize: '22px' });
+    expect(navbar.querySelector('.customer-profile-pill > span')).toHaveStyle({ fontSize: '16px', whiteSpace: 'nowrap' });
+    expect(within(navbar).getByRole('button', { name: t.logout })).toHaveStyle({ fontSize: '15px' });
+  }
+});
+
+it.each([1024, 820, 768, 390])('keeps compact navbar typography unchanged at %spx', async width => {
+  vi.stubGlobal('innerWidth', width);
+  localStorage.setItem('user', JSON.stringify({ role: 'customer', name: 'Sample Buyer' }));
+  const { container } = setup(false, '/home', 'EN');
+  const navbar = container.querySelector('.customer-main-navbar');
+
+  await waitFor(() => expect(navbar.querySelectorAll('.customer-main-nav-link')).toHaveLength(3));
+  expect(navbar.querySelector('.customer-main-nav-link')).toHaveStyle({ fontSize: '15px' });
+  expect(navbar.querySelector('.customer-profile-pill > span')).toHaveStyle({ fontSize: '16px' });
+  expect(navbar.querySelector('.customer-main-navbar-menu > ul > li:last-child button')).toHaveStyle({ fontSize: '15px' });
+});
+
 it('keeps guest tablet Cart and menu actions without showing a customer profile control', async () => {
   vi.stubGlobal('innerWidth', 810);
   const { container } = setup(false, '/home', 'EN');

@@ -1366,6 +1366,7 @@ const deleteCategory = async (id) => {
         </section>
       )}
 
+      <div className={isShopMode ? "home-content-stack" : undefined}>
       {isShopMode && categories.length > 0 && (
         <section className="shop-category-strip mb-4" aria-label={t.categories || t.category}>
           <div className="shop-category-strip-heading">
@@ -2079,6 +2080,7 @@ const deleteCategory = async (id) => {
           </ul>
         </section>
       )}
+      </div>
     </div>
   );
 }
