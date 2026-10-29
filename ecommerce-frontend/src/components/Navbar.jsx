@@ -336,6 +336,7 @@ function Navbar({ lang, setLang }) {
     if (user?.role === "customer") {
       return [
         { to: "/home", label: t.home, icon: "bi-house" },
+        ...(!isCompactNav ? [{ to: "/wishlist", label: t.myWishlist, icon: "bi-heart" }] : []),
         { to: "/cart", label: t.cart, icon: "bi-cart3", count: cartCount },
         { to: "/orders", label: t.myOrderHistory, icon: "bi-clock-history" },
         ...(isCompactNav ? [{ to: "/wishlist", label: t.wishlist, icon: "bi-heart" }] : []),

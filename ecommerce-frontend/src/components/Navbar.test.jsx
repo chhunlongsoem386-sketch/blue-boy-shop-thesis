@@ -419,9 +419,20 @@ it.each([1200, 1280, 1366, 1440, 1600])('uses readable desktop navbar typography
     await waitFor(() => expect(within(navbar).getByRole('link', { name: t.myOrderHistory })).toBeInTheDocument());
     expect(navbar).not.toHaveClass('customer-main-navbar--tablet');
     const homeLink = within(navbar).getByRole('link', { name: t.home });
+    const wishlistLink = within(navbar).getByRole('link', { name: t.myWishlist });
     const cartLink = within(navbar).getByRole('link', { name: t.cart });
     const ordersLink = within(navbar).getByRole('link', { name: t.myOrderHistory });
+    const navLinks = [...navbar.querySelectorAll('.customer-main-nav-link')];
+    expect(navLinks.map(link => link.querySelector('span').textContent.trim())).toEqual([
+      t.home,
+      t.myWishlist,
+      t.cart,
+      t.myOrderHistory,
+    ]);
+    expect(wishlistLink).toHaveAttribute('href', '/wishlist');
+    expect(wishlistLink.querySelector('.bi-heart')).toBeInTheDocument();
     expect(homeLink).toHaveStyle({ fontSize: '15px', whiteSpace: 'nowrap' });
+    expect(wishlistLink).toHaveStyle({ fontSize: '15px', whiteSpace: 'nowrap' });
     expect(cartLink).toHaveStyle({ fontSize: '15px', whiteSpace: 'nowrap' });
     expect(ordersLink).toHaveStyle({ fontSize: '15px', whiteSpace: 'nowrap' });
     expect(navbar.querySelector('.customer-main-navbar-menu > ul')).toHaveStyle({ flexWrap: 'nowrap' });
@@ -429,6 +440,29 @@ it.each([1200, 1280, 1366, 1440, 1600])('uses readable desktop navbar typography
     expect(navbar.querySelector('.customer-profile-pill > span')).toHaveStyle({ fontSize: '16px', whiteSpace: 'nowrap' });
     expect(within(navbar).getByRole('button', { name: t.logout })).toHaveStyle({ fontSize: '15px' });
   }
+});
+
+it.each(['EN', 'KH', 'CN'])('marks the desktop Wishlist link active on its route in %s', lang => {
+  vi.stubGlobal('innerWidth', 1200);
+  localStorage.setItem('user', JSON.stringify({ role: 'customer', name: 'Sample Buyer' }));
+  const { container } = setup(false, '/wishlist', lang);
+  const wishlistLink = within(container.querySelector('.customer-main-navbar')).getByRole('link', {
+    name: langData[lang].myWishlist,
+  });
+
+  expect(wishlistLink).toHaveAttribute('href', '/wishlist');
+  expect(wishlistLink).toHaveClass('is-active');
+  expect(wishlistLink).toHaveAttribute('aria-current', 'page');
+});
+
+it.each(['guest', 'admin', 'staff'])('does not show desktop Wishlist navigation to %s accounts', role => {
+  vi.stubGlobal('innerWidth', 1200);
+  if (role !== 'guest') localStorage.setItem('user', JSON.stringify({ role, name: 'Staff Account' }));
+  const { container } = setup(false, '/home', 'EN');
+
+  expect(within(container.querySelector('.customer-main-navbar')).queryByRole('link', {
+    name: langData.EN.myWishlist,
+  })).toBeNull();
 });
 
 it.each([1024, 820, 768, 390])('keeps compact navbar typography unchanged at %spx', async width => {
