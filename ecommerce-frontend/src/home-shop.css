@@ -99,7 +99,7 @@
     left: -44px;
     bottom: 50px;
     width: auto;
-    height: clamp(120px, 9vw, 145px);
+    height: clamp(165px, 11vw, 185px);
     max-width: none;
     object-fit: contain;
     pointer-events: none;
@@ -115,7 +115,10 @@
     transform: translateY(0) scale(1);
     transition-delay: 0s;
   }
-  .home-shop-compact .shop-product-tile--mascot-left-edge:hover > .home-product-mascot { left: 8px; }
+  .home-shop-compact .shop-product-tile--mascot-left-edge:hover > .home-product-mascot {
+    left: 8px;
+    z-index: 6;
+  }
   .home-shop-compact .shop-product-tile > :is(.shop-product-image-wrap, .shop-product-name, .shop-product-price, .shop-product-view-details) {
     position: relative;
     z-index: 4;
