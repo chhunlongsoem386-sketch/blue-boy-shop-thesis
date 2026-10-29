@@ -500,9 +500,65 @@ it('renders the backend sales ranking in order using the shared Home product til
   ]);
   expect(tiles[0].querySelector('img')).toHaveAttribute('src', 'https://api.example.test/storage/products/top-seller.jpg');
   expect(tiles[0].querySelector('.shop-product-price')).toHaveTextContent('$24.00');
+  expect(tiles[0].querySelector('.shop-product-view-details')).toHaveTextContent(langData.EN.viewDetails);
 
   fireEvent.click(tiles[0]);
   expect(screen.getByTestId('current-path')).toHaveTextContent('/product/203');
+});
+
+it.each(['EN', 'KH', 'CN'])('localizes the shared Home product detail action across all product sections in %s', async lang => {
+  useBestSellerFixtures();
+  const { container } = await setup('shop', lang);
+  const t = langData[lang];
+  const sections = await Promise.all([
+    '#shop-section-new-arrivals',
+    '#shop-section-best-sellers',
+    '#shop-section-category-1',
+  ].map(selector => waitFor(() => {
+    const section = container.querySelector(selector);
+    expect(section).toBeTruthy();
+    return section;
+  })));
+
+  for (const section of sections) {
+    const actions = [...section.querySelectorAll('.shop-product-view-details')];
+    expect(actions.length).toBeGreaterThan(0);
+    expect(actions.every(action => action.textContent === t.viewDetails)).toBe(true);
+    expect(actions[0].closest('.shop-product-tile').tagName).toBe('BUTTON');
+  }
+
+  fireEvent.click(sections[2].querySelector('.shop-product-view-details'));
+  expect(screen.getByTestId('current-path')).toHaveTextContent('/product/49');
+});
+
+it('renders the decorative mascot asset on the shared Website Home tiles across all product sections', async () => {
+  useBestSellerFixtures();
+  const { container } = await setup('shop', 'EN');
+  const sections = await Promise.all([
+    '#shop-section-new-arrivals',
+    '#shop-section-best-sellers',
+    '#shop-section-category-1',
+  ].map(selector => waitFor(() => {
+    const section = container.querySelector(selector);
+    expect(section).toBeTruthy();
+    return section;
+  })));
+
+  for (const section of sections) {
+    const tiles = [...section.querySelectorAll('.shop-product-tile')];
+    expect(tiles.length).toBeGreaterThan(0);
+    for (const tile of tiles) {
+      const mascot = tile.querySelector('.home-product-mascot');
+      expect(mascot).toHaveAttribute('src', '/images/bbs-product-hover-mascot.png');
+      expect(mascot).toHaveAttribute('alt', '');
+      expect(mascot).toHaveAttribute('aria-hidden', 'true');
+    }
+  }
+});
+
+it('does not render the Home hover mascot in Admin Products cards', async () => {
+  const { container } = await setup('admin', 'EN');
+  expect(container.querySelector('.home-product-mascot')).toBeNull();
 });
 
 it.each(['EN', 'KH', 'CN'])('localizes Best Sellers in %s while preserving New Arrivals and existing sections', async lang => {
@@ -560,8 +616,9 @@ it('reuses the Website product tile details, media resolver, discount and Produc
   expect(newestTile.querySelector('.shop-product-price')).toHaveTextContent('$22.00');
   expect(newestTile.querySelector('.shop-product-price del')).toHaveTextContent('$30.00');
   expect(newestTile.querySelector('.home-product-discount')).toHaveTextContent('-27%');
+  expect(newestTile.querySelector('.shop-product-view-details')).toHaveTextContent(langData.EN.viewDetails);
 
-  fireEvent.click(newestTile);
+  fireEvent.click(newestTile.querySelector('.shop-product-view-details'));
   expect(screen.getByTestId('current-path')).toHaveTextContent('/product/49');
 });
 

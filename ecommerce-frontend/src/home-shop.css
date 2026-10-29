@@ -28,8 +28,13 @@
 .home-shop-compact .shop-products-carousel { padding: 6px 8px 16px; }
 .home-shop-compact .shop-carousel-track { gap: 12px; grid-auto-columns: calc((100% - 60px) / 6); }
 .home-shop-compact .shop-product-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   position: relative;
   min-width: 0;
+  width: 100%;
+  text-align: center;
   padding: 10px;
   border: 1px solid var(--bbs-border);
   border-radius: 16px;
@@ -60,8 +65,63 @@
 .home-shop-compact .shop-product-name { font-size: 15px; line-height: 1.6; margin-top: 8px; overflow-wrap: anywhere; }
 .home-shop-compact .shop-product-price { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 6px; color: var(--bbs-text); font-size: 18px; font-weight: 900; margin-top: 6px; }
 .home-shop-compact .shop-product-price del { font-size: 12px; color: var(--bbs-text-muted); font-weight: 400; }
+.home-shop-compact .shop-product-view-details {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 40px;
+  margin-top: auto;
+  padding: 7px 8px;
+  border: 1px solid var(--bbs-primary);
+  border-radius: 10px;
+  background: var(--bbs-primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.home-shop-compact .shop-product-tile:hover .shop-product-view-details,
+.home-shop-compact .shop-product-tile:focus-visible .shop-product-view-details { background: var(--bbs-primary-hover); border-color: var(--bbs-primary-hover); }
+.home-shop-compact .shop-product-tile:active .shop-product-view-details { background: var(--bbs-primary-hover); }
+.home-shop-compact .home-product-mascot { display: none; }
 .home-product-discount { position: absolute; z-index: 1; top: 8px; left: 8px; display: inline-flex; align-items: center; padding: 4px 8px; border: 1px solid rgba(255, 255, 255, .72); border-radius: 999px; background: linear-gradient(135deg, #dc3545, #bd2636); box-shadow: 0 3px 8px rgba(127, 29, 29, .2), inset 0 1px 0 rgba(255, 255, 255, .2); color: #fff; font-size: 12px; font-weight: 800; line-height: 1.15; }
 .home-shop-compact .shop-carousel-arrow { width: 36px; height: 36px; font-size: 15px; box-shadow: 0 3px 10px #0002; }
+
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+  .home-shop-compact .shop-product-tile:hover { z-index: 4; }
+  .home-shop-compact .home-product-mascot {
+    display: block;
+    position: absolute;
+    z-index: 3;
+    left: -44px;
+    bottom: 50px;
+    width: auto;
+    height: clamp(120px, 9vw, 145px);
+    max-width: none;
+    object-fit: contain;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px) scale(.95);
+    transform-origin: bottom right;
+    transition: opacity 210ms ease, transform 230ms ease, visibility 0s linear 230ms;
+  }
+  .home-shop-compact .shop-product-tile:hover > .home-product-mascot {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    transition-delay: 0s;
+  }
+  .home-shop-compact .shop-product-tile--mascot-left-edge:hover > .home-product-mascot { left: 8px; }
+  .home-shop-compact .shop-product-tile > :is(.shop-product-image-wrap, .shop-product-name, .shop-product-price, .shop-product-view-details) {
+    position: relative;
+    z-index: 4;
+  }
+  .home-shop-compact .shop-product-tile > .home-product-discount { z-index: 5; }
+}
 
 html[data-theme="dark"] .shop-page-shell.home-shop-compact .shop-product-tile {
   border-color: var(--bbs-border);
@@ -98,8 +158,15 @@ html[data-theme="dark"] .shop-page-shell.home-shop-compact .shop-product-price {
 
 @media (prefers-reduced-motion: reduce) {
   .home-shop-compact .shop-product-tile,
+  .home-shop-compact .shop-product-view-details,
+  .home-shop-compact .home-product-mascot,
   .home-shop-compact .shop-product-image-wrap img {
     transition: none;
+  }
+  .home-shop-compact .home-product-mascot { transform: none; }
+  .home-shop-compact .shop-product-tile:hover > .home-product-mascot {
+    transform: none;
+    transition-delay: 0s;
   }
   .home-shop-compact .shop-product-tile:hover,
   .home-shop-compact .shop-product-tile:focus-visible,

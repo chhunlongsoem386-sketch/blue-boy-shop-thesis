@@ -46,6 +46,21 @@ const cancelCarouselAnimation = (carousel) => {
   }
 };
 
+const markShopTileMascotEdge = (event) => {
+  if (event.pointerType && event.pointerType !== "mouse") return;
+  const tile = event.currentTarget;
+  const carousel = tile.closest(".shop-products-carousel");
+  if (!carousel) return;
+
+  const tileLeft = tile.getBoundingClientRect().left;
+  const carouselLeft = carousel.getBoundingClientRect().left;
+  tile.classList.toggle("shop-product-tile--mascot-left-edge", tileLeft <= carouselLeft + 48);
+};
+
+const clearShopTileMascotEdge = (event) => {
+  event.currentTarget.classList.remove("shop-product-tile--mascot-left-edge");
+};
+
 const animateCarouselScroll = (carousel, targetLeft, duration = 3000, onComplete) => {
   const startLeft = carousel.scrollLeft;
   const maxScrollLeft = carousel.scrollWidth - carousel.clientWidth;
@@ -1210,6 +1225,8 @@ const deleteCategory = async (id) => {
       key={product.id ?? `${product.name}-${index}`}
       className="shop-product-tile"
       onClick={() => navigate(`/product/${product.id}`)}
+      onPointerEnter={markShopTileMascotEdge}
+      onPointerLeave={clearShopTileMascotEdge}
     >
       <span className="shop-product-image-wrap">
         {product.image_url ? (
@@ -1227,6 +1244,14 @@ const deleteCategory = async (id) => {
           <del>${Number(product.original_price).toFixed(2)}</del>
         )}
       </span>
+      <span className="shop-product-view-details">{t.viewDetails}</span>
+      <img
+        className="home-product-mascot"
+        src="/images/bbs-product-hover-mascot.png"
+        alt=""
+        aria-hidden="true"
+        draggable="false"
+      />
       {Number(product.original_price || 0) > getSellingPrice(product) && (
         <span className="home-product-discount">
           -{Math.round(((Number(product.original_price) - getSellingPrice(product)) / Number(product.original_price)) * 100)}%
