@@ -2047,6 +2047,38 @@ const deleteCategory = async (id) => {
           })}
         </div>
       )}
+
+      {isShopMode && (
+        <section
+          id="home-benefits"
+          className="home-benefits-strip"
+          aria-labelledby="home-benefits-heading"
+        >
+          <h2 id="home-benefits-heading" className="visually-hidden">
+            {t.homeBenefitsSection}
+          </h2>
+          <ul className="home-benefits-list">
+            <li className="home-benefits-item">
+              <span className="home-benefits-icon" aria-hidden="true">
+                <i className="bi bi-truck"></i>
+              </span>
+              <span>{t.homeBenefitDelivery}</span>
+            </li>
+            <li className="home-benefits-item">
+              <span className="home-benefits-icon" aria-hidden="true">
+                <i className="bi bi-shield-lock"></i>
+              </span>
+              <span>{t.homeBenefitPayment}</span>
+            </li>
+            <li className="home-benefits-item">
+              <span className="home-benefits-icon" aria-hidden="true">
+                <i className="bi bi-headset"></i>
+              </span>
+              <span>{t.homeBenefitSupport}</span>
+            </li>
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

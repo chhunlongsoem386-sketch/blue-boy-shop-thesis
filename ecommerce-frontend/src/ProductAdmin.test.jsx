@@ -7,6 +7,7 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 import { confirmToast } from './utils/notify';
 import ProductAdmin from './ProductAdmin';
+import Footer from './components/Footer';
 import langData from './lang';
 vi.mock('axios', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }));
 vi.mock('react-toastify', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -584,6 +585,89 @@ it('hides New Arrivals when the storefront has no active customer-visible produc
 
   await screen.findByText(langData.EN.noProductsFound);
   expect(container.querySelector('#shop-section-new-arrivals')).toBeNull();
+});
+
+const homeBenefitCategories = [
+  { id: 1, name: "Men's Clothes" },
+  { id: 2, name: "Men's Shoes" },
+  { id: 3, name: "Men's Accessories" },
+];
+const homeBenefitProducts = homeBenefitCategories.map((category, index) => ({
+  id: 601 + index,
+  name: `Home product ${index + 1}`,
+  category_id: category.id,
+  is_active: true,
+  stock: 8,
+  selling_price: 20,
+  created_at: `2026-10-${String(30 - index).padStart(2, '0')}T10:00:00.000000Z`,
+}));
+
+function useHomeBenefitsFixtures() {
+  axios.get.mockImplementation(url => Promise.resolve({
+    data: url === '/products'
+      ? homeBenefitProducts
+      : url === '/products/best-sellers'
+        ? bestSellerFixtures
+        : homeBenefitCategories,
+  }));
+}
+
+it.each(['EN', 'KH', 'CN'])('renders the Home-only benefits in %s and keeps the footer after them', async lang => {
+  useHomeBenefitsFixtures();
+  vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+  const { container } = render(
+    <MemoryRouter initialEntries={['/home']}>
+      <Routes>
+        <Route path="/home" element={<ProductAdmin mode="shop" lang={lang} />} />
+      </Routes>
+      <Footer lang={lang} />
+    </MemoryRouter>
+  );
+  await waitFor(() => expect(container.querySelector('#home-benefits')).toBeInTheDocument());
+  const benefits = container.querySelector('#home-benefits');
+  const t = langData[lang];
+
+  expect(within(benefits).getByRole('heading', { name: t.homeBenefitsSection })).toBeInTheDocument();
+  expect(benefits).toHaveTextContent(t.homeBenefitDelivery);
+  expect(benefits).toHaveTextContent(t.homeBenefitPayment);
+  expect(benefits).toHaveTextContent(t.homeBenefitSupport);
+  expect(benefits.querySelectorAll('.home-benefits-item')).toHaveLength(3);
+  expect(benefits.closest('.home-shop-compact').nextElementSibling).toHaveClass('site-footer');
+});
+
+it('places the new Home benefits after Categories, New Arrivals, Best Sellers, and all three product sections', async () => {
+  useHomeBenefitsFixtures();
+  vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+  const { container } = render(
+    <MemoryRouter initialEntries={['/home']}>
+      <Routes>
+        <Route path="/home" element={<ProductAdmin mode="shop" lang="EN" />} />
+      </Routes>
+      <Footer lang="EN" />
+    </MemoryRouter>
+  );
+  const orderedSections = await waitFor(() => {
+    const nodes = [
+      container.querySelector('.shop-category-strip'),
+      container.querySelector('#shop-section-new-arrivals'),
+      container.querySelector('#shop-section-best-sellers'),
+      ...homeBenefitCategories.map(category => container.querySelector(`#shop-section-category-${category.id}`)),
+      container.querySelector('#home-benefits'),
+      container.querySelector('footer.site-footer'),
+    ];
+    expect(nodes.every(Boolean)).toBe(true);
+    return nodes;
+  });
+
+  for (let index = 0; index < orderedSections.length - 1; index += 1) {
+    expect(orderedSections[index].compareDocumentPosition(orderedSections[index + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  }
+});
+
+it('does not render the Home benefits strip in Admin Products mode', async () => {
+  const { container } = await setup('admin', 'EN');
+
+  expect(container.querySelector('#home-benefits')).toBeNull();
 });
 
 it('keeps responsive carousel arrows for the six-item rail when fewer than six slots fit', async () => {

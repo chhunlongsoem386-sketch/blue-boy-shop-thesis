@@ -564,6 +564,10 @@ const langData = {
     categoryMensClothes: "Men's Clothes",
     categoryMensShoes: "Men's Shoes",
     categoryMensAccessories: "Men's Accessories",
+    homeBenefitsSection: "Shopping benefits",
+    homeBenefitDelivery: "Fast & Reliable Delivery",
+    homeBenefitPayment: "Secure Payment Methods",
+    homeBenefitSupport: "Customer Support 24/7",
 
     checkout: "Checkout",
     telegramCartCheckout: "Proceed to Checkout",
@@ -2320,6 +2324,10 @@ const langData = {
     categoryMensClothes: "សម្លៀកបំពាក់បុរស",
     categoryMensShoes: "ស្បែកជើងបុរស",
     categoryMensAccessories: "សម្ភារ:ប្រើប្រាស់បុរស",
+    homeBenefitsSection: "អត្ថប្រយោជន៍នៃការទិញទំនិញ",
+    homeBenefitDelivery: "ការដឹកជញ្ជូនរហ័ស និងទុកចិត្តបាន",
+    homeBenefitPayment: "វិធីទូទាត់ប្រាក់ប្រកបដោយសុវត្ថិភាព",
+    homeBenefitSupport: "ជំនួយអតិថិជន ២៤/៧",
 
     checkout: "ការទូទាត់",
     telegramCartCheckout: "បន្តទៅការទូទាត់",
@@ -4073,6 +4081,10 @@ const langData = {
     categoryMensClothes: "男士服装",
     categoryMensShoes: "男士鞋子",
     categoryMensAccessories: "男士配饰",
+    homeBenefitsSection: "购物服务优势",
+    homeBenefitDelivery: "快速可靠的配送",
+    homeBenefitPayment: "安全的支付方式",
+    homeBenefitSupport: "全天候客户支持",
 
     checkout: "结账",
     telegramCartCheckout: "前往结账",
