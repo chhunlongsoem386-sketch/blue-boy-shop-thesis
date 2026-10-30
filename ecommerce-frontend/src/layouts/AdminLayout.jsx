@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import AdminSidebar from "../components/admin/AdminSidebar";
 import AdminTopbar from "../components/admin/AdminTopbar";
+import "../styles/admin-page-transition.css";
 
 function AdminLayout({ children, lang, setLang }) {
+  const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
@@ -36,7 +39,14 @@ function AdminLayout({ children, lang, setLang }) {
           sidebarCollapsed={sidebarCollapsed}
           onToggleSidebar={() => setSidebarCollapsed((current) => !current)}
         />
-        <main className="admin-content">{children}</main>
+        <main className="admin-content">
+          <div
+            key={location.pathname}
+            className={`admin-page-content${location.pathname === "/dashboard" ? "" : " admin-page-transition-enter"}`}
+          >
+            {children}
+          </div>
+        </main>
       </div>
     </div>
   );

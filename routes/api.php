@@ -126,6 +126,9 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::put('/me/account', [CustomerAccountController::class, 'update']);
     Route::post('/me/profile-photo', [ProfilePhotoController::class, 'store']);
     Route::delete('/me/profile-photo', [ProfilePhotoController::class, 'destroy']);
+    Route::get('/me/workspace-profile', [StaffProfileController::class, 'showWorkspace']);
+    Route::put('/me/workspace-profile', [StaffProfileController::class, 'updateWorkspace']);
+    Route::put('/me/workspace-profile/password', [StaffProfileController::class, 'updateWorkspacePassword'])->middleware('throttle:customer-password');
     Route::get('/staff/profile', [StaffProfileController::class, 'show']);
     Route::put('/staff/profile', [StaffProfileController::class, 'update']);
     Route::put('/staff/profile/password', [StaffProfileController::class, 'updatePassword'])->middleware('throttle:customer-password');

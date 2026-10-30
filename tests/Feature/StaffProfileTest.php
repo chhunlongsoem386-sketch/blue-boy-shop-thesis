@@ -70,6 +70,48 @@ class StaffProfileTest extends TestCase
         }
     }
 
+    public function test_admin_and_staff_can_read_and_update_only_their_own_workspace_profile(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'name' => 'Admin Name']);
+        $other = User::factory()->create(['role' => 'admin', 'name' => 'Other Admin']);
+        Sanctum::actingAs($admin);
+
+        $this->getJson('/api/me/workspace-profile')->assertOk()
+            ->assertJsonPath('user.id', $admin->id)
+            ->assertJsonPath('user.role', 'admin')
+            ->assertJsonMissingPath('user.password');
+
+        $this->putJson('/api/me/workspace-profile', ['name' => 'Updated Admin'])->assertOk()
+            ->assertJsonPath('user.name', 'Updated Admin');
+
+        $this->putJson('/api/me/workspace-profile', ['name' => 'Unsafe', 'user_id' => $other->id])
+            ->assertUnprocessable()->assertJsonPath('code', 'invalidFields');
+
+        $this->assertSame('Updated Admin', $admin->fresh()->name);
+        $this->assertSame('Other Admin', $other->fresh()->name);
+
+        $staff = User::factory()->create(['role' => 'staff', 'name' => 'Staff Name']);
+        Sanctum::actingAs($staff);
+        $this->getJson('/api/me/workspace-profile')->assertOk()->assertJsonPath('user.role', 'staff');
+        $this->putJson('/api/me/workspace-profile', ['name' => 'Updated Staff'])->assertOk()
+            ->assertJsonPath('user.name', 'Updated Staff');
+    }
+
+    public function test_only_admin_and_staff_can_use_workspace_profile_and_change_their_own_password(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'password' => Hash::make('old-password')]);
+        Sanctum::actingAs($admin);
+
+        $this->putJson('/api/me/workspace-profile/password', $this->passwordPayload())
+            ->assertOk()->assertExactJson(['code' => 'passwordUpdated']);
+        $this->assertTrue(Hash::check('new-password', $admin->fresh()->password));
+
+        Sanctum::actingAs(User::factory()->create(['role' => 'customer']));
+        $this->getJson('/api/me/workspace-profile')->assertForbidden();
+        $this->putJson('/api/me/workspace-profile', ['name' => 'No'])->assertForbidden();
+        $this->putJson('/api/me/workspace-profile/password', $this->passwordPayload())->assertForbidden();
+    }
+
     public function test_staff_can_change_only_own_password(): void
     {
         $staff = User::factory()->create(['role' => 'staff', 'password' => Hash::make('old-password')]);

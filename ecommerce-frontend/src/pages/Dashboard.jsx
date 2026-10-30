@@ -4,6 +4,7 @@ import { useTheme } from "../context/useTheme.js";
 import axios from "axios";
 import { resolveBackendMediaUrl } from "../utils/mediaUrl";
 import langData from "../lang";
+import "../styles/admin-page-transition.css";
 import "../styles/dashboard-compact.css";
 import { getOrderCustomerName } from "../utils/orderDisplay";
 import {

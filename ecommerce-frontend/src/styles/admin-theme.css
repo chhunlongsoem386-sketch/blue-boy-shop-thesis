@@ -896,7 +896,7 @@
 
 @media screen {
   /* Complete page inheritance without changing invoice/export paper. */
-  html[data-theme="dark"] .admin-shell .admin-content > :not(.invoice-screen) { color: var(--bbs-text); }
+  html[data-theme="dark"] .admin-shell .admin-content > .admin-page-content > :not(.invoice-screen) { color: var(--bbs-text); }
   html[data-theme="dark"] .admin-shell .admin-order-detail-header {
     background: linear-gradient(135deg, var(--bbs-surface-elevated), var(--bbs-surface) 44%);
   }
@@ -915,6 +915,8 @@
   html[data-theme="dark"] .admin-shell .admin-products-page .admin-stat-card small { color: var(--bbs-text-muted); }
   html[data-theme="dark"] .admin-shell .admin-content .admin-panel-kicker:not(.invoice-screen *) { color: var(--bbs-link); }
 }
-.admin-sidebar-staff-profile { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; min-width: 0; color: inherit; text-decoration: none; }
-.admin-sidebar-staff-profile > div { min-width: 0; }
-.admin-sidebar-staff-profile:focus-visible { outline: 3px solid var(--bbs-focus); outline-offset: 3px; }
+.admin-sidebar-profile-link { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; width: 100%; min-width: 0; border-radius: 10px; color: inherit; text-decoration: none; transition: background-color 150ms ease, color 150ms ease; }
+.admin-sidebar-profile-link > div { min-width: 0; }
+.admin-sidebar-profile-link:hover { background: color-mix(in srgb, var(--bbs-primary) 9%, transparent); }
+.admin-sidebar-profile-link:focus-visible { outline: 3px solid var(--bbs-focus); outline-offset: 3px; }
+.admin-sidebar-profile-link.is-read-only { cursor: default; }

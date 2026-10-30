@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import axios from "axios";
 import ProfilePhotoDialog from "./ProfilePhotoDialog";
 import langData from "../lang";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import AdminSidebar from "./admin/AdminSidebar";
 
 vi.mock("axios", () => ({
@@ -90,13 +90,25 @@ describe("ProfilePhotoDialog shared compact presentation", () => {
     expect(screen.getByRole("dialog")).not.toHaveClass("admin-profile-photo-dialog");
   });
 
-  it("opens the shared editor from the Admin sidebar", () => {
+  it("opens the shared Profile page from the Admin sidebar instead of a photo modal", () => {
     localStorage.setItem("user", JSON.stringify(admin));
-    render(<MemoryRouter><AdminSidebar lang="EN" onClose={vi.fn()} /></MemoryRouter>);
-    fireEvent.click(screen.getByRole("button", { name: langData.EN.profilePhotoChange }));
-    expect(screen.getByRole("dialog", { name: langData.EN.photoPolish.title })).toHaveClass("compact-profile-photo-dialog");
+    function CurrentPath() { return <output data-testid="current-path">{useLocation().pathname}</output>; }
+    render(<MemoryRouter initialEntries={["/dashboard"]}><AdminSidebar lang="EN" onClose={vi.fn()} /><CurrentPath /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("link", { name: "My Profile: Admin User" }));
+    expect(screen.getByTestId("current-path")).toHaveTextContent("/admin/profile");
+    expect(screen.queryByRole("dialog", { name: langData.EN.photoPolish.title })).not.toBeInTheDocument();
     expect(axios.post).not.toHaveBeenCalled();
     expect(axios.delete).not.toHaveBeenCalled();
+  });
+
+  it("keeps the Staff sidebar profile entry and points it to the shared route", () => {
+    localStorage.setItem("user", JSON.stringify({ ...admin, role: "staff", name: "Staff Member" }));
+    function CurrentPath() { return <output data-testid="current-path">{useLocation().pathname}</output>; }
+    render(<MemoryRouter initialEntries={["/admin/orders"]}><AdminSidebar lang="EN" onClose={vi.fn()} /><CurrentPath /></MemoryRouter>);
+
+    fireEvent.click(screen.getByRole("link", { name: "My Profile: Staff Member" }));
+    expect(screen.getByTestId("current-path")).toHaveTextContent("/admin/profile");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("preserves close and delete actions", async () => {

@@ -17,6 +17,8 @@ function AdminTopbar({ lang, setLang, onMenuClick, sidebarCollapsed, onToggleSid
   const logoutStarted = useRef(false);
   const pageTitles = {
     "/dashboard": t.dashboard,
+    "/admin/profile": t.myProfileText.title,
+    "/staff/profile": t.myProfileText.title,
     "/admin/products": t.adminProducts,
     "/admin/products/new": t.addProduct,
     "/admin/categories": t.categories,

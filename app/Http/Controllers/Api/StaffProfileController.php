@@ -19,9 +19,26 @@ class StaffProfileController extends Controller
         return response()->json(['user' => $this->payload($request->user())]);
     }
 
+    public function showWorkspace(Request $request): JsonResponse
+    {
+        $this->authorizeWorkspace($request);
+
+        return response()->json(['user' => $this->payload($request->user())]);
+    }
+
     public function update(Request $request): JsonResponse
     {
-        $this->authorizeStaff($request);
+        return $this->updateProfile($request, false);
+    }
+
+    public function updateWorkspace(Request $request): JsonResponse
+    {
+        return $this->updateProfile($request, true);
+    }
+
+    private function updateProfile(Request $request, bool $workspace): JsonResponse
+    {
+        $this->authorizeProfile($request, $workspace);
         $this->rejectUnexpectedFields($request, ['name']);
 
         $input = $request->only('name');
@@ -33,9 +50,9 @@ class StaffProfileController extends Controller
             'name' => ['required', 'string', 'max:255', 'not_regex:/[\p{Cc}\p{Cf}]/u'],
         ])->validate();
 
-        $user = DB::transaction(function () use ($request, $validated): User {
+        $user = DB::transaction(function () use ($request, $validated, $workspace): User {
             $user = User::whereKey($request->user()->getKey())->lockForUpdate()->firstOrFail();
-            abort_unless($user->role === 'staff', 403);
+            $this->authorizeProfileUser($user, $workspace);
             $user->name = $validated['name'];
             $user->save();
 
@@ -47,7 +64,17 @@ class StaffProfileController extends Controller
 
     public function updatePassword(Request $request): JsonResponse
     {
-        $this->authorizeStaff($request);
+        return $this->updateProfilePassword($request, false);
+    }
+
+    public function updateWorkspacePassword(Request $request): JsonResponse
+    {
+        return $this->updateProfilePassword($request, true);
+    }
+
+    private function updateProfilePassword(Request $request, bool $workspace): JsonResponse
+    {
+        $this->authorizeProfile($request, $workspace);
         $this->rejectUnexpectedFields($request, ['current_password', 'password', 'password_confirmation']);
 
         $validator = Validator::make($request->only(['current_password', 'password', 'password_confirmation']), [
@@ -60,9 +87,9 @@ class StaffProfileController extends Controller
             return response()->json(['code' => 'invalidPassword'], 422);
         }
 
-        return DB::transaction(function () use ($request): JsonResponse {
+        return DB::transaction(function () use ($request, $workspace): JsonResponse {
             $user = User::whereKey($request->user()->getKey())->lockForUpdate()->firstOrFail();
-            abort_unless($user->role === 'staff', 403);
+            $this->authorizeProfileUser($user, $workspace);
 
             $currentPassword = (string) $request->input('current_password');
             $newPassword = (string) $request->input('password');
@@ -85,6 +112,31 @@ class StaffProfileController extends Controller
     private function authorizeStaff(Request $request): void
     {
         abort_unless($request->user()->role === 'staff', 403);
+    }
+
+    private function authorizeWorkspace(Request $request): void
+    {
+        abort_unless(in_array($request->user()->role, ['admin', 'staff'], true), 403);
+    }
+
+    private function authorizeProfile(Request $request, bool $workspace): void
+    {
+        if ($workspace) {
+            $this->authorizeWorkspace($request);
+            return;
+        }
+
+        $this->authorizeStaff($request);
+    }
+
+    private function authorizeProfileUser(User $user, bool $workspace): void
+    {
+        if ($workspace) {
+            abort_unless(in_array($user->role, ['admin', 'staff'], true), 403);
+            return;
+        }
+
+        abort_unless($user->role === 'staff', 403);
     }
 
     private function rejectUnexpectedFields(Request $request, array $allowed): void

@@ -82,15 +82,6 @@
   .dashboard-compact .admin-dashboard-order-card { padding: 10px; gap: 6px; }
 }
 
-/* Entrance runs on ready-content mount, not on search or refresh rerenders.
-   Backwards fill covers the short delay without overriding later hover transforms. */
-@keyframes dashboard-enter {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.dashboard-motion-ready :is(.admin-dashboard-header, .admin-dashboard-kpi, .dashboard-enter) {
-  animation: dashboard-enter 320ms ease-out var(--dashboard-enter-delay, 0ms) backwards;
-}
 .dashboard-compact .admin-dashboard-kpi > strong { font-variant-numeric: tabular-nums; }
 @keyframes dashboard-refresh-spin {
   to { transform: rotate(360deg); }

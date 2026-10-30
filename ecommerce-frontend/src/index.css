@@ -1000,9 +1000,11 @@ body.dark-mode {
   padding: 24px;
 }
 
-.admin-content > .container,
-.admin-content > .container-fluid,
-.admin-content > main.container {
+.admin-content > .admin-page-content { min-width: 0; }
+
+.admin-content > .admin-page-content > .container,
+.admin-content > .admin-page-content > .container-fluid,
+.admin-content > .admin-page-content > main.container {
   width: 100%;
   max-width: 100%;
   margin-top: 0 !important;

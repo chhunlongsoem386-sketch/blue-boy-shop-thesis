@@ -24,7 +24,7 @@ const languageOptions = [
   { value: "CN", flag: "https://flagcdn.com/w20/cn.png" },
 ];
 
-export default function StaffProfile({ lang, setLang }) {
+export default function WorkspaceProfile({ lang, setLang }) {
   const t = langData[lang] || langData.EN;
   const s = t.staffProfile;
   const { themePreference, setThemePreference } = useTheme();
@@ -32,6 +32,7 @@ export default function StaffProfile({ lang, setLang }) {
   const editTrigger = useRef(null);
   const passwordTrigger = useRef(null);
   const [user, setUser] = useState(readStoredUser);
+  const profileUserId = useRef(user?.id);
   const [name, setName] = useState(user?.name || "");
   const [panel, setPanel] = useState(null);
   const [photoOpen, setPhotoOpen] = useState(false);
@@ -42,7 +43,7 @@ export default function StaffProfile({ lang, setLang }) {
 
   useEffect(() => {
     let active = true;
-    axios.get("/staff/profile").then(({ data }) => {
+    axios.get("/me/workspace-profile").then(({ data }) => {
       if (!active) return;
       setUser(data.user);
       setName(data.user.name);
@@ -51,7 +52,7 @@ export default function StaffProfile({ lang, setLang }) {
 
     const refreshUser = () => {
       const current = readStoredUser();
-      if (current?.role === "staff") {
+      if (["admin", "staff"].includes(current?.role) && String(current?.id) === String(profileUserId.current)) {
         setUser(current);
         setName(current.name);
       }
@@ -74,7 +75,7 @@ export default function StaffProfile({ lang, setLang }) {
     setError("");
     setMessage("");
     try {
-      const { data } = await axios.put("/staff/profile", { name });
+      const { data } = await axios.put("/me/workspace-profile", { name });
       setUser(data.user);
       setName(data.user.name);
       storeUpdatedUser(data.user);
@@ -93,7 +94,7 @@ export default function StaffProfile({ lang, setLang }) {
     setError("");
     setMessage("");
     try {
-      await axios.put("/staff/profile/password", passwords);
+      await axios.put("/me/workspace-profile/password", passwords);
       setPasswords({ current_password: "", password: "", password_confirmation: "" });
       setMessage("passwordUpdated");
       setPanel(null);
@@ -113,7 +114,7 @@ export default function StaffProfile({ lang, setLang }) {
     <main className="my-profile profile-dashboard staff-profile">
       <header className="profile-dashboard-header">
         <button type="button" aria-label={t.back} onClick={() => navigate(-1)}><i className="bi bi-arrow-left" aria-hidden="true" /></button>
-        <h1>{s.title}</h1>
+        <h1>{t.myProfileText.title}</h1>
       </header>
 
       <section className="my-profile-card profile-dashboard-summary">
@@ -123,7 +124,7 @@ export default function StaffProfile({ lang, setLang }) {
         <div className="profile-dashboard-identity">
           <h2>{user.name}</h2>
           <p className="profile-email-line"><span>{user.email}</span>{user.email_verified_at && <VerifiedEmailIndicator label={s.emailVerified} />}</p>
-          <span className="staff-profile-badge">{s.staffRole}</span>
+          <span className="staff-profile-badge">{t[user.role] || user.role}</span>
         </div>
         <button ref={editTrigger} type="button" className="account-primary profile-dashboard-edit" onClick={() => { setError(""); setMessage(""); setPanel("edit"); }}>{s.editProfile}</button>
       </section>
@@ -142,7 +143,7 @@ export default function StaffProfile({ lang, setLang }) {
       </div>
 
       {message && <p className="staff-profile-message" role="status">{s[message]}</p>}
-      <section className="profile-dashboard-information" aria-labelledby="staff-account-title"><h2 id="staff-account-title">{s.accountInformation}</h2><p>{s.email}: {user.email}</p><p>{s.role}: {s.staffRole}</p><p>{s.memberSince}: {memberSince}</p></section>
+      <section className="profile-dashboard-information" aria-labelledby="staff-account-title"><h2 id="staff-account-title">{s.accountInformation}</h2><p>{s.email}: {user.email}</p><p>{s.role}: {t[user.role] || user.role}</p><p>{s.memberSince}: {memberSince}</p></section>
 
       {panel === "edit" && <ProfileActionModal title={s.editProfile} closeLabel={t.close} busy={busy} returnFocus={() => editTrigger.current} onClose={() => !busy && setPanel(null)}><form className="staff-profile-form" onSubmit={saveName}><label htmlFor="staff-profile-name">{s.name}</label><input id="staff-profile-name" value={name} maxLength={255} autoComplete="name" disabled={busy} onChange={(event) => setName(event.target.value)} required />{error && <p className="account-error" role="alert">{s[error]}</p>}<button className="account-primary" type="submit" disabled={busy}>{busy ? s.saving : s.save}</button></form></ProfileActionModal>}
 

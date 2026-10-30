@@ -3,7 +3,6 @@ import { Link, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import langData from "../../lang";
 import UserAvatar from "../UserAvatar";
-import ProfilePhotoDialog from "../ProfilePhotoDialog";
 import { readStoredUser } from "../../utils/profilePhoto";
 import { ROLE_ACCESS, roleCanAccess } from "../../utils/roleAccess";
 
@@ -13,8 +12,6 @@ function AdminSidebar({ lang, open, collapsed, onClose }) {
   const t = langData[lang] || langData.EN;
   const location = useLocation();
   const [user, setUser] = useState(readStoredUser);
-  const [showProfilePhoto, setShowProfilePhoto] = useState(false);
-  const canManagePhoto = ["admin", "customer", "staff"].includes(user?.role);
   const roleLabel = t[user?.role] || user?.role || t.admin;
 
   useEffect(() => {
@@ -127,20 +124,11 @@ function AdminSidebar({ lang, open, collapsed, onClose }) {
         </div>
 
         <div className="admin-sidebar-profile">
-          {user?.role === "staff" ? <Link to="/staff/profile" className="admin-sidebar-staff-profile" onClick={onClose}>
+          {(["admin", "staff"].includes(user?.role)) ? <Link to="/admin/profile" className="admin-sidebar-profile-link" onClick={onClose} title={t.myProfileText.title} aria-label={`${t.myProfileText.title}: ${user?.name || user?.email || roleLabel}`}>
             <UserAvatar user={user} className="admin-sidebar-profile-avatar" />
             <div><strong>{user?.name || user?.email || t.staff}</strong><small><span aria-hidden="true"></span>{roleLabel}</small></div>
-          </Link> : <>
-          <button
-            type="button"
-            className="profile-photo-trigger"
-            disabled={!canManagePhoto}
-            title={t.profilePhotoChange}
-            aria-label={t.profilePhotoChange}
-            onClick={() => setShowProfilePhoto(true)}
-          >
+          </Link> : <div className="admin-sidebar-profile-link is-read-only">
             <UserAvatar user={user} className="admin-sidebar-profile-avatar" />
-          </button>
           <div>
             <strong>{user?.name || user?.email || t.admin}</strong>
             <small>
@@ -148,7 +136,7 @@ function AdminSidebar({ lang, open, collapsed, onClose }) {
               {roleLabel}
             </small>
           </div>
-          </>}
+          </div>}
         </div>
 
         <div className="admin-theme-sidebar"><ThemeSelector t={t} /></div>
@@ -164,10 +152,6 @@ function AdminSidebar({ lang, open, collapsed, onClose }) {
           ))}
         </nav>
       </aside>
-
-      {showProfilePhoto && canManagePhoto && (
-        <ProfilePhotoDialog context="admin" user={user} t={t} onClose={() => setShowProfilePhoto(false)} />
-      )}
 
       {open && (
         <button

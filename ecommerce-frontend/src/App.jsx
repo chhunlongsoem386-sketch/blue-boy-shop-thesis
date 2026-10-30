@@ -52,7 +52,7 @@ const Register = lazy(() => import("./pages/Register"));
 const Checkout = lazy(() => import("./pages/Checkout"));
 const PaymentSimulator = lazy(() => import("./pages/PaymentSimulator"));
 const AbaPayment = lazy(() => import("./pages/AbaPayment"));
-const StaffProfile = lazy(() => import("./pages/StaffProfile"));
+const WorkspaceProfile = lazy(() => import("./pages/StaffProfile"));
 const TelegramRegister = lazy(() => import("./pages/TelegramRegister"));
 const TelegramVerifyEmail = lazy(() => import("./pages/TelegramVerifyEmail"));
 const TelegramShop = lazy(() => import("./pages/TelegramShop"));
@@ -206,8 +206,13 @@ function App() {
         />
 
         <Route
+          path="/admin/profile"
+          element={withAdminLayout(<WorkspaceProfile lang={lang} setLang={setLang} />, lang, setLang, ROLE_ACCESS.operations)}
+        />
+
+        <Route
           path="/staff/profile"
-          element={withAdminLayout(<StaffProfile lang={lang} setLang={setLang} />, lang, setLang, ROLE_ACCESS.staff)}
+          element={withAdminLayout(<WorkspaceProfile lang={lang} setLang={setLang} />, lang, setLang, ROLE_ACCESS.staff)}
         />
 
         <Route

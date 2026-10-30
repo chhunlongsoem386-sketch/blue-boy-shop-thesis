@@ -1,0 +1,15 @@
+/* Shared admin content entrance; Dashboard applies the same motion to its own sections. */
+@keyframes dashboard-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* The delay/backwards fill keeps the existing Dashboard stagger behavior intact. */
+.dashboard-motion-ready :is(.admin-dashboard-header, .admin-dashboard-kpi, .dashboard-enter),
+.admin-page-transition-enter {
+  animation: dashboard-enter 320ms ease-out var(--dashboard-enter-delay, 0ms) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-page-transition-enter { animation: none; }
+}
