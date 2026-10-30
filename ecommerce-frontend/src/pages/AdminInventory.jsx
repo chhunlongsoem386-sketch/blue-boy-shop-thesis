@@ -5,24 +5,17 @@ import { toast } from "react-toastify";
 import langData, { getCategoryDisplayName } from "../lang";
 import { playError, playSuccess } from "../utils/sounds";
 import ProductVariantSummary, { ProductVariantToggle } from "../components/admin/ProductVariantSummary";
-import { DEFAULT_LOW_STOCK_THRESHOLD, getVariantStockStatusKey } from "../utils/variantStockStatus";
+import {
+  DEFAULT_LOW_STOCK_THRESHOLD,
+  getActiveProductVariants as getActiveVariants,
+  getProductStockQuantity as getProductStock,
+  getProductStockStatusKey,
+  getVariantStockStatusKey,
+} from "../utils/variantStockStatus";
 import { resolveBackendMediaUrl } from "../utils/mediaUrl";
 import "./admin-inventory.css";
 
 const getVariants = (product) => (Array.isArray(product?.variants) ? product.variants : []);
-
-const getActiveVariants = (product) =>
-  getVariants(product).filter((variant) => variant.is_active !== false);
-
-const getProductStock = (product) => {
-  const activeVariants = getActiveVariants(product);
-
-  if (activeVariants.length > 0) {
-    return activeVariants.reduce((sum, variant) => sum + Number(variant.stock_quantity || 0), 0);
-  }
-
-  return Number(product.stock || 0);
-};
 
 const getActiveVariantStockTotal = (product) =>
   getActiveVariants(product).reduce(
@@ -47,9 +40,7 @@ const getVariantLabel = (variant, t) => {
   return parts.length > 0 ? parts.join(" / ") : t.defaultVariant;
 };
 
-const getStockStatusByQuantity = (stock, threshold, t) => {
-  const key = getVariantStockStatusKey(stock, threshold);
-
+const getStockStatusByKey = (key, t) => {
   if (key === "out") {
     return {
       key: "out",
@@ -76,21 +67,11 @@ const getStockStatusByQuantity = (stock, threshold, t) => {
   };
 };
 
+const getStockStatusByQuantity = (stock, threshold, t) =>
+  getStockStatusByKey(getVariantStockStatusKey(stock, threshold), t);
+
 const getStockStatus = (product, t) => {
-  const activeVariants = getActiveVariants(product);
-  const stock = getProductStock(product);
-  const productThreshold = Number(product.low_stock_threshold || DEFAULT_LOW_STOCK_THRESHOLD);
-  const hasVariantAlert = activeVariants.some((variant) => {
-    const threshold = variant.low_stock_threshold ?? productThreshold;
-    return getStockStatusByQuantity(variant.stock_quantity, threshold, t).key !== "in";
-  });
-  const status = getStockStatusByQuantity(stock, productThreshold, t);
-
-  if (status.key === "in" && hasVariantAlert) {
-    return getStockStatusByQuantity(1, DEFAULT_LOW_STOCK_THRESHOLD, t);
-  }
-
-  return status;
+  return getStockStatusByKey(getProductStockStatusKey(product), t);
 };
 
 function AdminInventory({ lang }) {

@@ -62,8 +62,14 @@ it.each(["EN", "KH", "CN"])("preserves KPI values and truthful labels in %s", as
   expect(kpi(tx.dashboardCompletedRevenue)).toHaveTextContent(`${tx.averageOrder}: $50.00`);
   expect(kpi(tx.totalOrders)).toHaveTextContent(`${tx.pending}: 1`);
   expect(kpi(tx.totalOrders)).toHaveTextContent(`${tx.completed}: 2`);
-  expect(kpi(tx.totalStock)).toHaveTextContent(`${tx.inStock}: 2`);
+  expect(kpi(tx.totalStock)).toHaveTextContent(`${tx.inStock}: 1`);
+  expect(kpi(tx.totalStock)).toHaveTextContent(`${tx.lowStock}: 1`);
   expect(kpi(tx.totalStock)).toHaveTextContent(`${tx.outOfStock}: 1`);
+  const stockPanel = section(tx.stockStatus);
+  expect(within(stockPanel).getByText(tx.lowStock).parentElement).toHaveTextContent("1");
+  expect(within(stockPanel).getByText(tx.outOfStock).parentElement).toHaveTextContent("1");
+  expect(doughnut.mock.lastCall[0].data.labels).toEqual([tx.inStock, tx.lowStock, tx.outOfStock]);
+  expect(doughnut.mock.lastCall[0].data.datasets[0].data).toEqual([1, 1, 1]);
   expect(kpi(tx.totalProducts).querySelector("small")).toBeNull();
   expect(screen.queryByRole("button", { name: tx.addProduct })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: tx.createWalkInSale })).not.toBeInTheDocument();
@@ -201,28 +207,86 @@ it("keeps recent-order search and the existing Open Invoice destination", async 
   expect(navigate).toHaveBeenLastCalledWith("/admin/orders/11");
 });
 
-it("keeps low-stock order/counts and displays only available product image/code", async () => {
+it("shows out-of-stock before low-stock alerts and displays available product image/code", async () => {
   await start();
-  const panel = section(t.recentLowStockProducts);
+  const panel = section(t.stockAlerts);
   const rows = panel.querySelectorAll(".admin-dashboard-list-row");
   expect(rows).toHaveLength(2);
   expect(rows[0]).toHaveTextContent("Belt");
-  expect(rows[0].querySelector(".badge")).toHaveTextContent("0");
+  expect(rows[0].querySelector(".badge")).toHaveTextContent(`${t.outOfStock} · ${t.stock}: 0`);
   expect(rows[1]).toHaveTextContent("BBS-002");
-  expect(rows[1].querySelector(".badge")).toHaveTextContent("3");
+  expect(rows[1].querySelector(".badge")).toHaveTextContent(`${t.lowStock} · ${t.stock}: 3`);
   expect(rows[1].querySelector("img")).toHaveAttribute("src", "/images/cap.jpg");
   fireEvent.error(rows[1].querySelector("img"));
   expect(rows[1].querySelector("img")).not.toBeVisible();
   expect(axios.get).toHaveBeenCalledTimes(2);
 });
 
-it("keeps a compact empty low-stock section and its Inventory shortcut", async () => {
+it("keeps a positive empty Stock Alerts state and its Inventory shortcut", async () => {
   products = products.map(product => ({ ...product, stock: 20 }));
   await start();
-  const panel = section(t.recentLowStockProducts);
-  expect(within(panel).getByText(t.noLowStockProducts)).toHaveClass("compact", "admin-dashboard-stock-empty");
+  const panel = section(t.stockAlerts);
+  expect(within(panel).getByText(t.noStockAlerts)).toHaveClass("compact", "admin-dashboard-stock-empty");
   expect(panel.querySelector(".bi-check-circle")).toHaveAttribute("aria-hidden", "true");
   expect(within(panel).getByRole("button", { name: t.inventory })).toBeInTheDocument();
+});
+
+it("prioritizes out-of-stock and lowest-stock products, caps at five, and excludes healthy products", async () => {
+  products = [
+    { id: 10, name: "Low Three", stock: 3 },
+    { id: 11, name: "Healthy", stock: 20 },
+    { id: 12, name: "Low One", stock: 1 },
+    { id: 13, name: "Out Zulu", stock: 0 },
+    { id: 14, name: "Low Two", stock: 2 },
+    { id: 15, name: "Out Alpha", stock: 0 },
+  ];
+  await start();
+
+  const panel = section(t.stockAlerts);
+  const rows = [...panel.querySelectorAll(".admin-dashboard-list-row")];
+  expect(rows).toHaveLength(5);
+  expect(rows.map(row => row.querySelector("strong").textContent)).toEqual([
+    "Out Alpha", "Out Zulu", "Low One", "Low Two", "Low Three",
+  ]);
+  expect(panel).not.toHaveTextContent("Healthy");
+  expect(within(section(t.stockStatus)).getByText(t.lowStock).parentElement).toHaveTextContent("3");
+  expect(within(section(t.stockStatus)).getByText(t.outOfStock).parentElement).toHaveTextContent("2");
+});
+
+it("shows active low/out variants with their own thresholds and ignores healthy/inactive variants", async () => {
+  products = [{
+    id: 20,
+    name: "Variant Shirt",
+    product_code: "SHIRT-20",
+    stock: 99,
+    variants: [
+      { id: 201, variant_sku: "SHIRT-BLK-S", color: "Black", size: "S", stock_quantity: 0, low_stock_threshold: 5, is_active: true },
+      { id: 202, variant_sku: "SHIRT-WHT-M", color: "White", size: "M", stock_quantity: 2, low_stock_threshold: 2, is_active: true },
+      { id: 203, variant_sku: "SHIRT-GRY-L", color: "Gray", size: "L", stock_quantity: 3, low_stock_threshold: 2, is_active: true },
+      { id: 204, variant_sku: "SHIRT-OLD-XL", color: "Old", size: "XL", stock_quantity: 0, low_stock_threshold: 5, is_active: false },
+    ],
+  }];
+  await start();
+
+  const panel = section(t.stockAlerts);
+  const rows = [...panel.querySelectorAll(".admin-dashboard-list-row")];
+  expect(rows).toHaveLength(2);
+  expect(rows[0]).toHaveTextContent("Variant Shirt");
+  expect(rows[0]).toHaveTextContent("Black / S / SHIRT-BLK-S");
+  expect(rows[0].querySelector(".badge")).toHaveTextContent(`${t.outOfStock} · ${t.stock}: 0`);
+  expect(rows[1]).toHaveTextContent("White / M / SHIRT-WHT-M");
+  expect(rows[1].querySelector(".badge")).toHaveTextContent(`${t.lowStock} · ${t.stock}: 2`);
+  expect(panel).not.toHaveTextContent("SHIRT-GRY-L");
+  expect(panel).not.toHaveTextContent("SHIRT-OLD-XL");
+  expect(within(section(t.stockStatus)).getByText(t.lowStock).parentElement).toHaveTextContent("1");
+  expect(within(section(t.stockStatus)).getByText(t.outOfStock).parentElement).toHaveTextContent("0");
+});
+
+it.each(["EN", "KH", "CN"])("localizes Stock Alerts and its empty state in %s", async lang => {
+  products = products.map(product => ({ ...product, stock: 20 }));
+  await start(lang);
+
+  expect(section(langData[lang].stockAlerts)).toHaveTextContent(langData[lang].noStockAlerts);
 });
 
 it("preserves top-selling rankings and both charts' underlying datasets", async () => {
@@ -231,7 +295,7 @@ it("preserves top-selling rankings and both charts' underlying datasets", async 
   expect(rows[0]).toHaveTextContent("#1Blue Shirt");
   expect(rows[0]).toHaveTextContent(`${t.sold}: 2`);
   expect(rows[1]).toHaveTextContent("#2Cap");
-  expect(doughnut.mock.lastCall[0].data.datasets[0].data).toEqual([2, 1]);
+  expect(doughnut.mock.lastCall[0].data.datasets[0].data).toEqual([1, 1, 1]);
   const chart = line.mock.lastCall[0];
   const month = new Date().getMonth();
   expect(chart.data.datasets[0].data[month]).toBe(100);

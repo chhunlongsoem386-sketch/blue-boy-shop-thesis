@@ -8,6 +8,11 @@ import "../styles/admin-page-transition.css";
 import "../styles/dashboard-compact.css";
 import { getOrderCustomerName } from "../utils/orderDisplay";
 import {
+  getProductStockAlertItems,
+  getProductStockQuantity,
+  getProductStockStatusKey,
+} from "../utils/variantStockStatus";
+import {
   Chart as ChartJS,
   CategoryScale,
   LinearScale,
@@ -85,6 +90,27 @@ function CountUpNumber({ value, prefix, decimals }) {
     </>
   );
 }
+
+const compareStableText = (left, right) => {
+  const a = String(left ?? "").toLowerCase();
+  const b = String(right ?? "").toLowerCase();
+  return a < b ? -1 : a > b ? 1 : 0;
+};
+
+const compareStockAlerts = (left, right) => {
+  const severity = { out: 0, low: 1 };
+  const productOrder = compareStableText(left.product?.name, right.product?.name)
+    || compareStableText(left.product?.product_code, right.product?.product_code)
+    || compareStableText(left.variant?.variant_sku, right.variant?.variant_sku)
+    || compareStableText(left.variant?.color, right.variant?.color)
+    || compareStableText(left.variant?.size, right.variant?.size)
+    || compareStableText(left.product?.id, right.product?.id)
+    || compareStableText(left.variant?.id, right.variant?.id);
+
+  return severity[left.status] - severity[right.status]
+    || left.stock - right.stock
+    || productOrder;
+};
 
 function Dashboard({ lang }) {
   const reducedMotion = useReducedMotion();
@@ -171,19 +197,19 @@ function Dashboard({ lang }) {
 
   const totalStock = useMemo(() => {
     return products.reduce(
-      (sum, product) => sum + Number(product.stock || 0),
+      (sum, product) => sum + getProductStockQuantity(product),
       0
     );
   }, [products]);
 
   const lowStockProducts = useMemo(() => {
-    return products.filter((product) => Number(product.stock || 0) <= 5).length;
+    return products.filter((product) => getProductStockStatusKey(product) === "low").length;
   }, [products]);
 
-  const lowStockList = useMemo(() => {
-    return [...products]
-      .filter((product) => Number(product.stock || 0) <= 5)
-      .sort((a, b) => Number(a.stock || 0) - Number(b.stock || 0))
+  const stockAlertList = useMemo(() => {
+    return products
+      .flatMap((product) => getProductStockAlertItems(product))
+      .sort(compareStockAlerts)
       .slice(0, 5);
   }, [products]);
 
@@ -258,11 +284,11 @@ function Dashboard({ lang }) {
   }, [orders]);
 
   const inStockCount = useMemo(() => {
-    return products.filter((p) => Number(p.stock || 0) > 0).length;
+    return products.filter((product) => getProductStockStatusKey(product) === "in").length;
   }, [products]);
 
   const outOfStockCount = useMemo(() => {
-    return products.filter((p) => Number(p.stock || 0) <= 0).length;
+    return products.filter((product) => getProductStockStatusKey(product) === "out").length;
   }, [products]);
 
   const averageOrderValue = useMemo(() => {
@@ -293,12 +319,6 @@ function Dashboard({ lang }) {
       .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))
       .slice(0, 5);
   }, [orders]);
-
-  const _outOfStockList = useMemo(() => {
-    return [...products]
-      .filter((product) => Number(product.stock || 0) <= 0)
-      .slice(0, 5);
-  }, [products]);
 
   const monthlyComparison = useMemo(() => {
     const now = new Date();
@@ -425,11 +445,11 @@ function Dashboard({ lang }) {
   };
 
   const stockStatusChart = {
-    labels: [t.inStock, t.outOfStock],
+    labels: [t.inStock, t.lowStock, t.outOfStock],
     datasets: [
       {
-        data: [inStockCount, outOfStockCount],
-        backgroundColor: ["rgba(25, 135, 84, 0.9)", "rgba(220, 53, 69, 0.9)"],
+        data: [inStockCount, lowStockProducts, outOfStockCount],
+        backgroundColor: ["rgba(25, 135, 84, 0.9)", "rgba(255, 193, 7, 0.9)", "rgba(220, 53, 69, 0.9)"],
         borderWidth: 1,
       },
     ],
@@ -528,7 +548,7 @@ function Dashboard({ lang }) {
     {
       label: t.totalStock,
       value: <AnimatedNumber value={totalStock} reducedMotion={reducedMotion} />,
-      helper: `${t.inStock}: ${inStockCount} ${t.separator} ${t.outOfStock}: ${outOfStockCount}`,
+      helper: `${t.inStock}: ${inStockCount} ${t.separator} ${t.lowStock}: ${lowStockProducts} ${t.separator} ${t.outOfStock}: ${outOfStockCount}`,
       icon: "bi-boxes",
       tone: "info",
       action: () => navigate("/admin/inventory"),
@@ -889,22 +909,22 @@ function Dashboard({ lang }) {
           <section className="admin-panel admin-dashboard-list-panel dashboard-enter" style={{ "--dashboard-enter-delay": "120ms" }}>
             <div className="admin-panel-header">
               <div>
-                <h2>{t.recentLowStockProducts}</h2>
+                <h2>{t.stockAlerts}</h2>
               </div>
               <button type="button" className="btn btn-outline-secondary" onClick={() => navigate("/admin/inventory")}>
                 {t.inventory}
               </button>
             </div>
 
-            {lowStockList.length === 0 ? (
-              <div className="admin-dashboard-state compact admin-dashboard-stock-empty"><i className="bi bi-check-circle" aria-hidden="true" />{t.noLowStockProducts}</div>
+            {stockAlertList.length === 0 ? (
+              <div className="admin-dashboard-state compact admin-dashboard-stock-empty"><i className="bi bi-check-circle" aria-hidden="true" />{t.noStockAlerts}</div>
             ) : (
               <div className="admin-dashboard-list">
-                {lowStockList.map((product) => (
+                {stockAlertList.map(({ key, product, variant, stock, status }) => (
                   <button
                     type="button"
                     className="admin-dashboard-list-row"
-                    key={product.id}
+                    key={key}
                     onClick={() => navigate("/admin/inventory")}
                   >
                     <span className="admin-dashboard-product-info">
@@ -912,14 +932,17 @@ function Dashboard({ lang }) {
                         <i className="bi bi-image" aria-hidden="true" />
                         <img src={resolveBackendMediaUrl(product.image_url)} alt="" loading="lazy" onError={(event) => { event.currentTarget.hidden = true; }} />
                       </span>}
-                      <span><strong>{product.name}</strong>{product.product_code && <small>{product.product_code}</small>}</span>
+                      <span>
+                        <strong>{product.name}</strong>
+                        {product.product_code && <small>{product.product_code}</small>}
+                        {variant && <small>{[variant.color, variant.size, variant.variant_sku].filter(Boolean).join(" / ")}</small>}
+                        {!variant && Array.isArray(product.variants) && product.variants.some((item) => item.is_active !== false) && <small>{t.totalStock}</small>}
+                      </span>
                     </span>
                     <span
-                      className={`badge ${
-                        Number(product.stock || 0) <= 0 ? "bg-danger" : "bg-warning text-dark"
-                      }`}
+                      className={`badge ${status === "out" ? "bg-danger" : "bg-warning text-dark"}`}
                     >
-                      {Number(product.stock || 0)}
+                      {status === "out" ? t.outOfStock : t.lowStock} · {t.stock}: {stock}
                     </span>
                   </button>
                 ))}
