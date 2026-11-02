@@ -9,6 +9,7 @@ import { ThemeProvider } from '../context/ThemeContext';
 import AdminLayout from './AdminLayout';
 import ProtectedRoute from '../components/ProtectedRoute';
 import { storeUpdatedUser } from '../utils/profilePhoto';
+import langData from '../lang';
 
 vi.mock('axios', () => ({ default: { get: vi.fn(), defaults: { baseURL: 'https://api.example.test/api' } } }));
 
@@ -35,18 +36,17 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-function renderAdminRoutes(initialPath = '/dashboard') {
+function AdminTestApp({ initialPath, lang }) {
   const layout = (page) => (
     <ProtectedRoute roles={['admin']}>
-      <AdminLayout lang="EN" setLang={() => {}}>{page}</AdminLayout>
+      <AdminLayout lang={lang} setLang={() => {}}>{page}</AdminLayout>
     </ProtectedRoute>
   );
 
-  return render(
-    <ThemeProvider>
-      <MemoryRouter initialEntries={[initialPath]}>
-        <Routes>
-          <Route path="/dashboard" element={layout(<h2>Dashboard content</h2>)} />
+  return (
+    <MemoryRouter initialEntries={[initialPath]}>
+      <Routes>
+        <Route path="/dashboard" element={layout(<h2>Dashboard content</h2>)} />
         <Route path="/admin/profile" element={layout(<h2>Shared profile content</h2>)} />
           <Route path="/admin/products" element={layout(<ProductsPage />)} />
           <Route path="/admin/categories" element={layout(<h2>Categories content</h2>)} />
@@ -54,11 +54,47 @@ function renderAdminRoutes(initialPath = '/dashboard') {
           <Route path="/admin/orders" element={layout(<h2>Orders content</h2>)} />
           <Route path="/admin/payments" element={layout(<h2>Payments content</h2>)} />
           <Route path="/admin/reports" element={layout(<h2>Reports content</h2>)} />
-        </Routes>
-      </MemoryRouter>
-    </ThemeProvider>
+      </Routes>
+    </MemoryRouter>
   );
 }
+
+function renderAdminRoutes(initialPath = '/dashboard', lang = 'EN') {
+  const view = render(<ThemeProvider><AdminTestApp initialPath={initialPath} lang={lang} /></ThemeProvider>);
+  return {
+    ...view,
+    setTestLanguage: (nextLang) => view.rerender(
+      <ThemeProvider><AdminTestApp initialPath={initialPath} lang={nextLang} /></ThemeProvider>
+    ),
+  };
+}
+
+it('updates the Admin shell language attribute when the existing language state changes', async () => {
+  const { container, setTestLanguage } = renderAdminRoutes();
+  await screen.findByRole('heading', { name: 'Dashboard content' });
+
+  expect(container.querySelector('.admin-shell')).toHaveAttribute('lang', 'en');
+  setTestLanguage('KH');
+  expect(container.querySelector('.admin-shell')).toHaveAttribute('lang', 'km');
+  expect(screen.getByRole('link', { name: 'ផ្ទាំងគ្រប់គ្រង' })).toBeInTheDocument();
+  setTestLanguage('CN');
+  expect(container.querySelector('.admin-shell')).toHaveAttribute('lang', 'zh-Hans');
+});
+
+it.each(['EN', 'KH', 'CN'])('keeps Admin navigation and topbar controls available in %s', async (lang) => {
+  await renderAdminRoutes('/dashboard', lang);
+  const t = langData[lang];
+
+  expect(await screen.findByRole('heading', { name: 'Dashboard content' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: t.dashboard })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: t.adminProducts })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: t.backToShop })).toBeInTheDocument();
+  expect(screen.getAllByRole('combobox', { name: t.themeLabel })).toHaveLength(2);
+  expect(screen.getByRole('combobox', { name: t.language })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: t.fullScreen })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: t.sound })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: t.logout })).toBeInTheDocument();
+});
 
 it('keeps Dashboard content under its original entrance animation', async () => {
   const { container } = renderAdminRoutes();

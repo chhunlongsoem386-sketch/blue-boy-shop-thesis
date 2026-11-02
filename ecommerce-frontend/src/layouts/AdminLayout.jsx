@@ -8,6 +8,7 @@ function AdminLayout({ children, lang, setLang }) {
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const documentLanguage = { EN: "en", KH: "km", CN: "zh-Hans" }[lang] || "en";
 
   useEffect(() => {
     if (!sidebarOpen) return undefined;
@@ -21,7 +22,7 @@ function AdminLayout({ children, lang, setLang }) {
   }, [sidebarOpen]);
 
   return (
-    <div className={`admin-shell ${sidebarCollapsed ? "is-sidebar-collapsed" : ""}`}>
+    <div className={`admin-shell ${sidebarCollapsed ? "is-sidebar-collapsed" : ""}`} lang={documentLanguage}>
       <div className="admin-sidebar-frame">
         <AdminSidebar
           lang={lang}
