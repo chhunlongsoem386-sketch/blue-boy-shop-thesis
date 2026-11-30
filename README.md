@@ -36,6 +36,19 @@ The application consists of two main components:
 
 **Backend:** Laravel processes authentication, products, orders, and database operations using MySQL.
 
+
+## Project Screenshots
+
+The following screenshots demonstrate the Blue Boy Shop user interface and shopping experience.
+
+![Blue Boy Shop Screenshot 1](bbs-product-catalog.png)
+
+![Blue Boy Shop Screenshot 2](bbs-product-catalog-1.png)
+
+![Blue Boy Shop Screenshot 3](bbs-product-catalog-2.png)
+
+
+
 ## Cybersecurity Learning
 
 As part of my cybersecurity studies, I also practiced securing and monitoring the deployed application using:
